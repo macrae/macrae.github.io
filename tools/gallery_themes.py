@@ -351,6 +351,25 @@ def build_corpus(data):
     return keys
 
 
+def live_ids_of(data):
+    return {i["id"] for i in data["images"] if i.get("status") != "archived"}
+
+
+def fit_keys_for(corpus, vecs, live_ids):
+    """The prompts the model is fit on: those with at least one KEPT take.
+
+    A prompt every take of which has been archived must not steer the
+    clustering -- it contributes a point, pulls a centroid, and can take a
+    cluster of its own that nobody can ever see on the page. One surviving
+    take is enough to stay in, because one take is still on screen.
+
+    A prompt is the unit either way, so a kept prompt counts ONCE however many
+    of its takes were archived; the archived takes are not votes.
+    """
+    return sorted(k for k, imgs in corpus.items()
+                  if k in vecs and any(i["id"] in live_ids for i in imgs))
+
+
 def fit(vecs, fit_keys, k):
     rows = [vecs.get(key) for key in fit_keys]
     assign, centres = kmeans(rows, k)
@@ -480,8 +499,13 @@ def purity(images, name, aliases, auto):
     """
     if name in ("unsorted", "(none)"):
         return None
-    needles = aliases.get(name) or auto.get(name, {}).get("terms") \
-        or name_needles(name)
+    # A MEDOID FALLBACK IS A LABEL, NOT A CLAIM, and scoring it as though it
+    # were a name is what made a refit look like a regression: three of the
+    # biggest themes read 12-18% purely because the slug came off a medoid
+    # prompt and nothing ever asserted the rest of the cluster contained it.
+    # Themes whose name the tool actually stands behind carry `terms`; the
+    # rest are reported as unscored, the way `unsorted` already was.
+    needles = aliases.get(name) or auto.get(name, {}).get("terms")
     if not needles:
         return None
     hits = sum(1 for i in images if facets.lexicon_hits(i, {name: needles}))
@@ -500,7 +524,7 @@ def report(data, aliases, auto):
         p = purity(imgs, name, aliases, auto)
         rows.append((p if p is not None else -1, len(imgs), name))
     for p, n, name in sorted(rows):
-        shown = "    --" if p < 0 else f"{p:6.0%}"
+        shown = " label" if p < 0 else f"{p:6.0%}"
         print(f"  {n:6}  {shown}    {name}")
     scored = [(p, n) for p, n, _ in rows if p >= 0]
     if scored:
@@ -510,9 +534,16 @@ def report(data, aliases, auto):
         # what a reader browsing the grid experiences; per-theme is what the
         # clusterer optimised, and a big gap means one heavily re-run prompt
         # is carrying (or sinking) a theme on its own.
-        print(f"\n  image-weighted purity across {len(scored)} themes: "
+        unscored = [(n, name) for p, n, name in rows if p < 0]
+        print(f"\n  image-weighted purity across {len(scored)} NAMED themes: "
               f"{weighted:.1%}")
-        print(f"  per-theme mean:                        {flat:.1%}")
+        print(f"  per-theme mean:                              {flat:.1%}")
+        if unscored:
+            print(f"  {len(unscored)} theme(s) carrying a medoid LABEL rather "
+                  f"than a name ({sum(n for n, _ in unscored)} images) are not "
+                  f"scored:")
+            for n, name in sorted(unscored, reverse=True)[:6]:
+                print(f"      {n:5}  {name}")
 
 
 def main(argv=None):
@@ -535,14 +566,27 @@ def main(argv=None):
 
     vecs = gv.load()
     corpus = build_corpus(data)
-    live_ids = {i["id"] for i in data["images"] if i.get("status") != "archived"}
+    live_ids = live_ids_of(data)
 
     # FIT on the prompts of non-archived images only -- the archived ones are
     # curation rejects and must not steer the panel. ASSIGN everything,
     # archived included, so un-archiving never leaves an image themeless.
-    fit_keys = sorted(k for k, imgs in corpus.items()
-                      if k in vecs and any(i["id"] in live_ids for i in imgs))
+    fit_keys = fit_keys_for(corpus, vecs, live_ids)
     missing = sorted(k for k in corpus if k not in vecs)
+    # SAY THE EXCLUSION OUT LOUD, every run. A model fit on a selection is only
+    # trustworthy if you can see which selection, and archiving is continuous --
+    # the curation server is usually running while this is. Silence here means
+    # nobody notices the day the themes stop describing what is on screen.
+    excluded = [k for k in corpus if k in vecs and k not in fit_keys]
+    n_live = sum(len([i for i in corpus[k] if i["id"] in live_ids])
+                 for k in fit_keys)
+    n_arch = sum(len(corpus[k]) for k in excluded)
+    print(f"fitting on {len(fit_keys)} prompts / {n_live} kept images")
+    print(f"  excluded {len(excluded)} prompt(s) whose every take is archived "
+          f"({n_arch} images)")
+    print(f"  archived takes of KEPT prompts are excluded from the fit too "
+          f"and still get a theme, so un-archiving one is never themeless")
+
     if missing:
         raise SystemExit(
             f"{len(missing)} prompt(s) are not in the embedding cache, e.g. "

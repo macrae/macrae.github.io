@@ -297,3 +297,44 @@ def test_a_record_that_vanished_is_reported_not_resurrected(tmp_path):
         {"a": {"theme": "x"}, "gone": {"theme": "y"}}, ("theme",), path=path)
     assert written == 1 and unseen == ["gone"]
     assert len(json.loads(path.read_text())["images"]) == 1
+
+
+def test_a_fully_archived_prompt_is_excluded_from_the_fit():
+    """THE MODEL IS FIT ON THE SELECTION, NOT ON THE ARCHIVE.
+
+    A prompt every take of which has been archived must not steer the
+    clustering: it contributes a point, pulls a centroid, and can take a
+    cluster of its own that nobody can ever see. A prompt with even one
+    surviving take stays in -- it is still on screen.
+    """
+    corpus = {
+        "kept":  [{"id": "a", "status": "staged"}],
+        "mixed": [{"id": "b", "status": "archived"},
+                  {"id": "c", "status": "published"}],
+        "gone":  [{"id": "d", "status": "archived"},
+                  {"id": "e", "status": "archived"}],
+    }
+    data = {"images": [i for v in corpus.values() for i in v]}
+    live = themes.live_ids_of(data)
+    vecs = {"kept", "mixed", "gone"}          # all three are embedded
+    assert themes.fit_keys_for(corpus, vecs, live) == ["kept", "mixed"]
+
+
+def test_an_unembedded_prompt_cannot_enter_the_fit():
+    """Fitting on a prompt with no vector would index past the matrix."""
+    corpus = {"kept": [{"id": "a", "status": "staged"}],
+              "novec": [{"id": "b", "status": "staged"}]}
+    data = {"images": [i for v in corpus.values() for i in v]}
+    assert themes.fit_keys_for(corpus, {"kept"},
+                               themes.live_ids_of(data)) == ["kept"]
+
+
+def test_archived_takes_do_not_weight_a_kept_prompt():
+    """A prompt is one point whether one take survived or forty."""
+    one = {"p": [{"id": "a", "status": "staged"}]}
+    many = {"p": [{"id": "a", "status": "staged"}] +
+                 [{"id": f"x{n}", "status": "archived"} for n in range(40)]}
+    for corpus in (one, many):
+        data = {"images": list(corpus["p"])}
+        assert themes.fit_keys_for(corpus, {"p"},
+                                   themes.live_ids_of(data)) == ["p"]
