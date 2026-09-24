@@ -5,7 +5,7 @@
     "is the brief for doing that, and the definition --report scores",
     "each theme against."
   ],
-  "k": 22,
+  "k": 30,
   "fit": {
     "prompts": 220,
     "images": 566,
@@ -256,19 +256,30 @@
         "Arnold Schwarzenegger as a dark Sith Lord, Terminator style glasses, motorcycle, neon red light saber.",
         "Michael J Fox flying an x-wing in the trenches of the Death Star in Star Wars Episode IV A New Hope"
       ],
-      "prompts": 7,
-      "images": 11
+      "prompts": 6,
+      "images": 10
     },
     "betsy-braddock-yamato": {
       "terms": [],
       "exemplar": "A medium shot of Betsy Braddock as Yamato Takeru, lavender hair flowing gracefully, wielding the mystical Japanese sword Amatsu-Mikaboshi: Hyper-realistic pop, comiccore, cinematic",
       "also": [
-        "A dynamic snapshot captures Betsy, her lavender hair flowing, as she expertly wields the Amatsu-Mikaboshi sword against ",
         "A close-up of Betsy Braddock as Yamato Takeru, eyes determined and focused, lavender hair framing her face, the Amatsu-M",
+        "A dynamic snapshot captures Betsy, her lavender hair flowing, as she expertly wields the Amatsu-Mikaboshi sword against ",
         "A serene moment with Betsy Braddock as Yamato Takeru, her lavender hair gently swaying in the breeze, as she meditates w"
       ],
-      "prompts": 19,
-      "images": 45
+      "prompts": 18,
+      "images": 43
+    },
+    "cable-nathan-summers": {
+      "terms": [],
+      "exemplar": "A medium shot of Cable (Nathan Summers) from the X-men with a metal arm and one eye shining a bright X: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "A medium shot of Kitty Pryde with a Star of David necklace from the X-men: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of Cable (Nathan Summers) from the X-men: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of Emma Frost from the X-men piercing stare diamond earrings and diamond necklace, diamond tiara Style: Hy"
+      ],
+      "prompts": 8,
+      "images": 14
     },
     "carnival-nudibranch-alphonse": {
       "terms": [],
@@ -278,8 +289,19 @@
         "mitochondria ocean by salvador dali",
         "A medium shot of The Blob from the X-men with a Pina Colada in a Hawaiian shirt: Hyper-realistic pop, comiccore, cinemat"
       ],
-      "prompts": 8,
-      "images": 26
+      "prompts": 5,
+      "images": 20
+    },
+    "colorized-street-level": {
+      "terms": [],
+      "exemplar": "a colorized photo from street level looking up at two teenage boys leaning out of a window to a fire escape sharing a cigarette in Brooklyn circa 1935. the halos from the streetlights and headlamps fr",
+      "also": [
+        "\"Foggy Morning by the Fireplace,\" one is immediately enveloped in an intricate dance of light and shadow, masterfully re",
+        "a photo from street level looking up at two boys leaning out of a window to a fire escape sharing a cigarette in Brookly",
+        "a photo from ground-level looking up at two teen boys hanging out of a window on a fire escape smoking a cigarette at du"
+      ],
+      "prompts": 11,
+      "images": 29
     },
     "cyclops-scott-summers": {
       "terms": [],
@@ -289,8 +311,8 @@
         "A medium shot of Cyclops (Scott Summers) from the Brotherhood of Evil Mutants, sharp metal armor, optic concussive blast",
         "a newspaper print ad from 1936 for x-ray spectacles in CMYK ink (cyan, magenta, yellow and black)"
       ],
-      "prompts": 10,
-      "images": 20
+      "prompts": 8,
+      "images": 18
     },
     "dazzler-holding-globular": {
       "terms": [],
@@ -300,19 +322,8 @@
         "A medium shot of Dazzler from the X-men tinkering with a prismatic light grenade in her laboratory: Hyper-realistic pop,",
         "a grenade with a pop-top pull-tabs reminiscent of a 1970s beer can 4"
       ],
-      "prompts": 11,
-      "images": 23
-    },
-    "foggy-morning-fireplace": {
-      "terms": [],
-      "exemplar": "\"Foggy Morning by the Fireplace,\" one is immediately enveloped in an intricate dance of light and shadow, masterfully reminiscent of Caravaggio's chiaroscuro techniques. The rustic cottage setting evo",
-      "also": [
-        "a colorized photo from street level looking up at two teenage boys leaning out of a window to a fire escape sharing a ci",
-        "The painting depicts a rainy night in San Francisco in the 1880s. The streets are narrow and winding, lined with tall, s",
-        "a photo from street level looking up at two boys leaning out of a window to a fire escape sharing a cigarette in Brookly"
-      ],
-      "prompts": 14,
-      "images": 37
+      "prompts": 10,
+      "images": 21
     },
     "game-boy": {
       "terms": [
@@ -345,10 +356,21 @@
       "also": [
         "As I stand before the canvas of 'Infinite Duck, ' I am struck by the sheer beauty and craftsmanship of the mallard statu",
         "As I stand before the canvas of 'Infinite Duck,' I am struck by the sheer beauty and craftsmanship of the mallard statue",
-        "The painting is a masterpiece of Renaissance-era art, capturing the beauty and majesty of the San Francisco Bay at sunri"
+        "As I stand before the canvas of 'Infinite Duck,' I am struck by the sheer beauty and craftsmanship of the mallard decoy "
       ],
-      "prompts": 18,
-      "images": 53
+      "prompts": 20,
+      "images": 59
+    },
+    "iceman": {
+      "terms": [],
+      "exemplar": "A medium shot of Iceman from the X-men: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "A medium shot of Strongman Guido from the X-men: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of Magick from the X-men: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of Betsy Braddock from the X-men: Hyper-realistic pop, comiccore, cinematic"
+      ],
+      "prompts": 5,
+      "images": 8
     },
     "iron-man-armor": {
       "terms": [],
@@ -360,17 +382,6 @@
       ],
       "prompts": 11,
       "images": 22
-    },
-    "island-giant-oversized": {
-      "terms": [],
-      "exemplar": "an island of giant, oversized skulls shining psychic energy radiating through their eyes as the plants align in constellations above, purple energy blasts focused into the center of the island: Hyper-",
-      "also": [
-        "A powerful image captures Betsy and Storm, their hands clasped in a gesture of unity, as the mystical energy from the Am",
-        "Storm from the X-men in a flurry of elemental and cosmic forces, eyes shining white on the african savanas surrounded by",
-        "zeus the god of lightning battling thor the god of thunder in volumetric, dramatic storm clouds above a foaming angry se"
-      ],
-      "prompts": 9,
-      "images": 23
     },
     "japanese-hammam-relaxation": {
       "terms": [
@@ -393,19 +404,30 @@
       "exemplar": "A medium shot of Jean Grey as the Dark Phoenix from the X-men: Hyper-realistic pop, comiccore, cinematic",
       "also": [
         "The Psychic Blade from the X-men, in her tactical X-gear with lavender hair, getting ready for battle with the Brotherho",
-        "Nightcrawler and Storm from the X-men battling a psychic girl with lavender hair: Hyper-realistic pop, comiccore, cinema",
-        "A medium shot Betsy Braddock as Captain Britain, lavender hair, wielding the sword Excalibur of from the X-men: Hyper-re"
+        "A medium shot Betsy Braddock as Captain Britain, lavender hair, wielding the sword Excalibur of from the X-men: Hyper-re",
+        "**A medium shot of Betsy Braddock as Captain Britain from the X-men with lavender hair: Hyper-realistic pop, comiccore, "
       ],
-      "prompts": 20,
-      "images": 41
+      "prompts": 11,
+      "images": 23
+    },
+    "juggernaut-x-men-s": {
+      "terms": [],
+      "exemplar": "A medium shot of the Juggernaut from the X-menâs Brotherhood of Mutants: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "A medium shot of Magneto (Eric Leshner) from the Brotherhood of Mutants, Style: Hyper-realistic pop, comiccore, cinemati",
+        "A medium shot of Wolverine from the X-men growling Style: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of The Toad from the X-men Brotherhood of Mutants, licking his own eye with his tongue: Hyper-realistic po"
+      ],
+      "prompts": 8,
+      "images": 16
     },
     "keanu-reeves-jedi": {
       "terms": [],
       "exemplar": "Keanu Reeves as a Jedi Knight high councilor, leather black cloak, matrix-glasses, neon green lightsaber, reflective glass, cinema, high resolution",
       "also": [
-        "Mel Gibson and Danny Glover as bounty hunters in Stars Wars on Tatooine",
         "Christopher Walken as a Jedi Knight in Stars Wars Episode VII: You Talking to Me?",
-        "Chris Rock in a Star Wars Storm Trooper suit, screaming as running and gunning, red and green laser blasts, explosions, "
+        "Jack Nicholson is Beetlejuice in the live action move, movie scene, cinematic lighting, 4k",
+        "Mel Gibson and Danny Glover as bounty hunters in Stars Wars on Tatooine"
       ],
       "prompts": 12,
       "images": 19
@@ -414,12 +436,11 @@
       "terms": [],
       "exemplar": "A medium shot of Kermit the Frogginator from the X-men: Hyper-realistic pop, comiccore, cinematic",
       "also": [
-        "A medium shot of The Toad from the X-men Brotherhood of Mutants, licking his own eye with his tongue: Hyper-realistic po",
-        "A medium shot of Sabretooth gnarling and foaming at the mouth, rabid eyes from the X-men: Hyper-realistic pop, comiccore",
-        "Betsy Braddock and Kurt Wagner (Nightcrawler) laughing: Hyper-realistic pop, comiccore, cinematic"
+        "Betsy Braddock and Kurt Wagner (Nightcrawler) laughing: Hyper-realistic pop, comiccore, cinematic",
+        "a data scientist working at a laptop intensely, typing fast, smoke emitting from the keyboard, terminal error"
       ],
-      "prompts": 7,
-      "images": 14
+      "prompts": 3,
+      "images": 8
     },
     "mark-hamil": {
       "terms": [
@@ -464,16 +485,41 @@
       "prompts": 5,
       "images": 24
     },
-    "spectacular-rube-goldberg": {
+    "nautilus-submarine-geomthermal": {
       "terms": [],
+      "exemplar": "the Nautilus submarine from a geomthermal solarpunk fleet",
+      "also": [
+        "a bulbous metal and glass yellow submarine powered by geothermal thrusters",
+        "an island of giant, oversized skulls shining psychic energy radiating through their eyes as the plants align in constell",
+        "molecules ::2 spewing out of a volcano ::1.5 trending on artstation ::1"
+      ],
+      "prompts": 7,
+      "images": 17
+    },
+    "rube-goldberg": {
+      "terms": [
+        "goldberg",
+        "rube",
+        "rube goldberg"
+      ],
       "exemplar": "Spectacular Rube Goldberg machines, steam punk, train engines, tesla coils, electricity, polished brass, thick green glass, umbrellas, gold clubs, radio dials, antenna, strings, scissors, barber shop ",
       "also": [
         "Spectacular Rube Goldberg machines, springs, cogs, umbrellas, metal balls, railroad tracks, scissors, steam powered engi",
-        "Special purpose complex machine for forging fine-tuned industrial widgets ::1 2 solar powered, solar cells ::1 1.5, manu",
-        "A medium shot of Jubilee from the X-men with neon pyrotechnics: Hyper-realistic pop, comiccore, cinematic"
+        "Special purpose complex machine for forging fine-tuned industrial widgets ::1 2 solar powered, solar cells ::1 1.5, manu"
       ],
-      "prompts": 6,
-      "images": 19
+      "prompts": 3,
+      "images": 12
+    },
+    "storm-flurry-elemental": {
+      "terms": [],
+      "exemplar": "Storm from the X-men in a flurry of elemental and cosmic forces, eyes shining white on the african savanas surrounded by preistessess, lions, gazelles, hippos, and birds: Hyper-realistic pop, comiccor",
+      "also": [
+        "Storm from the X-men eyes shining white, telling the story to a lavender-haired Betsy Braddock about a flurry of element",
+        "A medium shot of Colossus from the X-men: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of Storm from the X-men: Hyper-realistic pop, comiccore, cinematic"
+      ],
+      "prompts": 10,
+      "images": 21
     },
     "teenage-girl-purple": {
       "terms": [],
@@ -485,21 +531,6 @@
       ],
       "prompts": 9,
       "images": 24
-    },
-    "x-men-hyper-realistic": {
-      "terms": [
-        "hyper-realistic",
-        "x-men",
-        "x-men hyper-realistic"
-      ],
-      "exemplar": "A medium shot of Strongman Guido from the X-men: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A medium shot of Magneto (Eric Leshner) from the Brotherhood of Mutants, Style: Hyper-realistic pop, comiccore, cinemati",
-        "A medium shot of Iceman from the X-men: Hyper-realistic pop, comiccore, cinematic",
-        "A medium shot of Betsy Braddock from the X-men: Hyper-realistic pop, comiccore, cinematic"
-      ],
-      "prompts": 4,
-      "images": 7
     }
   }
 }

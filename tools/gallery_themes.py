@@ -83,7 +83,7 @@ ITERATIONS = 40
 # Nameable coverage climbs to 77.9% at k=36 and then stops improving while the
 # count of themes too small to show a pill keeps growing -- 1 at k=32, 3 at 36,
 # 5 at 44, 6 at 50. Past 40 there is nothing left to buy.
-K_MIN, K_MAX = 12, 40
+K_MIN, K_MAX = 12, 48
 
 # THE BALANCE BOUND, from mana-map's pilot/deck_map.py: grow k until the
 # largest cluster is small enough. Measured in IMAGES rather than prompts,
@@ -307,7 +307,8 @@ def candidates(members, texts, global_df, total, proper=frozenset()):
     return scored
 
 
-def name_clusters(groups, texts, global_df, total, order, proper=frozenset()):
+def name_clusters(groups, texts, global_df, total, order, proper=frozenset(),
+                  strict=True):
     """Name every cluster, in one pass over all of them.
 
     It has to be all of them at once: whether a term is a subject or house
@@ -345,7 +346,15 @@ def name_clusters(groups, texts, global_df, total, order, proper=frozenset()):
         # wins when it has found a NAME: a capitalised term, or a phrase.
         # Otherwise the medoid, which is at least a real prompt, keeps the
         # cluster.
-        if " " not in top and top not in proper:
+        # PRESENTATION ONLY, and `strict` is why. This rule decides whether a
+        # name is good enough to show; it must not decide how many clusters
+        # there are. It did: the k selector scores "images in a nameable
+        # theme", so tightening this made every k look worse, the objective
+        # changed shape, and k fell from 33 to 22 -- the whole gallery got
+        # coarser as a side effect of a naming rule. The selector now asks
+        # only whether a cluster SHARES A TERM, which is a fact about the
+        # cluster; the rest is about the label.
+        if strict and " " not in top and top not in proper:
             picks[c] = None
             continue
         chosen = [top]
@@ -433,12 +442,47 @@ def fit_keys_for(corpus, vecs, live_ids):
                   if k in vecs and any(i["id"] in live_ids for i in imgs))
 
 
-def fit(vecs, fit_keys, k):
+def absorb_tiny(groups, centres, vecs, corpus, live_ids):
+    """Fold any theme too small to show a pill into its nearest neighbour.
+
+    A theme below facets.MIN_MEMBERS renders no pill, so its images cannot be
+    reached by topic at all. Capping k to avoid producing any was the first
+    attempt and it is the wrong lever: it made the WHOLE gallery coarser to
+    suppress three fragments of one or two images, and coarse is the original
+    complaint. Absorbing them instead buys fine granularity where the corpus
+    supports it and costs nothing where it does not.
+
+    Deterministic: smallest first, each into the nearest surviving centroid by
+    cosine, ties broken on cluster index.
+    """
+    def size(c):
+        return sum(len([i for i in corpus[key] if i["id"] in live_ids])
+                   for key in groups[c])
+
+    live = dict(groups)
+    cen = dict(centres)
+    while len(live) > 1:
+        tiny = [c for c in live if size(c) < facets.MIN_MEMBERS]
+        if not tiny:
+            break
+        c = min(tiny, key=lambda c: (size(c), c))
+        rest = [o for o in live if o != c]
+        host = max(rest, key=lambda o: (gv.dot(cen[c], cen[o]), -o))
+        live[host] = live[host] + live[c]
+        cen[host] = gv.centroid([vecs.get(k) for k in live[host]])
+        del live[c], cen[c]
+    return live, cen
+
+
+def fit(vecs, fit_keys, k, corpus=None, live_ids=None):
     rows = [vecs.get(key) for key in fit_keys]
     assign, centres = kmeans(rows, k)
     groups = {}
     for key, c in zip(fit_keys, assign):
         groups.setdefault(c, []).append(key)
+    centres = {c: centres[c] for c in groups}
+    if corpus is not None:
+        groups, centres = absorb_tiny(groups, centres, vecs, corpus, live_ids)
     return groups, centres
 
 
@@ -465,8 +509,9 @@ def named_coverage(groups, corpus, texts, global_df, total, live_ids):
     perfectly named, and invisible, because the panel does not render a pill
     below facets.MIN_MEMBERS.
     """
+    # strict=False: coherence, not presentability -- see name_clusters.
     picks = name_clusters(groups, texts, global_df, total, sorted(groups),
-                          proper_set(texts))
+                          proper_set(texts), strict=False)
     named = unnamed = 0
     for c, keys in groups.items():
         n = sum(len([i for i in corpus[key] if i["id"] in live_ids])
@@ -485,7 +530,7 @@ def named_coverage(groups, corpus, texts, global_df, total, live_ids):
 
 
 def _measure(vecs, fit_keys, corpus, live_ids, texts, global_df, k):
-    groups, centres = fit(vecs, fit_keys, k)
+    groups, centres = fit(vecs, fit_keys, k, corpus, live_ids)
     sizes = [sum(len([i for i in corpus[key] if i["id"] in live_ids])
                  for key in keys) for keys in groups.values()]
     named, unnamed = named_coverage(groups, corpus, texts, global_df,
@@ -521,7 +566,7 @@ def choose_k(vecs, fit_keys, corpus, live_ids, texts, global_df):
     best = None
     for k in range(K_MIN, K_MAX + 1):
         m = _measure(vecs, fit_keys, corpus, live_ids, texts, global_df, k)
-        if m["share"] > MAX_THEME_SHARE or m["small"] > MAX_TINY_THEMES:
+        if m["share"] > MAX_THEME_SHARE:
             continue
         # Ties toward the smaller k: `-k` is the second sort key, so a later k
         # only wins by covering strictly more images.
@@ -687,7 +732,7 @@ def main(argv=None):
 
     if args.k:
         k = args.k
-        groups, centres = fit(vecs, fit_keys, k)
+        groups, centres = fit(vecs, fit_keys, k, corpus, live_ids)
         print(f"k={k} pinned; the selector was not consulted")
     else:
         m = choose_k(vecs, fit_keys, corpus, live_ids, texts, global_df)
@@ -758,7 +803,7 @@ def main(argv=None):
 
     # ---- order: chain the themes, then chain the prompts inside each
     cen_rows = [gv.centroid([vecs.get(key) for key in groups[c]])
-                for c in sorted(groups)]
+                for c in sorted(groups)]  # absorb_tiny may leave gaps in ids
     biggest = max(range(len(cen_rows)),
                   key=lambda i: (sum(len(corpus[key]) for key in groups[sorted(groups)[i]]), -i))
     theme_order = chain(cen_rows, biggest)

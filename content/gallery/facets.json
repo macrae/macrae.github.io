@@ -153,6 +153,45 @@
           "cooking",
           "meal",
           "coffee"
+        ],
+        "japanese": [
+          "japanese",
+          "japan",
+          "kimono",
+          "samurai",
+          "yamato",
+          "takeru",
+          "shrine",
+          "hammam",
+          "onsen",
+          "geisha",
+          "sakura",
+          "torii",
+          "ronin",
+          "katana",
+          "tatami",
+          "zen"
+        ],
+        "swords": [
+          "sword",
+          "katana",
+          "blade",
+          "sabre",
+          "saber",
+          "scabbard",
+          "hilt",
+          "!vampire hunter",
+          "!blade runner"
+        ],
+        "armour": [
+          "armor",
+          "armour",
+          "shield",
+          "helm",
+          "helmet",
+          "gauntlet",
+          "chainmail",
+          "breastplate"
         ]
       },
       "scope": "head"
