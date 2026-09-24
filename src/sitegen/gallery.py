@@ -374,6 +374,13 @@ def render_gallery(corpus, include_unpublished=False):
         f'slideshow need JavaScript.</p></noscript>'
         f'</aside>'
 
+        # ONE WRAPPER FOR EVERYTHING BESIDE THE PANEL. `.sm-gallery-layout` is
+        # `grid-template-columns: 210px 1fr`, so it must have EXACTLY TWO
+        # children. Adding the hero as a third put the grid into the sidebar
+        # column of the next row, underneath the filters -- the whole gallery
+        # rendered on top of its own panel.
+        f'<div class="sm-gallery-main">'
+
         # Filled in by the script with one random image. Empty and hidden in
         # the markup: the pick has to be random per visit, and a build that
         # chose it would no longer rebuild to the same bytes.
@@ -387,6 +394,8 @@ def render_gallery(corpus, include_unpublished=False):
         f'<div class="sm-more-wrap">'
         f'<button class="sm-more" type="button" hidden>Show more</button>'
         f'</div>'
+
+        f'</div>'   # /.sm-gallery-main
 
         '</div>'
 

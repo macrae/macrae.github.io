@@ -579,3 +579,40 @@ def test_a_tile_never_depends_on_its_image_to_have_a_width():
         if margin:
             assert "auto" not in margin.group(1), (
                 f"an auto margin on .sm-tile collapses every tile: {rule}")
+
+
+def test_the_gallery_layout_has_exactly_two_columns_worth_of_children(tree):
+    """`.sm-gallery-layout` is `grid-template-columns: 210px 1fr`.
+
+    A THIRD child lands in the sidebar column of the next row. Adding the hero
+    as one put the whole grid underneath the filters, overlapping them --
+    reported as "the images show in the left sidebar and overlap the filters".
+    The panel and one wrapper are the only children allowed.
+    """
+    from html.parser import HTMLParser
+
+    class Kids(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.depth = None
+            self.kids = []
+
+        def handle_starttag(self, tag, attrs):
+            cls = dict(attrs).get("class", "")
+            if self.depth is None:
+                if "sm-gallery-layout" in cls:
+                    self.depth = 0
+                return
+            if self.depth == 0:
+                self.kids.append(cls or tag)
+            self.depth += 1
+
+        def handle_endtag(self, tag):
+            if self.depth is not None:
+                self.depth -= 1
+
+    p = Kids()
+    p.feed((tree / "gallery" / "index.html").read_text(encoding="utf-8"))
+    assert p.kids, "no .sm-gallery-layout found"
+    assert len(p.kids) == 2, f"expected 2 children, got {p.kids}"
+    assert "sm-panel" in p.kids[0]

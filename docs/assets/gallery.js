@@ -466,6 +466,16 @@
     var nav = document.createElement("span");
     nav.className = "sm-hero-nav";
 
+    // ONCE YOU ARE BROWSING, THE HERO GETS OUT OF THE WAY. It is a landing
+    // device: 506px of it sat above the grid, so filtering from it left the
+    // gallery one scroll below the fold and the click looked like it had done
+    // nothing. Filtering or asking for the grid dismisses it.
+    function dismiss() {
+      box.hidden = true;
+      box.textContent = "";
+      window.scrollTo(0, 0);
+    }
+
     var theme = tile.dataset.theme;
     if (theme) {
       var pill = document.createElement("button");
@@ -476,7 +486,7 @@
       pill.addEventListener("click", function () {
         selected.theme = [theme];
         apply();
-        document.getElementById("sm-grid").scrollIntoView({behavior: "smooth"});
+        dismiss();
       });
       nav.appendChild(pill);
     }
@@ -485,9 +495,7 @@
     all.type = "button";
     all.className = "sm-hero-all";
     all.textContent = "Browse all " + tiles.length + " \u2193";
-    all.addEventListener("click", function () {
-      document.getElementById("sm-grid").scrollIntoView({behavior: "smooth"});
-    });
+    all.addEventListener("click", dismiss);
     nav.appendChild(all);
 
     var again = document.createElement("button");

@@ -290,6 +290,10 @@ _GALLERY = """
    a filter you have to scroll back up to reach is a filter people stop
    using. */
 .sm-gallery-layout { display: grid; grid-template-columns: 210px 1fr; gap: 2rem; }
+/* The second column, holding the hero, the grid and the pager. It exists so
+   the layout has exactly two children: a third one lands in the sidebar
+   column on the next row, which put the whole grid under the filters. */
+.sm-gallery-main { min-width: 0; }
 /* The gallery gets its own width. Everything else on the site is prose and
    wants a narrow measure; a grid of pictures wants the screen. */
 main.sm-gallery-wide { max-width: var(--sm-gallery); }
@@ -460,8 +464,13 @@ a.sm-takes:hover { background: var(--sm-accent); }
   border-bottom: 1px solid var(--sm-rule);
 }
 .sm-hero img {
-  display: block; width: 100%; height: auto; border-radius: 2px;
-  cursor: zoom-in;
+  /* CAPPED, or the hero owns the screen. Unbounded it rendered 1038px tall
+     and pushed the grid entirely below the fold, so filtering from the hero
+     appeared to do nothing at all -- the gallery was there, one scroll down.
+     `contain` keeps the whole picture visible rather than cropping it. */
+  display: block; width: 100%; height: auto; max-height: 58vh;
+  object-fit: contain; object-position: left top;
+  border-radius: 2px; cursor: zoom-in;
 }
 .sm-hero figcaption {
   display: flex; flex-wrap: wrap; align-items: baseline;
