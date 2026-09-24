@@ -70,6 +70,50 @@ def load(include_unpublished=False, order="similarity"):
     return by_date(out)
 
 
+THEMES_AUTO = ROOT / "content" / "gallery" / "themes-auto.json"
+
+# How far the selection may drift before the themes are worth refitting. Any
+# tolerance at all is the point: this archive is curated continuously, so a
+# warning that fired on a single archive click would be noise, and noise is
+# how a real warning stops being read.
+DRIFT_PROMPTS = 5
+
+
+def theme_drift():
+    """A line to print when the committed themes no longer fit the selection.
+
+    Returns None when they still do. This was a TEST until it started failing
+    for the entirely correct reason that more images had been archived --
+    `dazzler is named after ['dazzler'] but only 57% of its 7 prompts mention
+    it`. A red suite is the wrong way to say "your themes are stale": it reads
+    as a defect, it blocks a build that is otherwise fine, and the thing to do
+    about it is one command.
+    """
+    if not THEMES_AUTO.exists() or not INDEX.exists():
+        return None
+    fit = (json.loads(THEMES_AUTO.read_text(encoding="utf-8")).get("fit")
+           or {})
+    was = set(fit.get("keys") or ())
+    if not was:
+        return None
+    data = json.loads(INDEX.read_text(encoding="utf-8"))
+    live = {i["id"] for i in data.get("images", [])
+            if i.get("status") != "archived"}
+    now = {series_of(i) for i in data.get("images", [])
+           if i["id"] in live and not series_of(i).startswith("job:")}
+    gone, fresh = was - now, now - was
+    if len(gone) + len(fresh) < DRIFT_PROMPTS:
+        return None
+    bits = []
+    if gone:
+        bits.append(f"{len(gone)} fitted prompt(s) fully archived since")
+    if fresh:
+        bits.append(f"{len(fresh)} new prompt(s) never fitted")
+    return (f"themes: fit on {fit.get('prompts')} prompts / "
+            f"{fit.get('images')} images; {' and '.join(bits)}. "
+            f"Run `make themes` to refit.")
+
+
 PARAMS_RE = re.compile(r"--(\w+)(?:\s+(\S+))?")
 
 

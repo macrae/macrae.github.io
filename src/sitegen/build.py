@@ -165,6 +165,9 @@ def main(argv=None):
     written, removed = write(pages, root=root, prune=not args.no_prune)
 
     print(f"{len(written)} files -> {root.relative_to(ROOT) if root.is_relative_to(ROOT) else root}")
+    drift = gallery.theme_drift()
+    if drift:
+        print(f"  NOTE  {drift}")
     print(f"  {len(corpus.essays)} essays, {len(corpus.projects)} projects, "
           f"{len(corpus.by_category())} categories, {len(corpus.by_tag())} tags")
     if removed:

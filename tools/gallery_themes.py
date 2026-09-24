@@ -760,7 +760,18 @@ def main(argv=None):
             "overwrites it. Rename a theme in themes.json instead; this file",
             "is the brief for doing that, and the definition --report scores",
             "each theme against.",
-        ], "k": k, "themes": dict(sorted(brief.items()))},
+        ],
+         "k": k,
+         # WHAT THIS FIT SAW. The build compares it against the index to say
+         # whether the themes still describe the selection -- archiving is
+         # continuous here and a model nobody refits quietly stops matching
+         # what is on screen.
+         "fit": {"prompts": len(fit_keys),
+                 "images": sum(len([i for i in corpus[key]
+                                    if i["id"] in live_ids])
+                               for key in fit_keys),
+                 "keys": sorted(fit_keys)},
+         "themes": dict(sorted(brief.items()))},
         indent=2, ensure_ascii=False), encoding="utf-8")
 
     print(f"\nwrote `theme` + `order` onto {written} images -> "
