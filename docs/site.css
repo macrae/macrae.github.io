@@ -440,6 +440,25 @@ a.sm-takes:hover { background: var(--sm-accent); }
   border-color: var(--sm-accent); color: var(--sm-accent);
 }
 
+.sm-active {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
+  margin: 0 0 1rem; font-family: var(--sm-sans); font-size: 0.74rem;
+}
+.sm-active-label { color: var(--sm-ink-soft); letter-spacing: 0.04em; }
+.sm-active-chip, .sm-active-clear {
+  font: inherit; letter-spacing: 0.04em; padding: 0.26rem 0.65rem;
+  border-radius: 999px; cursor: pointer; background: none;
+  border: 1px solid var(--sm-rule); color: var(--sm-ink-soft);
+}
+.sm-active-chip {
+  border-color: var(--sm-depart); color: var(--sm-depart);
+  display: inline-flex; align-items: center; gap: 0.35rem;
+}
+.sm-active-chip span { opacity: 0.7; font-size: 1.05em; line-height: 1; }
+.sm-active-chip:hover { background: var(--sm-depart); color: var(--sm-paper); }
+.sm-active-chip:hover span { opacity: 1; }
+.sm-active-clear:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
+
 .sm-curate-off {
   font-family: var(--sm-sans); font-size: 0.78rem; margin: 0.2rem 0 1rem;
   padding: 0.5rem 0.7rem; border-left: 3px solid var(--sm-accent);

@@ -386,6 +386,12 @@ def render_gallery(corpus, include_unpublished=False):
         # chose it would no longer rebuild to the same bytes.
         f'<figure class="sm-hero" id="sm-hero" hidden></figure>'
 
+        # WHAT IS CURRENTLY FILTERED, above the grid where it is being applied
+        # rather than only in the panel. The panel's "Clear filters" button is
+        # 210px away in a sidebar that scrolls; once you have filtered down to
+        # a theme there was no obvious way back.
+        f'<div class="sm-active" id="sm-active" hidden></div>'
+
         f'<div class="sm-grid" id="sm-grid"{page_all}>'
         + "".join(_tile(i, seq.get(i["id"])) for i in images)
         + '</div>'

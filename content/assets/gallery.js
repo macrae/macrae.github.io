@@ -43,6 +43,7 @@
   var tiles = [].slice.call(grid.querySelectorAll(".sm-tile"));
   var pills = [].slice.call(document.querySelectorAll(".sm-pill"));
   var clearBtn = document.querySelector(".sm-clear");
+  var activeBar = document.getElementById("sm-active");
   var playBtn = document.querySelector(".sm-play");
   var seriesBtn = document.querySelector(".sm-series");
   var sortBtn = document.querySelector(".sm-sort");
@@ -268,6 +269,51 @@
     tiles.forEach(function (tile, i) { tile.style.order = i; });
   }
 
+  function paintActive(active) {
+    if (!activeBar) return;
+    activeBar.textContent = "";
+    activeBar.hidden = active === 0;
+    if (!active) return;
+    var label = document.createElement("span");
+    label.className = "sm-active-label";
+    // A ZERO RESULT NEEDS SAYING. Filters are OR within a group and AND across
+    // groups, so two groups can easily agree on nothing -- leaving a blank
+    // page under a panel full of options, which reads as a broken gallery
+    // rather than an empty intersection.
+    label.textContent = visible.length ? "Filtered by" : "Nothing matches";
+    activeBar.appendChild(label);
+    Object.keys(selected).sort().forEach(function (g) {
+      (selected[g] || []).forEach(function (v) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "sm-active-chip";
+        chip.innerHTML = "";
+        chip.appendChild(document.createTextNode(v.replace(/-/g, " ")));
+        var x = document.createElement("span");
+        x.textContent = "\u00d7";
+        chip.appendChild(x);
+        chip.title = "Remove this filter";
+        chip.addEventListener("click", function () {
+          selected[g] = (selected[g] || []).filter(function (o) { return o !== v; });
+          if (!selected[g].length) delete selected[g];
+          apply();
+        });
+        activeBar.appendChild(chip);
+      });
+    });
+    var all = document.createElement("button");
+    all.type = "button";
+    all.className = "sm-active-clear";
+    all.textContent = "Clear all";
+    all.addEventListener("click", clearAll);
+    activeBar.appendChild(all);
+  }
+
+  function clearAll() {
+    selected = {};
+    apply();
+  }
+
   function apply(keepShown) {
     var seen = {};
     visible = [];
@@ -288,12 +334,16 @@
     if (!keepShown) shown = CHUNK;
     paint();
 
+    // COUNTED FROM `selected`, not by walking the pills. A filter set on a
+    // value that has no pill -- from the hero, or a theme folded into the
+    // panel's <details> -- left the count at zero and the Clear button hidden,
+    // with no way back to the whole gallery.
     var active = 0;
+    for (var gk in selected) active += (selected[gk] || []).length;
     pills.forEach(function (pill) {
       var g = pill.dataset.group, v = pill.dataset.value;
       var on = (selected[g] || []).indexOf(v) !== -1;
       pill.classList.toggle("is-on", on);
-      if (on) active++;
       var n = availability(g, v);
       // Dim rather than remove: a facet that vanishes makes the collection
       // feel smaller than it is.
@@ -302,6 +352,7 @@
       if (badge) badge.textContent = n;
     });
     if (clearBtn) clearBtn.hidden = active === 0;
+    paintActive(active);
 
     tiles.forEach(function (tile) {
       var it = bySlug[tile.dataset.slug];
@@ -352,12 +403,7 @@
     });
   });
 
-  if (clearBtn) {
-    clearBtn.addEventListener("click", function () {
-      selected = {};
-      apply();
-    });
-  }
+  if (clearBtn) clearBtn.addEventListener("click", clearAll);
 
   if (sortBtn) {
     sortBtn.hidden = false;
@@ -715,7 +761,12 @@
   box.addEventListener("click", function (ev) { if (ev.target === box) close(); });
 
   document.addEventListener("keydown", function (ev) {
-    if (box.hidden) return;
+    if (box.hidden) {
+      // Escape means "back out" wherever you are: with no lightbox open, the
+      // thing to back out of is the filter.
+      if (ev.key === "Escape") clearAll();
+      return;
+    }
     if (ev.key === "Escape") {
       // Escape backs out one level: magnified, then the lightbox itself.
       if (zoomed) setZoom(false);
