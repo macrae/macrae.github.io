@@ -111,6 +111,14 @@ MAX_THEME_SHARE = 0.18
 # rename it to.
 MIN_NAME_PRESENCE = 0.60
 
+# HOW MANY UNCLICKABLE THEMES A CHOICE OF k MAY PRODUCE. A theme below
+# facets.MIN_MEMBERS renders no pill, so its images are unreachable by topic.
+# This has to be a CONSTRAINT rather than part of the objective: tiny themes
+# are by definition small, so they cannot move an image-weighted score --
+# folding them into it changed the winning k by nothing at all. The balance
+# bound is next door for the same reason.
+MAX_TINY_THEMES = 2
+
 # HOW BOILERPLATE IS TOLD FROM A SUBJECT, and it is not by frequency. Both
 # are common. The difference is SPREAD: "a medium shot of" and "hyper realistic
 # pop" are characteristic of a dozen different clusters, because they are this
@@ -135,6 +143,15 @@ SECOND_TERM_RATIO = 0.50
 # A bigram beats a unigram at this fraction of its score: "star wars" and
 # "game boy" are two tokens and the unigram names are worse.
 BIGRAM_PREFERENCE = 0.80
+
+# A PROPER NOUN BEATS A COMMON WORD BY THIS MUCH. The evidence is the output:
+# every name in the list a person would actually have chosen was a proper noun
+# -- albert-bierstadt, rube-goldberg, betsy-braddock, keanu-reeves, jean-grey,
+# alphonse-mucha -- and several of those came from the MEDOID FALLBACK rather
+# than from this scorer, which had picked `painting`, `sword`, `grenade` and
+# `wars` for the same clusters. A term that a writer capitalised is a term they
+# meant as a name.
+PROPER_PREFERENCE = 0.50
 
 STOP = set("""the and of in on at to for with from by as is are was were be been
 being this that these those it its their his her our your my a an one two very
@@ -215,6 +232,31 @@ def kmeans(rows, k, seed=SEED, iterations=ITERATIONS):
 # ------------------------------------------------------------------- naming
 
 
+CAP = re.compile(r"\b[A-Z][A-Za-z0-9'-]*(?:\s+[A-Z][A-Za-z0-9'-]*)*")
+
+
+def proper_of(text):
+    """Lowercased capitalised runs -- the things a writer meant as names.
+
+    The first word of a sentence is capitalised by grammar rather than by
+    intent, so a run that starts one is only kept from its second word on.
+    That single rule is what stops "A medium shot of" contributing "A".
+    """
+    out = set()
+    for m in CAP.finditer(text):
+        words = m.group(0).split()
+        if m.start() == 0 or text[max(0, m.start() - 2):m.start()].strip().endswith((".", "!", "?")):
+            words = words[1:]
+        words = [w for w in words if w.lower() not in STOP and len(w) > 2]
+        # PAIRS ONLY. A lone capitalised word is too weak a signal: "Wars"
+        # from "Star Wars" and "Grenade" from a sentence opener both counted
+        # as names and kept `wars` and `grenade` as theme names. "star wars"
+        # is a name; "wars" is a common noun that happened to be capitalised.
+        for i in range(len(words) - 1):
+            out.add(" ".join(w.lower() for w in words[i:i + 2]))
+    return out
+
+
 def terms_of(text):
     """Unigrams and bigrams, stop-words dropped from the unigrams."""
     words = [w for w in WORD.findall(text.lower()) if len(w) > 2]
@@ -224,7 +266,14 @@ def terms_of(text):
     return set(uni) | set(bi)
 
 
-def candidates(members, texts, global_df, total):
+def proper_set(texts):
+    out = set()
+    for text in texts.values():
+        out |= proper_of(text)
+    return out
+
+
+def candidates(members, texts, global_df, total, proper=frozenset()):
     """Terms most of this cluster's prompts contain, best first.
 
     The shape is mana-map's analysis/cluster_regions.py::name_cluster_ability
@@ -249,6 +298,8 @@ def candidates(members, texts, global_df, total):
         lift = presence / max(global_df.get(term, 0) / total, 1.0 / total)
         if " " in term:
             lift /= BIGRAM_PREFERENCE  # prefer "star wars" over "wars"
+        if term in proper:
+            lift /= PROPER_PREFERENCE  # prefer "albert bierstadt" over "tree"
         if lift < MIN_NAME_LIFT:
             continue
         scored.append((lift, presence, term))
@@ -256,14 +307,15 @@ def candidates(members, texts, global_df, total):
     return scored
 
 
-def name_clusters(groups, texts, global_df, total, order):
+def name_clusters(groups, texts, global_df, total, order, proper=frozenset()):
     """Name every cluster, in one pass over all of them.
 
     It has to be all of them at once: whether a term is a subject or house
     style is a fact about the WHOLE clustering, not about any one cluster, and
     that is the fact MAX_TERM_SPREAD measures.
     """
-    scored = {c: candidates(groups[c], texts, global_df, total) for c in groups}
+    scored = {c: candidates(groups[c], texts, global_df, total, proper)
+              for c in groups}
     # SPREAD IS COUNTED PER WORD, not per term, because a bigram will otherwise
     # smuggle house style past the check by pairing it with a subject: `storm
     # comiccore` is characteristic of exactly one cluster and outscores `storm`
@@ -285,6 +337,17 @@ def name_clusters(groups, texts, global_df, total, order):
             picks[c] = None
             continue
         top_lift, top = own[0]
+        # A LONE COMMON WORD IS NOT A NAME. The evidence is this tool's own
+        # output: the scorer called four clusters `painting`, `sword`,
+        # `grenade` and `wars`, while the medoid fallback -- which it was
+        # overriding -- called them things a person would have chosen, like
+        # `foggy-morning-fireplace` and `keanu-reeves-jedi`. So the scorer only
+        # wins when it has found a NAME: a capitalised term, or a phrase.
+        # Otherwise the medoid, which is at least a real prompt, keeps the
+        # cluster.
+        if " " not in top and top not in proper:
+            picks[c] = None
+            continue
         chosen = [top]
         for lift, term in own[1:]:
             if lift < top_lift * SECOND_TERM_RATIO:
@@ -392,17 +455,31 @@ def named_coverage(groups, corpus, texts, global_df, total, live_ids):
     That something is the presence gate itself. A theme nobody can name after
     a term 60% of its members contain is a theme that is still too coarse,
     which is the reported complaint in one sentence. So: maximise the share of
-    images sitting in a NAMEABLE theme, and break ties toward the smaller k,
-    because fewer, bigger themes make a better panel.
+    images sitting in a theme that is BOTH nameable AND big enough to show a
+    pill, and break ties toward the smaller k, because fewer, bigger themes
+    make a better panel.
+
+    The second half of that test was missing at first and it mattered. Purely
+    nameable coverage peaked at k=36, where the X-Men had shattered into
+    seventeen themes and seven of them held fewer than five images -- pure,
+    perfectly named, and invisible, because the panel does not render a pill
+    below facets.MIN_MEMBERS.
     """
-    picks = name_clusters(groups, texts, global_df, total, sorted(groups))
+    picks = name_clusters(groups, texts, global_df, total, sorted(groups),
+                          proper_set(texts))
     named = unnamed = 0
     for c, keys in groups.items():
         n = sum(len([i for i in corpus[key] if i["id"] in live_ids])
                 for key in keys)
-        if picks[c]:
+        # REACHABLE, not merely nameable. A theme under facets.MIN_MEMBERS
+        # renders no pill, so its images cannot be reached by topic at all --
+        # which is worse for a reader than sitting in a slightly broader theme
+        # that does show one. Counting them as a win is what drove k to 36 and
+        # split the X-Men into seventeen fragments, seven of them too small to
+        # click.
+        if picks[c] and n >= facets.MIN_MEMBERS:
             named += n
-        else:
+        elif not picks[c]:
             unnamed += 1
     return named, unnamed
 
@@ -428,13 +505,15 @@ def sweep(vecs, fit_keys, corpus, live_ids, texts, global_df):
     print("   k   largest  share   named   unnamed  under-5  balance")
     for k in range(K_MIN, K_MAX + 1, 2):
         m = _measure(vecs, fit_keys, corpus, live_ids, texts, global_df, k)
-        ok = "OK" if m["share"] <= MAX_THEME_SHARE else "over"
+        ok = ("OK" if m["share"] <= MAX_THEME_SHARE
+                       and m["small"] <= MAX_TINY_THEMES else "-")
         print(f"  {k:3}   {int(m['share']*m['total']):6}  {m['share']:5.1%}  "
               f"{m['coverage']:6.1%}  {m['unnamed']:7}  {m['small']:6}   {ok}")
     print(f"\n  named   = share of images in a theme some term clears "
           f"{MIN_NAME_PRESENCE:.0%} presence on -- THE SELECTOR")
-    print(f"  balance = largest theme within MAX_THEME_SHARE "
-          f"({MAX_THEME_SHARE:.0%}); a constraint, not the chooser")
+    print(f"  balance = largest theme within {MAX_THEME_SHARE:.0%} AND at "
+          f"most {MAX_TINY_THEMES} theme(s) under {facets.MIN_MEMBERS} images "
+          f"(no pill); constraints, not the chooser")
 
 
 def choose_k(vecs, fit_keys, corpus, live_ids, texts, global_df):
@@ -442,7 +521,7 @@ def choose_k(vecs, fit_keys, corpus, live_ids, texts, global_df):
     best = None
     for k in range(K_MIN, K_MAX + 1):
         m = _measure(vecs, fit_keys, corpus, live_ids, texts, global_df, k)
-        if m["share"] > MAX_THEME_SHARE:
+        if m["share"] > MAX_THEME_SHARE or m["small"] > MAX_TINY_THEMES:
             continue
         # Ties toward the smaller k: `-k` is the second sort key, so a later k
         # only wins by covering strictly more images.
@@ -451,7 +530,8 @@ def choose_k(vecs, fit_keys, corpus, live_ids, texts, global_df):
     if best is None:
         raise SystemExit(
             f"no k in [{K_MIN}, {K_MAX}] keeps the largest theme under "
-            f"{MAX_THEME_SHARE:.0%} of images")
+            f"{MAX_THEME_SHARE:.0%} of images with at most "
+            f"{MAX_TINY_THEMES} theme(s) below {facets.MIN_MEMBERS} images")
     return best
 
 
@@ -620,7 +700,8 @@ def main(argv=None):
 
     order_by_size = sorted(groups, key=lambda c: -sum(
         len([i for i in corpus[key] if i["id"] in live_ids]) for key in groups[c]))
-    picks = name_clusters(groups, texts, global_df, len(fit_keys), order_by_size)
+    picks = name_clusters(groups, texts, global_df, len(fit_keys),
+                          order_by_size, proper_set(texts))
     names, used, unnamed, terms_of_theme = {}, set(), [], {}
     for c in order_by_size:
         picked = picks[c]
@@ -632,6 +713,21 @@ def main(argv=None):
             # failure this whole rewrite exists to end.
             rows = [vecs.get(key) for key in groups[c]]
             med = texts[groups[c][gv.medoid(rows)]]
+            # THE MEDOID'S OPENING WORDS. Scoring its terms by rarity and
+            # taking the rarest was tried and is WORSE: the rarest word in a
+            # prompt is usually an incidental detail, so the Rube Goldberg
+            # cluster became `antenna-strings-barbells-ink` and a cluster of
+            # skulls became `above-purple-align-constellations`. A prompt
+            # states its subject at the front, which is the same finding that
+            # set the lexicon facets' `head` scope.
+            # Drop the house style first. `gallery_embed` records the phrases
+            # it stripped before embedding, and the same ones are noise in a
+            # name: without this, five themes were called `medium-<something>`
+            # because "A medium shot of" opens a third of the corpus.
+            for phrase in (vecs.meta.get("boilerplate") or ()):
+                med = re.sub(r"\b" + r"\W+".join(
+                    re.escape(w) for w in phrase.split()) + r"\b",
+                    " ", med, flags=re.I)
             words = [w for w in WORD.findall(med.lower()) if w not in STOP]
             base = slugify(words[:3]) or "theme"
             if base in used or not words:

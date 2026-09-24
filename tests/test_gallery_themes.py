@@ -147,23 +147,29 @@ def _gdf(texts):
 
 
 def test_a_name_must_be_present_in_most_of_the_cluster():
-    """The presence gate: the rule that makes `game-boy` at 28% impossible."""
-    texts = _texts(["a gameboy by dewalt", "a gameboy by tesla",
-                    "a gameboy by nike", "a volcano by dali"])
+    """The presence gate: the rule that makes `game-boy` at 28% impossible.
+
+    The fixture capitalises "Game Boy" because a LONE COMMON WORD no longer
+    names a cluster -- the scorer must find a capitalised pair or a phrase, or
+    the medoid label keeps it. That rule was added after the scorer called four
+    real clusters `painting`, `sword`, `grenade` and `wars`.
+    """
+    texts = _texts(["a Game Boy by DeWalt", "a Game Boy by Tesla",
+                    "a Game Boy by Nike", "a volcano by Dali"])
     members = [str(n) for n in range(4)]
     picks = themes.name_clusters({0: members}, texts, _gdf(texts),
-                                 len(texts), [0])
-    assert picks[0] and "gameboy" in picks[0][0]
+                                 len(texts), [0], themes.proper_set(texts))
+    assert picks[0] and "game boy" in " ".join(picks[0])
 
 
 def test_a_term_in_only_a_minority_cannot_name_a_cluster():
     # Only one of four mentions a gameboy -- the shape of the reported bug.
-    texts = _texts(["a gameboy by dewalt", "a volcano by dali",
-                    "a tractor by picasso", "a duck by monet"])
+    texts = _texts(["a Game Boy by DeWalt", "a volcano by Dali",
+                    "a tractor by Picasso", "a duck by Monet"])
     members = [str(n) for n in range(4)]
     picks = themes.name_clusters({0: members}, texts, _gdf(texts),
-                                 len(texts), [0])
-    assert not picks[0] or "gameboy" not in " ".join(picks[0])
+                                 len(texts), [0], themes.proper_set(texts))
+    assert not picks[0] or "game boy" not in " ".join(picks[0])
 
 
 def test_house_style_cannot_name_anything_however_present_it_is():
@@ -180,18 +186,19 @@ def test_house_style_cannot_name_anything_however_present_it_is():
     """
     texts = {}
     for n in range(6):
-        texts[f"a{n}"] = f"storm {n} comiccore"
+        texts[f"a{n}"] = f"Storm Cloud {n} Comiccore Cinematic"
     for n in range(6):
-        texts[f"b{n}"] = f"cottage {n} comiccore"
+        texts[f"b{n}"] = f"Cottage Garden {n} Comiccore Cinematic"
     for n in range(52):
         texts[f"c{n}"] = f"an unrelated subject {n} in a field"
     gdf = _gdf(texts)
-    assert gdf["comiccore"] / len(texts) < 1 / themes.MIN_NAME_LIFT, (
+    assert gdf["comiccore cinematic"] / len(texts) < 1 / themes.MIN_NAME_LIFT, (
         "the corpus must let the boilerplate clear the lift floor, or this "
         "test is measuring the floor instead of the spread check")
     groups = {0: [k for k in texts if k.startswith("a")],
               1: [k for k in texts if k.startswith("b")]}
-    picks = themes.name_clusters(groups, texts, gdf, len(texts), [0, 1])
+    picks = themes.name_clusters(groups, texts, gdf, len(texts), [0, 1],
+                                 themes.proper_set(texts))
     joined = " ".join(w for p in picks.values() if p for w in p)
     assert "comiccore" not in joined
     assert "storm" in joined and "cottage" in joined
@@ -338,3 +345,37 @@ def test_archived_takes_do_not_weight_a_kept_prompt():
         data = {"images": list(corpus["p"])}
         assert themes.fit_keys_for(corpus, {"p"},
                                    themes.live_ids_of(data)) == ["p"]
+
+
+def test_a_lone_common_word_does_not_name_a_cluster():
+    """`painting`, `sword`, `grenade`, `wars` -- all real output, all useless.
+
+    The scorer only wins when it has found a NAME: a capitalised pair or a
+    multi-word phrase. Otherwise the cluster keeps its medoid label, which is
+    at least a real prompt somebody wrote.
+    """
+    texts = _texts(["a sword on a table", "a sword in the grass",
+                    "a sword held aloft", "a sword and a stone"])
+    members = [str(n) for n in range(4)]
+    picks = themes.name_clusters({0: members}, texts, _gdf(texts),
+                                 len(texts), [0], themes.proper_set(texts))
+    assert picks[0] is None, f"named {picks[0]} off a lone common word"
+
+
+def test_a_lone_capitalised_word_is_not_a_proper_noun():
+    """`Wars` from "Star Wars" and `Grenade` from a sentence opener both
+    counted as names and kept those as theme names. Only PAIRS count."""
+    proper = themes.proper_set({"a": "Arnold as a Sith Lord in Star Wars"})
+    assert "star wars" in proper
+    assert "wars" not in proper
+    assert "lord" not in proper
+
+
+def test_a_capitalised_pair_does_name_a_cluster():
+    """The other half: the rule must not refuse everything."""
+    texts = _texts(["Star Wars on Tatooine", "Star Wars and a droid",
+                    "Star Wars at dusk", "a duck by Monet"])
+    members = [str(n) for n in range(4)]
+    picks = themes.name_clusters({0: members}, texts, _gdf(texts),
+                                 len(texts), [0], themes.proper_set(texts))
+    assert picks[0] and "star wars" in " ".join(picks[0])

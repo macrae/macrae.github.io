@@ -5,7 +5,7 @@
     "is the brief for doing that, and the definition --report scores",
     "each theme against."
   ],
-  "k": 33,
+  "k": 22,
   "fit": {
     "prompts": 220,
     "images": 566,
@@ -233,200 +233,192 @@
     ]
   },
   "themes": {
-    "abandoned-ship-hull": {
-      "terms": [
-        "abandoned",
-        "abandoned ship",
-        "hull",
-        "ship"
-      ],
-      "exemplar": "The scene is set at sunrise in the San Francisco Bay. The sky is filled with vibrant colors, including purples, reds, oranges, and pinks. The sun is rising above the horizon, casting a warm glow over ",
-      "also": [
-        "In this photo, you can see the bar of the abandoned ship-turned-saloon, made from the ship's original hand-carved railin",
-        "The painting is a masterpiece of Renaissance-era art, capturing the beauty and majesty of the San Francisco Bay at sunri",
-        "The saloon is located on an old abandoned ship that has been converted into a haven for sailors, pirates, and other adve"
-      ],
-      "prompts": 4,
-      "images": 15
-    },
-    "albert-bierstadt-tree": {
+    "albert-bierstadt": {
       "terms": [
         "albert",
         "albert bierstadt",
-        "bierstadt",
-        "tree"
+        "bierstadt"
       ],
-      "exemplar": "a massive coastal redwood tree tree ::2 in the center of an apartment complex ::1.5 , atrium, courtyard, pigeons, daylight ::1 Gaudi by Albert Bierstadt ::2",
+      "exemplar": "a massive magnolia tree ::3 in the center of a densely populated apartment complex ::2.2 , atrium, courtyard, pigeons, daylight, Gaudi, ivy, vines, passion fruit, lush lawns, waterfalls, birds, tropic",
       "also": [
         "a massive oak tree ::2 next to a house on stilts ::1.5 , babbling brook, watermill, deer and birds, sunrise ::1 by Alber",
-        "a massive magnolia tree ::3 in the center of a densely populated apartment complex ::2.2 , atrium, courtyard, pigeons, d",
-        "a massive magnolia tree ::2 in the center of an apartment complex ::1.5 , atrium, courtyard, pigeons, daylight ::1 by Al"
+        "a massive coastal redwood tree tree ::2 in the center of an apartment complex ::1.5 , atrium, courtyard, pigeons, daylig",
+        "A dense arrangent of apartments, favelas, and shacks in an overgrown, lush jungle ::3 vining plants, climbing flowers, i"
       ],
-      "prompts": 12,
-      "images": 15
-    },
-    "amatsu-mikaboshi": {
-      "terms": [
-        "amatsu-mikaboshi"
-      ],
-      "exemplar": "A medium shot of Betsy Braddock as Yamato Takeru, lavender hair flowing gracefully, wielding the mystical Japanese sword Amatsu-Mikaboshi: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A close-up of Betsy Braddock as Yamato Takeru, eyes determined and focused, lavender hair framing her face, the Amatsu-M",
-        "A serene moment with Betsy Braddock as Yamato Takeru, her lavender hair gently swaying in the breeze, as she meditates w",
-        "A dynamic snapshot captures Betsy, her lavender hair flowing, as she expertly wields the Amatsu-Mikaboshi sword against "
-      ],
-      "prompts": 9,
-      "images": 21
-    },
-    "blonde": {
-      "terms": [
-        "blonde"
-      ],
-      "exemplar": "twin brother and sister; the girl with lavender hair and the boy with blonde hair; exploring ancient Japanese ruins, gold coins, skeletons, and pirates: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "a girl with long lavender hair in superhero tactical gear and a boy with blonde hair facing a huge onslaught of Japanese",
-        "twin brother and sister teenagers; the girl has lavender purple hair and the boy has blonde hair; walking through the st",
-        "three teenagers facing an onslaught of Japanese warrior spirits at their tribunal in the prefecture of a Samurai temple;"
-      ],
-      "prompts": 6,
-      "images": 17
-    },
-    "braddock": {
-      "terms": [
-        "braddock"
-      ],
-      "exemplar": "**A medium shot of Betsy Braddock as Captain Britain from the X-men with lavender hair: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A medium shot Betsy Braddock as Captain Britain, lavender hair, wielding the sword Excalibur of from the X-men: Hyper-re",
-        "A medium shot of Betsy Braddock from the X-men: Hyper-realistic pop, comiccore, cinematic",
-        "Nightcrawler and Storm from the X-men battling a psychic girl with lavender hair: Hyper-realistic pop, comiccore, cinema"
-      ],
-      "prompts": 9,
-      "images": 17
-    },
-    "colorized-street-level": {
-      "terms": [],
-      "exemplar": "a colorized photo from street level looking up at two teenage boys leaning out of a window to a fire escape sharing a cigarette in Brooklyn circa 1935. the halos from the streetlights and headlamps fr",
-      "also": [
-        "a photo from street level looking up at two boys leaning out of a window to a fire escape sharing a cigarette in Brookly",
-        "a photo from ground-level looking up at two teen boys hanging out of a window on a fire escape smoking a cigarette at du",
-        "a coors lite beer can from 1970 pop-top grenade"
-      ],
-      "prompts": 9,
-      "images": 27
-    },
-    "cottage-colors": {
-      "terms": [
-        "colors",
-        "cottage"
-      ],
-      "exemplar": "exterior of Editorial-style photo, crisp detail, ultra sharp photography, eye level, golden hour natural light, cozy, rustic, cottage-core exterior, frank loyd wright, arches, vaulted ceilings, intric",
-      "also": [
-        "an english cottage, cottage core, manicured bushes, overflowing flower beds, a grass roof, sitting on stilts over a swam"
-      ],
-      "prompts": 2,
-      "images": 6
-    },
-    "effect-deep": {
-      "terms": [
-        "deep",
-        "effect"
-      ],
-      "exemplar": "``` in the style of Tim Jacobus a vertical book-cover illustration inspired by classic 1990s Goosebumps horror art. A towering, yellowed beige desktop computer dominates the frame like a forgotten rel",
-      "also": [
-        "In the style of Tim Jacobus, a vertical book-cover illustration inspired by classic 1990s Goosebumps horror art. A monst",
-        "in the style of Tim Jacubus a vertical book-cover illustration inspired by classic 1990s kids-horror art. Extreme close-",
-        "The organic, multicellular Game Boy is a truly stunning piece of art. The artist has captured the complex network of sys"
-      ],
-      "prompts": 6,
+      "prompts": 15,
       "images": 23
     },
-    "flurry-cartoon-piggies": {
+    "arnold-schwarzenegger-terminator": {
       "terms": [],
-      "exemplar": "a flurry of cartoon piggies by vincent van gogh",
+      "exemplar": "Arnold Schwarzenegger as a terminator Sith Lord, cocking a neon red plasma shotgun, long leather cloak, cinematic, Stars Wars: Rise of the Skynet",
       "also": [
-        "a carnival nudibranch by alphonse mucha"
+        "Arnold Schwarzenegger as a junkyard mechanic in Star Wars Episode VII: Rise of the Skynet",
+        "Arnold Schwarzenegger as a dark Sith Lord, Terminator style glasses, motorcycle, neon red light saber.",
+        "Michael J Fox flying an x-wing in the trenches of the Death Star in Star Wars Episode IV A New Hope"
       ],
-      "prompts": 2,
-      "images": 10
+      "prompts": 7,
+      "images": 11
     },
-    "gameboy": {
-      "terms": [
-        "gameboy"
-      ],
-      "exemplar": "gameboy by dewalt",
+    "betsy-braddock-yamato": {
+      "terms": [],
+      "exemplar": "A medium shot of Betsy Braddock as Yamato Takeru, lavender hair flowing gracefully, wielding the mystical Japanese sword Amatsu-Mikaboshi: Hyper-realistic pop, comiccore, cinematic",
       "also": [
-        "gameboy by black and decker",
-        "gameboy by tesla",
-        "gameboy handheld by nike, super clean, air bubble pumps"
+        "A dynamic snapshot captures Betsy, her lavender hair flowing, as she expertly wields the Amatsu-Mikaboshi sword against ",
+        "A close-up of Betsy Braddock as Yamato Takeru, eyes determined and focused, lavender hair framing her face, the Amatsu-M",
+        "A serene moment with Betsy Braddock as Yamato Takeru, her lavender hair gently swaying in the breeze, as she meditates w"
       ],
-      "prompts": 6,
-      "images": 27
+      "prompts": 19,
+      "images": 45
     },
-    "god": {
-      "terms": [
-        "god"
-      ],
-      "exemplar": "zeus the god of lightning battling thor the god of thunder in volumetric, dramatic storm clouds above a foaming angry sea where poseidon god of the seas looks on",
+    "carnival-nudibranch-alphonse": {
+      "terms": [],
+      "exemplar": "a carnival nudibranch by alphonse mucha",
       "also": [
-        "\"Amatsu-Mikaboshi\" represents the Shinto god of chaos, evil, and the primordial void: Hyper-realistic pop, comiccore, ci",
-        "âThe manometer lying on the surfaceâ, exclaimed the professor. âWe are ready to descend.â He said. âLet us go "
+        "volcanic RNA by pablo picasso",
+        "mitochondria ocean by salvador dali",
+        "A medium shot of The Blob from the X-men with a Pina Colada in a Hawaiian shirt: Hyper-realistic pop, comiccore, cinemat"
       ],
-      "prompts": 3,
-      "images": 9
+      "prompts": 8,
+      "images": 26
     },
-    "handheld": {
+    "cyclops-scott-summers": {
+      "terms": [],
+      "exemplar": "A medium shot of Cyclops (Scott Summers) from the Brotherhood of Evil Mutants, shades of black and dark purple, sharp metal shoulder pads and metal gauntlets, optic concussive blasts shooting from a j",
+      "also": [
+        "A medium shot of Cyclops (Scott Summers) with red reflective stylized futuristic glasses Style: Hyper-realistic pop, com",
+        "A medium shot of Cyclops (Scott Summers) from the Brotherhood of Evil Mutants, sharp metal armor, optic concussive blast",
+        "a newspaper print ad from 1936 for x-ray spectacles in CMYK ink (cyan, magenta, yellow and black)"
+      ],
+      "prompts": 10,
+      "images": 20
+    },
+    "dazzler-holding-globular": {
+      "terms": [],
+      "exemplar": "A medium shot of Dazzler from the X-men holding a globular prismatic light grenade in her laboratory, stars and rainbow, light sparkles shooting, bright lights : Hyper-realistic pop, comiccore, cinema",
+      "also": [
+        "A medium shot of Dazzler from the X-men holding a spherical prismatic light grenade in her laboratory: Hyper-realistic p",
+        "A medium shot of Dazzler from the X-men tinkering with a prismatic light grenade in her laboratory: Hyper-realistic pop,",
+        "a grenade with a pop-top pull-tabs reminiscent of a 1970s beer can 4"
+      ],
+      "prompts": 11,
+      "images": 23
+    },
+    "foggy-morning-fireplace": {
+      "terms": [],
+      "exemplar": "\"Foggy Morning by the Fireplace,\" one is immediately enveloped in an intricate dance of light and shadow, masterfully reminiscent of Caravaggio's chiaroscuro techniques. The rustic cottage setting evo",
+      "also": [
+        "a colorized photo from street level looking up at two teenage boys leaning out of a window to a fire escape sharing a ci",
+        "The painting depicts a rainy night in San Francisco in the 1880s. The streets are narrow and winding, lined with tall, s",
+        "a photo from street level looking up at two boys leaning out of a window to a fire escape sharing a cigarette in Brookly"
+      ],
+      "prompts": 14,
+      "images": 37
+    },
+    "game-boy": {
       "terms": [
-        "handheld"
+        "boy",
+        "game",
+        "game boy"
       ],
       "exemplar": "\"The Battle-Scarred Game Boy - a handheld that's seen its fair share of action. Its surface is dented and battered, with scraps of metal and shards of glass held together by a network of wires. It's p",
       "also": [
-        "\"The Stone Game Boy - a handheld carved from a single block of granite. Its buttons are formed from polished gemstones, ",
         "\"The Gold Game Boy - a handheld made entirely of gleaming, pure gold. Its buttons are formed from sparkling gemstones, a",
-        "\"The Neon Game Boy - a neon-drenched handheld that pulsates with otherworldly energy. Its buttons light up in a rainbow "
+        "\"The Neon Game Boy - a neon-drenched handheld that pulsates with otherworldly energy. Its buttons light up in a rainbow ",
+        "\"The Stone Game Boy - a handheld carved from a single block of granite. Its buttons are formed from polished gemstones, "
       ],
-      "prompts": 9,
-      "images": 36
+      "prompts": 16,
+      "images": 73
+    },
+    "how-assemble-gameboy": {
+      "terms": [],
+      "exemplar": "how to assemble your gameboy ikea assembly instruction manual",
+      "also": [
+        "A medium shot of a young Eric Leshnerr (Magneto) from the X-men with metal nuts, bolts and wrenches spinning around at h",
+        "dewalt gameboy 20v lithium ion powered pack"
+      ],
+      "prompts": 3,
+      "images": 11
+    },
+    "i-stand-before": {
+      "terms": [],
+      "exemplar": "As I stand before the delicate watercolor of 'Infinite Duck,' I am struck by the serene beauty and mastery of the artist's brushstrokes. Created by an esteemed Japanese artist from the 1800s, this pai",
+      "also": [
+        "As I stand before the canvas of 'Infinite Duck, ' I am struck by the sheer beauty and craftsmanship of the mallard statu",
+        "As I stand before the canvas of 'Infinite Duck,' I am struck by the sheer beauty and craftsmanship of the mallard statue",
+        "The painting is a masterpiece of Renaissance-era art, capturing the beauty and majesty of the San Francisco Bay at sunri"
+      ],
+      "prompts": 18,
+      "images": 53
+    },
+    "iron-man-armor": {
+      "terms": [],
+      "exemplar": "Iron man in armor with a sword and shield in the style of Frank Frazetta",
+      "also": [
+        "Merlin the Magician in armor with a sword and shield in the style of Frank Frazetta",
+        "Thor Odinson in armor with a sword and shield in the style of Frank Frazetta",
+        "Vince Vaughn and Owen Wilson in armor with a sword and shield in the style of Frank Frazetta"
+      ],
+      "prompts": 11,
+      "images": 22
     },
     "island-giant-oversized": {
       "terms": [],
       "exemplar": "an island of giant, oversized skulls shining psychic energy radiating through their eyes as the plants align in constellations above, purple energy blasts focused into the center of the island: Hyper-",
       "also": [
-        "Total psychedelic destruction! The Singularity Bomb goes off, creating a teeny tiny black hole that slurps in everything",
-        "Create a scientifically accurate 1970s era atomic punk sci-fi thriller book cover for the novel 'Crater Stormers'. Featu",
-        "The Vespa scooter was a vision of the future, its sleek, aerodynamic design evoking images of soaring spaceships and far"
+        "A powerful image captures Betsy and Storm, their hands clasped in a gesture of unity, as the mystical energy from the Am",
+        "Storm from the X-men in a flurry of elemental and cosmic forces, eyes shining white on the african savanas surrounded by",
+        "zeus the god of lightning battling thor the god of thunder in volumetric, dramatic storm clouds above a foaming angry se"
+      ],
+      "prompts": 9,
+      "images": 23
+    },
+    "japanese-hammam-relaxation": {
+      "terms": [
+        "hammam",
+        "japanese",
+        "japanese hammam",
+        "relaxation"
+      ],
+      "exemplar": "Escape to our spacious, rustic Japanese hammam, nestled on a deck built into a rather steep hillside among the towering redwoods of Northern California. The dry cedar sauna and electric firepit are th",
+      "also": [
+        "Escape to our spacious, rustic Japanese hammam, nestled among the towering redwoods of Northern California. The dry ceda",
+        "Escape to our peaceful Japanese hammam, nestled on a deck built into a rather steep hillside among the towering redwoods",
+        "The dry cedar sauna at our Japanese hammam is a true masterpiece of architectural design, with every detail carefully cr"
+      ],
+      "prompts": 9,
+      "images": 41
+    },
+    "jean-grey-dark": {
+      "terms": [],
+      "exemplar": "A medium shot of Jean Grey as the Dark Phoenix from the X-men: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "The Psychic Blade from the X-men, in her tactical X-gear with lavender hair, getting ready for battle with the Brotherho",
+        "Nightcrawler and Storm from the X-men battling a psychic girl with lavender hair: Hyper-realistic pop, comiccore, cinema",
+        "A medium shot Betsy Braddock as Captain Britain, lavender hair, wielding the sword Excalibur of from the X-men: Hyper-re"
+      ],
+      "prompts": 20,
+      "images": 41
+    },
+    "keanu-reeves-jedi": {
+      "terms": [],
+      "exemplar": "Keanu Reeves as a Jedi Knight high councilor, leather black cloak, matrix-glasses, neon green lightsaber, reflective glass, cinema, high resolution",
+      "also": [
+        "Mel Gibson and Danny Glover as bounty hunters in Stars Wars on Tatooine",
+        "Christopher Walken as a Jedi Knight in Stars Wars Episode VII: You Talking to Me?",
+        "Chris Rock in a Star Wars Storm Trooper suit, screaming as running and gunning, red and green laser blasts, explosions, "
+      ],
+      "prompts": 12,
+      "images": 19
+    },
+    "kermit-frogginator": {
+      "terms": [],
+      "exemplar": "A medium shot of Kermit the Frogginator from the X-men: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "A medium shot of The Toad from the X-men Brotherhood of Mutants, licking his own eye with his tongue: Hyper-realistic po",
+        "A medium shot of Sabretooth gnarling and foaming at the mouth, rabid eyes from the X-men: Hyper-realistic pop, comiccore",
+        "Betsy Braddock and Kurt Wagner (Nightcrawler) laughing: Hyper-realistic pop, comiccore, cinematic"
       ],
       "prompts": 7,
-      "images": 21
-    },
-    "leonardo-vinci-coffee": {
-      "terms": [
-        "coffee",
-        "leonardo",
-        "leonardo vinci",
-        "vinci"
-      ],
-      "exemplar": "\"The Morning Ritual\" is a new painting by Leonardo da Vinci. It depicts a man making coffee at the community well in the early morning hours. The well symbolizes the connection between humanity and th",
-      "also": [
-        "the painting \"Coffee\" by Leonardo da Vinci. The level of detail and skill that da Vinci has brought to this piece is tru",
-        "\"Foggy Morning by the Fireplace,\" one is immediately enveloped in an intricate dance of light and shadow, masterfully re"
-      ],
-      "prompts": 3,
-      "images": 5
-    },
-    "magenta-yellow-x-ray": {
-      "terms": [
-        "magenta",
-        "magenta yellow",
-        "x-ray",
-        "yellow"
-      ],
-      "exemplar": "a newspaper ad for a pair of vintage sunglasses with a x-ray vision, in the style of carpetpunk, xmaspunk, vandalizing publicity, graphic novel-esque, thx sound, exaggerated anatomy, god rays, cyan, m",
-      "also": [
-        "a newspaper print ad from 1936 for x-ray spectacles in CMYK ink (cyan, magenta, yellow and black)",
-        "an advertisement for a luxury men's watch ::2 a 24 karat cold bracelet, inlaid with green emerald filligree ::1 1.7 the "
-      ],
-      "prompts": 3,
       "images": 14
     },
     "mark-hamil": {
@@ -435,225 +427,79 @@
         "mark",
         "mark hamil"
       ],
-      "exemplar": "Mark Hamil as the wise and powerful wizard arriving at the Shire smoking his pipe",
+      "exemplar": "Mark Hamil as a hobbit in the Lord of the Rings cinematic universe",
       "also": [
-        "Mark Hamil as a hobbit in the Lord of the Rings cinematic universe"
-      ],
-      "prompts": 2,
-      "images": 3
-    },
-    "medium-doop-x-men": {
-      "terms": [],
-      "exemplar": "A medium shot of Doop from the X-men like Slimer from Ghost Busters, green translucent slime: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A medium shot of The Blob from the X-men with a Pina Colada in a Hawaiian shirt: Hyper-realistic pop, comiccore, cinemat",
-        "atomic punk space ship"
+        "Mark Hamil as the wise and powerful wizard arriving at the Shire smoking his pipe",
+        "A medium shot of Nightcrawler from the X-men reading a bible: Hyper-realistic pop, comiccore, cinematic"
       ],
       "prompts": 3,
-      "images": 6
+      "images": 5
     },
-    "medium-storm-x-men": {
-      "terms": [],
-      "exemplar": "A medium shot of Storm from the X-men: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A medium shot of Mojo from the X-men: Hyper-realistic pop, comiccore, cinematic",
-        "A medium shot of Mystique from the X-men: Hyper-realistic pop, comiccore, cinematic",
-        "A medium shot of Iceman from the X-men: Hyper-realistic pop, comiccore, cinematic"
+    "midnight-blues-desktop-computer": {
+      "terms": [
+        "blues",
+        "computer",
+        "desktop",
+        "desktop computer",
+        "midnight",
+        "midnight blues"
       ],
-      "prompts": 43,
-      "images": 80
+      "exemplar": "in the style of Tim Jacubus a vertical book-cover illustration inspired by classic 1990s kids-horror art. Extreme close-up on a hulking beige desktop computer with an oversized CRT monitor, dominating",
+      "also": [
+        "In the style of Tim Jacobus, a vertical book-cover illustration inspired by classic 1990s Goosebumps horror art. A monst",
+        "``` in the style of Tim Jacobus a vertical book-cover illustration inspired by classic 1990s Goosebumps horror art. A to",
+        "A medium shot of Doop from the X-men like Slimer from Ghost Busters, green translucent slime: Hyper-realistic pop, comic"
+      ],
+      "prompts": 4,
+      "images": 5
     },
     "mm-color-camera": {
       "terms": [],
       "exemplar": "An image from a 35mm color camera of a lightly furnished room in the Czech republic with bentwood chair, an iron bedstead, a wardrobe, and the picture of Jerusalem on the east wall, next to the lone w",
       "also": [
         "The only beautiful object was a Chinese trunk carved from some kind of tropical wood, as red raw liver, with thick brass",
-        "a pine casket containing the golem of prague",
-        "A 1930s Art Deco-inspired illustration of a butterfly emerging from a cocoon in a lush garden at sunset. The butterfly's"
+        "In this photo, you can see the bar of the abandoned ship-turned-saloon, made from the ship's original hand-carved railin",
+        "The saloon is located on an old abandoned ship that has been converted into a haven for sailors, pirates, and other adve"
       ],
-      "prompts": 7,
-      "images": 28
-    },
-    "mouth-rabid-sabretooth": {
-      "terms": [
-        "mouth",
-        "mouth rabid",
-        "rabid",
-        "sabretooth"
-      ],
-      "exemplar": "A medium shot of Sabretooth gnarling and foaming at the mouth, rabid eyes from the X-men: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A medium shot of Sabretooth (Victor Creed) from the X-men, gnarling and foaming at the mouth, rabid dog vibes, untamed, "
-      ],
-      "prompts": 2,
-      "images": 3
-    },
-    "purple": {
-      "terms": [
-        "purple"
-      ],
-      "exemplar": "a girl with purple hair in a purple kimono facing an onslaught of Japanese warrior spirits at their tribunal in the prefecture of a Samurai temple; rain, moody, intense battle: Hyper-realistic pop, co",
-      "also": [
-        "a teenage girl with purple hair facing hundreds upon hundreds of spirits of Samurai at their tribunal in the prefecture ",
-        "a teenage girl with lavender purple hair exploring ancient Japanese ruins, gold coins, skeletons, and pirates: Hyper-rea",
-        "a teenage girl with lavender purple hair walking through the streets of tokyo in the daytime, sunlight, reflective: Hype"
-      ],
-      "prompts": 6,
-      "images": 17
-    },
-    "rendered": {
-      "terms": [
-        "rendered"
-      ],
-      "exemplar": "As I stand before the delicate watercolor of 'Infinite Duck,' I am struck by the serene beauty and mastery of the artist's brushstrokes. Created by an esteemed Japanese artist from the 1800s, this pai",
-      "also": [
-        "As I stand before the canvas of 'Infinite Duck, ' I am struck by the sheer beauty and craftsmanship of the mallard statu",
-        "As I stand before the canvas of 'Infinite Duck,' I am struck by the sheer beauty and craftsmanship of the mallard statue",
-        "As I stand before the canvas of 'Infinite Duck,' I am struck by the sheer beauty and craftsmanship of the mallard decoy "
-      ],
-      "prompts": 16,
-      "images": 47
-    },
-    "santa-claus-armor": {
-      "terms": [],
-      "exemplar": "santa claus in armor with a sword and shield in the style of Frank Frazetta",
-      "also": [
-        "a frank frazetta inspired cat wedding"
-      ],
-      "prompts": 2,
-      "images": 6
-    },
-    "shield-armor": {
-      "terms": [
-        "armor",
-        "shield"
-      ],
-      "exemplar": "Iron man in armor with a sword and shield in the style of Frank Frazetta",
-      "also": [
-        "Thor Odinson in armor with a sword and shield in the style of Frank Frazetta",
-        "Vince Vaughn and Owen Wilson in armor with a sword and shield in the style of Frank Frazetta",
-        "Leonardo the teenage mutant ninja turtle in armor with a sword and shield in the style of Frank Frazetta"
-      ],
-      "prompts": 6,
-      "images": 16
-    },
-    "special-purpose-complex": {
-      "terms": [],
-      "exemplar": "Special purpose complex machine for forging fine-tuned industrial widgets ::1 2 solar powered, solar cells ::1 1.5, manufacturing plant, workers ::1 1 by Esad Ribic ::1 2 ::1",
-      "also": [
-        "An ironic image of a cityscape filled with elaborate, high-tech gadgets and machines, all of which are powered by a sing"
-      ],
-      "prompts": 2,
-      "images": 3
+      "prompts": 5,
+      "images": 24
     },
     "spectacular-rube-goldberg": {
       "terms": [],
-      "exemplar": "Spectacular Rube Goldberg machines, springs, cogs, umbrellas, metal balls, railroad tracks, scissors, steam powered engines, led lights, intricate detailed cartoon style",
+      "exemplar": "Spectacular Rube Goldberg machines, steam punk, train engines, tesla coils, electricity, polished brass, thick green glass, umbrellas, gold clubs, radio dials, antenna, strings, scissors, barber shop ",
       "also": [
-        "Spectacular Rube Goldberg machines, steam punk, train engines, tesla coils, electricity, polished brass, thick green gla",
-        "a knolling of locks. locks used to secure manacles, mailboxes, and ladies' diaries; warded and pin tumbler locks; sturdy",
-        "a bulbous metal and glass yellow submarine powered by geothermal thrusters"
-      ],
-      "prompts": 4,
-      "images": 18
-    },
-    "summers": {
-      "terms": [
-        "summers"
-      ],
-      "exemplar": "A medium shot of Cable (Nathan Summers) from the X-men with a metal arm and one eye shining a bright X: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A medium shot of Cable (Nathan Summers) from the X-men: Hyper-realistic pop, comiccore, cinematic",
-        "A medium shot of Cyclops (Scott Summers) from the Brotherhood of Evil Mutants, sharp metal armor, optic concussive blast",
-        "A medium shot of Cyclops (Scott Summers) from the Brotherhood of Evil Mutants, shades of black and dark purple, sharp me"
-      ],
-      "prompts": 7,
-      "images": 11
-    },
-    "surrounding-wilderness-ultimate-relaxation": {
-      "terms": [
-        "relaxation",
-        "surrounding",
-        "surrounding wilderness",
-        "ultimate",
-        "ultimate relaxation",
-        "wilderness"
-      ],
-      "exemplar": "Escape to our spacious, rustic Japanese hammam, nestled on a deck built into a rather steep hillside among the towering redwoods of Northern California. The dry cedar sauna and electric firepit are th",
-      "also": [
-        "Escape to our spacious, rustic Japanese hammam, nestled among the towering redwoods of Northern California. The dry ceda",
-        "The dry cedar sauna at our Japanese hammam is a true masterpiece of architectural design, with every detail carefully cr",
-        "Escape to our peaceful Japanese hammam, nestled on a deck built into a rather steep hillside among the towering redwoods"
+        "Spectacular Rube Goldberg machines, springs, cogs, umbrellas, metal balls, railroad tracks, scissors, steam powered engi",
+        "Special purpose complex machine for forging fine-tuned industrial widgets ::1 2 solar powered, solar cells ::1 1.5, manu",
+        "A medium shot of Jubilee from the X-men with neon pyrotechnics: Hyper-realistic pop, comiccore, cinematic"
       ],
       "prompts": 6,
-      "images": 23
+      "images": 19
     },
-    "vampire-hunter": {
-      "terms": [
-        "hunter",
-        "vampire",
-        "vampire hunter"
-      ],
-      "exemplar": "A medium shot of Blade the Vampire Hunter wielding a sword of chains, chains flying through the sky, hellfire ignited flames of red, yellow and green: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A medium shot of Blade the Vampire Hunter: Hyper-realistic pop, comiccore, cinematic",
-        "A medium shot of Blade the Vampire Hunter holding a wooden stake in one hand, and wielding a sword made of chains with c",
-        "A medium shot of Blade the Vampire Hunter as the Ghost Rider Spirit of Vengeance: Hyper-realistic pop, comiccore, cinema"
-      ],
-      "prompts": 4,
-      "images": 6
-    },
-    "wars": {
-      "terms": [
-        "wars"
-      ],
-      "exemplar": "Arnold Schwarzenegger as a terminator Sith Lord, cocking a neon red plasma shotgun, long leather cloak, cinematic, Stars Wars: Rise of the Skynet",
-      "also": [
-        "Arnold Schwarzenegger as a dark Sith Lord, Terminator style glasses, motorcycle, neon red light saber.",
-        "Keanu Reeves as a Jedi Knight high councilor, leather black cloak, matrix-glasses, neon green lightsaber, reflective gla",
-        "Arnold Schwarzenegger as a junkyard mechanic in Star Wars Episode VII: Rise of the Skynet"
-      ],
-      "prompts": 14,
-      "images": 22
-    },
-    "water-color-ink": {
+    "teenage-girl-purple": {
       "terms": [],
-      "exemplar": "a water color and ink drawing of a cat mermaid at the beach happily eating fish",
+      "exemplar": "a teenage girl with purple hair facing hundreds upon hundreds of spirits of Samurai at their tribunal in the prefecture of a Samurai temple; rain, moody, intense battle: Hyper-realistic pop, comiccore",
       "also": [
-        "a fine art impressionist painting of a cat mermaid at the beach happily eating fish",
-        "mitochondria ocean by salvador dali",
-        "volcanic RNA by pablo picasso"
+        "a girl with long lavender hair in superhero tactical gear and a boy with blonde hair facing a huge onslaught of Japanese",
+        "a girl with purple hair in a purple kimono facing an onslaught of Japanese warrior spirits at their tribunal in the pref",
+        "a teenage girl with lavender purple hair exploring ancient Japanese ruins, gold coins, skeletons, and pirates: Hyper-rea"
+      ],
+      "prompts": 9,
+      "images": 24
+    },
+    "x-men-hyper-realistic": {
+      "terms": [
+        "hyper-realistic",
+        "x-men",
+        "x-men hyper-realistic"
+      ],
+      "exemplar": "A medium shot of Strongman Guido from the X-men: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "A medium shot of Magneto (Eric Leshner) from the Brotherhood of Mutants, Style: Hyper-realistic pop, comiccore, cinemati",
+        "A medium shot of Iceman from the X-men: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of Betsy Braddock from the X-men: Hyper-realistic pop, comiccore, cinematic"
       ],
       "prompts": 4,
-      "images": 12
-    },
-    "weathered-faces-try-outmaneuver": {
-      "terms": [
-        "faces",
-        "outmaneuver",
-        "try",
-        "try outmaneuver",
-        "weathered",
-        "weathered faces"
-      ],
-      "exemplar": "In this scene, a group of sailors huddle around a rickety table, engaged in a heated game of cards. The sailors have weathered faces and calloused hands, and the intensity of the game is evident in th",
-      "also": [],
-      "prompts": 1,
-      "images": 1
-    },
-    "wooden-wagon-through-concrete": {
-      "terms": [
-        "concrete",
-        "through",
-        "through concrete",
-        "wagon",
-        "wooden",
-        "wooden wagon"
-      ],
-      "exemplar": "a wooden wagon covered in grass and flowers ::1.5 with large wheels and axles ::1 , driven by an ancient roman through concrete aqueducts ::1.8 , thomas cole ::2",
-      "also": [],
-      "prompts": 1,
-      "images": 1
+      "images": 7
     }
   }
 }

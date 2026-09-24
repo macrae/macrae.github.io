@@ -39,6 +39,8 @@ Adding forty images with three new prompts embeds three prompts.
 import argparse
 import json
 import os
+import re
+from collections import Counter
 import sys
 from pathlib import Path
 
@@ -47,6 +49,38 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 
 MODEL = "all-MiniLM-L6-v2"
+
+# STRIP THE HOUSE STYLE BEFORE EMBEDDING. A third of these prompts end in the
+# same style suffix -- "hyper-realistic pop comiccore cinematic" is in 116 of
+# 394 distinct prompts, "a medium shot of" in 74 -- and in a 29-word prompt
+# that is a third of the text. MiniLM then reads
+#
+#   A medium shot of Storm from the X-men: Hyper-realistic pop, comiccore
+#   A medium shot of Apocalypse from the X-men: Hyper-realistic pop, comiccore
+#
+# as near-identical, so the clustering groups by HOW A PROMPT IS WRITTEN rather
+# than what it depicts. That is why one 80-image theme held 43 different
+# characters, and why an Art Deco butterfly sat beside a 35mm room.
+#
+# MEASURED over a probe of 48 prompts naming exactly one X-Men character, and
+# a second independent probe of 95 naming one of ten subjects (Game Boys,
+# solarpunk, piggies, Bierstadt, Frazetta, Star Wars, hammam, ducks, cottages,
+# Tim Jacobus), scoring mean same-label similarity minus mean different-label:
+#
+#   min_df   phrases   x-men sep   subject sep
+#   raw          0       0.168       0.314
+#   0.04         5       0.254       0.300
+#   0.08         2       0.254       0.307
+#   0.10-0.16    3       0.322       0.307     <- plateau
+#   0.20         1       0.229       0.307
+#
+# 0.12 sits in the middle of the plateau. The subject probe stays flat, which
+# is what says this is not overfitted to the X-Men: stripping helps the
+# template-dominated clusters and costs nothing on the ones that were fine.
+# Truncating to the opening 25 words instead was tried and barely moved it
+# (0.145), so the boilerplate is not simply at the end.
+BOILERPLATE_MIN_DF = 0.12
+BOILERPLATE_LEN = (3, 8)
 DEFAULT_PYTHON = Path("/Users/michellemacrae/mana-map/.venv/bin/python")
 
 
@@ -78,6 +112,56 @@ def reexec_if_needed(argv):
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     os.execv(str(python), [str(python), str(Path(__file__).resolve())] + argv)
+
+
+TOKEN = re.compile(r"[A-Za-z0-9'-]+")
+
+
+def boilerplate(texts, min_df=BOILERPLATE_MIN_DF, span=BOILERPLATE_LEN):
+    """Word runs that recur across at least `min_df` of the distinct prompts.
+
+    Only MAXIMAL phrases are returned -- "hyper-realistic pop" is dropped in
+    favour of the longer run that contains it -- so stripping does not leave
+    fragments behind.
+    """
+    lo, hi = span
+    total = len(texts)
+    seen = Counter()
+    for text in texts:
+        words = [w.lower() for w in TOKEN.findall(text)]
+        here = set()
+        for n in range(lo, hi + 1):
+            for i in range(len(words) - n + 1):
+                here.add(" ".join(words[i:i + n]))
+        seen.update(here)
+    common = {g for g, c in seen.items() if c / total >= min_df}
+    return sorted((g for g in common
+                   if not any(g != o and g in o for o in common)),
+                  key=lambda g: -len(g.split()))
+
+
+def strip_boilerplate(text, phrases):
+    """Remove the phrases at TOKEN level, so punctuation cannot hide them.
+
+    A first version matched on the raw string and silently did almost nothing:
+    the corpus writes "Hyper-realistic pop, comiccore, cinematic" with commas,
+    and the phrase has none, so it never matched. Separation moved 0.129 ->
+    0.146 instead of 0.129 -> 0.291.
+    """
+    words = TOKEN.findall(text)
+    low = [w.lower() for w in words]
+    keep = [True] * len(words)
+    for phrase in phrases:
+        run = phrase.split()
+        n = len(run)
+        for i in range(len(words) - n + 1):
+            if low[i:i + n] == run:
+                for j in range(i, i + n):
+                    keep[j] = False
+    out = " ".join(w for w, k in zip(words, keep) if k)
+    # Never hand the model an empty string: a prompt that is ALL boilerplate
+    # keeps its original text rather than becoming a zero vector.
+    return out or text
 
 
 def prompt_texts(images):
@@ -134,14 +218,29 @@ def main(argv=None):
     keys = sorted(texts)
     print(f"{len(data['images'])} images, {len(keys)} distinct prompts")
 
+    # TWO TEXTS PER PROMPT, on purpose. `embedded` is what the model reads,
+    # with the house style removed so the clustering groups by subject. `texts`
+    # stays intact and is what the NAMING reads -- stripping "from the x-men"
+    # would make it impossible to name the X-Men themes after the X-Men.
+    phrases = boilerplate([texts[k] for k in keys])
+    embedded = {k: strip_boilerplate(texts[k], phrases) for k in keys}
+    print(f"  stripping {len(phrases)} house-style phrase(s) at "
+          f"{BOILERPLATE_MIN_DF:.0%} document frequency:")
+    for g in phrases:
+        print(f"    {g!r}")
+
     have = {}
     if not args.refresh and gv.VECTORS.exists() and gv.INDEX.exists():
         try:
             cached = gv.load()
         except gv.CacheError as exc:
             raise SystemExit(f"cache is unusable: {exc}\nPass --refresh.")
+        # The boilerplate set is part of WHAT WAS EMBEDDED. Change it and every
+        # cached row describes different text, so rows from two runs must never
+        # be mixed -- the same reason the model and device are checked.
         stale = [f"{k}: {cached.meta.get(k)!r} != {v!r}"
-                 for k, v in (("model", MODEL), ("device", "cpu"))
+                 for k, v in (("model", MODEL), ("device", "cpu"),
+                              ("boilerplate", phrases))
                  if cached.meta.get(k) != v]
         if stale:
             raise SystemExit(
@@ -158,7 +257,7 @@ def main(argv=None):
 
     if todo:
         print(f"  embedding {len(todo)} prompt(s) ...")
-        raw = model.encode([texts[k] for k in todo], batch_size=1,
+        raw = model.encode([embedded[k] for k in todo], batch_size=1,
                            show_progress_bar=len(todo) > 50,
                            convert_to_numpy=True, normalize_embeddings=False)
         for k, row in zip(todo, raw):
@@ -170,7 +269,7 @@ def main(argv=None):
 
     if args.verify:
         print("  --verify: re-embedding everything into scratch ...")
-        raw = model.encode([texts[k] for k in keys], batch_size=1,
+        raw = model.encode([embedded[k] for k in keys], batch_size=1,
                            convert_to_numpy=True, normalize_embeddings=False)
         worst, worst_key = 0.0, ""
         for k, row, cachedrow in zip(keys, raw, rows):
@@ -197,11 +296,16 @@ def main(argv=None):
         "dim": len(rows[0]),
         "count": len(rows),
         "normalised": True,
+        "boilerplate": phrases,
+        "boilerplate_min_df": BOILERPLATE_MIN_DF,
     }
     gv.write_npy(gv.VECTORS, rows)
     gv.INDEX.write_text(json.dumps(
         {"meta": meta, "order": keys,
-         "prompts": {k: texts[k] for k in keys}},
+         # `prompts` is the naming text; `embedded` is what the model read.
+         # Both are written so a reader can see exactly what was stripped.
+         "prompts": {k: texts[k] for k in keys},
+         "embedded": {k: embedded[k] for k in keys}},
         indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nwrote {len(rows)}x{meta['dim']} to "
           f"{gv.VECTORS.relative_to(ROOT)} (+ .json index)")
