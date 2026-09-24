@@ -320,6 +320,7 @@ def render_gallery(corpus, include_unpublished=False):
         # it is slow. Hidden until the script proves it can page.
         f'<div class="sm-more-wrap">'
         f'<button class="sm-more" type="button" hidden>Show more</button>'
+        f'<button class="sm-all" type="button" hidden>Show all</button>'
         f'</div>'
 
         '</div>'

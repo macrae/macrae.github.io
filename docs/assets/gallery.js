@@ -47,6 +47,7 @@
   var seriesBtn = document.querySelector(".sm-series");
   var sortBtn = document.querySelector(".sm-sort");
   var moreBtn = document.querySelector(".sm-more");
+  var allBtn = document.querySelector(".sm-all");
   var countEl = document.getElementById("sm-count");
   var box = document.getElementById("sm-lightbox");
 
@@ -60,6 +61,11 @@
   var dateMode = false;
   var docOrder = null;
   var shown = CHUNK;
+  // SHOW ALL is a MODE, not a one-off click. Curating means filtering, and
+  // `apply()` resets `shown` to a chunk on every filter change -- so a plain
+  // "reveal the rest" button would silently re-page the grid the next time a
+  // pill was touched, which reads as the button not having worked.
+  var showAll = false;
   var visible = [];
   var total = tiles.length;
 
@@ -110,12 +116,20 @@
   }
 
   function paint() {
+    if (showAll) shown = visible.length;
     visible.forEach(function (tile, i) { tile.hidden = i >= shown; });
 
+    var left = visible.length - shown;
     if (moreBtn) {
-      var left = visible.length - shown;
       moreBtn.hidden = left <= 0;
       moreBtn.textContent = "Show " + Math.min(CHUNK, left) + " more of " + left;
+    }
+    if (allBtn) {
+      allBtn.hidden = left <= 0 && !showAll;
+      allBtn.classList.toggle("is-on", showAll);
+      allBtn.textContent = showAll
+        ? "Page in " + CHUNK + "s"
+        : "Show all " + visible.length;
     }
 
     if (countEl) {
@@ -204,6 +218,7 @@
     }
     if (seriesMode) parts.push("series=1");
     if (dateMode) parts.push("sort=date");
+    if (showAll) parts.push("all=1");
     history.replaceState(null, "", parts.length
       ? "#" + parts.join("&") : location.pathname);
   }
@@ -257,6 +272,15 @@
     });
   }
 
+  if (allBtn) {
+    allBtn.addEventListener("click", function () {
+      showAll = !showAll;
+      shown = showAll ? visible.length : CHUNK;
+      apply(true);
+      if (!showAll) window.scrollTo(0, 0);
+    });
+  }
+
   if (playBtn) playBtn.hidden = false;
 
   (function fromHash() {
@@ -271,6 +295,11 @@
           seriesBtn.classList.toggle("is-on", seriesMode);
           seriesBtn.textContent = seriesMode ? "Every take" : "One per prompt";
         }
+      } else if (bits[0] === "all") {
+        // Another explicit branch: the `else` treats an unknown key as a
+        // FACET GROUP, and `all=1` would become a group nothing satisfies --
+        // filtering the grid to zero, which is what `sort=date` used to do.
+        showAll = bits[1] === "1";
       } else if (bits[0] === "sort") {
         // AN EXPLICIT BRANCH, because the `else` below treats any key it does
         // not know as a FACET GROUP. Without this, `sort=date` became a
@@ -341,6 +370,15 @@
           if (!res.ok) { btn.disabled = false; return; }
           var at = tiles.indexOf(tile);
           if (at !== -1) tiles.splice(at, 1);
+          // AND OUT OF docOrder, or the sort toggle resurrects it. That array
+          // is the pristine document order `sortTiles()` restores from, so a
+          // tile only dropped from `tiles` comes back on the next toggle --
+          // detached from the DOM, invisible, but counted in `total` and
+          // reachable by the lightbox's next/prev.
+          if (docOrder) {
+            var dat = docOrder.indexOf(tile);
+            if (dat !== -1) docOrder.splice(dat, 1);
+          }
           total = tiles.length;
           tile.remove();
           apply(true);

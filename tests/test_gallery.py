@@ -531,3 +531,28 @@ def test_a_thumbnail_is_never_upscaled_past_its_source():
             f"{rec['thumb']} is {tw}px wide from a {rec['width']}px source")
         checked += 1
     assert checked >= 100, f"only {checked} thumbnails checked"
+
+
+def test_archiving_prunes_every_array_that_holds_tiles():
+    """A LINT, and labelled as one: this repo has no JS test harness.
+
+    `sortTiles()` restores document order from `docOrder`, so a tile removed
+    only from `tiles` comes back on the next sort toggle -- detached from the
+    DOM, invisible, but counted. Measured in a browser against a faked curate
+    backend: archive three of 977 and the header reads "977 of 974 images".
+
+    Asserting the splice is present is weaker than exercising it, but it is
+    honest about being a guard against the fix being deleted rather than a
+    proof that it works.
+    """
+    js = (pathlib.Path(__file__).resolve().parent.parent /
+          "content" / "assets" / "gallery.js").read_text(encoding="utf-8")
+    # Anchor on the POST that archives, not on ".sm-archive" -- the first
+    # occurrence of that is the lightbox's click guard, and anchoring there
+    # made this test fail against the correct file.
+    start = js.index('status: "archived"')
+    handler = js[start:start + 1200]
+    assert "tiles.splice" in handler
+    assert "docOrder.splice" in handler, (
+        "the archive handler drops a tile from `tiles` but not from "
+        "`docOrder`; the sort toggle will resurrect it")

@@ -432,12 +432,16 @@ a.sm-takes { pointer-events: auto; text-decoration: none; }
 a.sm-takes:hover { background: var(--sm-accent); }
 
 .sm-more-wrap { text-align: center; margin: 1.6rem 0 0; }
-.sm-more {
+.sm-all { margin-left: 0.5rem; }
+.sm-all.is-on { border-color: var(--sm-accent); color: var(--sm-accent); }
+.sm-more, .sm-all {
   font-family: var(--sm-sans); font-size: 0.82rem; padding: 0.5rem 1.4rem;
   border: 1px solid var(--sm-rule); border-radius: 999px; background: none;
   color: var(--sm-ink-soft); cursor: pointer;
 }
-.sm-more:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
+.sm-more:hover, .sm-all:hover {
+  border-color: var(--sm-accent); color: var(--sm-accent);
+}
 
 .sm-lightbox {
   position: fixed; inset: 0; z-index: 50; background: rgba(12, 11, 9, 0.94);
