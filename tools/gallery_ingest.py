@@ -31,12 +31,27 @@ from pathlib import Path
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gallery_index  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 GALLERY = ROOT / "content" / "gallery"
 IMAGES = GALLERY / "images"
 INDEX = GALLERY / "index.json"
 
-FULL_EDGE, THUMB_EDGE = 1600, 480
+FULL_EDGE = 1600
+# THE GRID CONSTRAINS WIDTH, so the thumbnail budget is spent on width -- not
+# on the long edge, which is what this was until it was measured. Capping the
+# LONG edge at 720 leaves a portrait 928x1232 image only 542px wide, and a
+# ~300px cell on a 2x display wants 596: ratio 0.91, still soft, after the
+# bytes had already been spent. Square and landscape images were fine; every
+# portrait in the archive was not, and X-Men portraits are 396 of 1,492.
+#
+# 720 covers the widest cell the grid can make (gallery.CELL_MAX_PX, 340) at
+# 2x, with headroom. THUMB_MAX_EDGE is a safety rail so a freakishly tall
+# image cannot turn a width cap into an enormous file; nothing in this archive
+# is tall enough to hit it today.
+THUMB_WIDTH, THUMB_MAX_EDGE = 720, 1200
 QUALITY, THUMB_QUALITY = 82, 74
 
 CURATED = ("status", "title", "tags", "collection", "caption")
@@ -162,7 +177,10 @@ def optimise(src, dest_stem, full=True):
             out_w, out_h = big.size
 
         thumb = im.copy()
-        s = THUMB_EDGE / max(thumb.size)
+        # Never upscale: 393 images here are 256x256 and blowing them up would
+        # spend bytes to gain blur.
+        s = min(THUMB_WIDTH / thumb.width,
+                THUMB_MAX_EDGE / max(thumb.size), 1.0)
         if s < 1:
             thumb = thumb.resize((round(thumb.width * s), round(thumb.height * s)),
                                  Image.LANCZOS)
@@ -239,6 +257,56 @@ def generate_full_sizes():
     return 1 if missing else 0
 
 
+def regenerate_thumbs(include_archived=False):
+    """Rewrite every thumbnail at the current THUMB_WIDTH.
+
+    Needed whenever THUMB_WIDTH changes, because a thumbnail is generated once
+    at ingest and nothing else ever looks at it again.
+
+    IT MUST NOT TOUCH width/height/aspect. Those describe the FULL-SIZE image
+    -- capped at FULL_EDGE for a published one -- and `optimise(full=False)`
+    reports the ORIGINAL dimensions instead, so copying its numbers across
+    would silently rewrite the size of every published image to its
+    pre-downscale value. Only the thumbnail file and `bytes` change here.
+
+    Archived images keep their old thumbnails by default: they appear only in
+    the undo view, and regenerating 934 rejects would add repository weight
+    for pictures that have been thrown away.
+    """
+    index = load_index()
+    updates = {}
+    targets = [i for i in index["images"]
+               if include_archived or i.get("status") != "archived"]
+    done, missing, before = 0, [], 0
+    for img in targets:
+        src = Path(img.get("source", ""))
+        if not src.exists():
+            missing.append((img["thumb"], str(src)))
+            continue
+        thumb = IMAGES / img["thumb"]
+        before += thumb.stat().st_size if thumb.exists() else 0
+        meta = optimise(src, Path(img["file"]).stem, full=False)
+        # `bytes` only -- see the docstring.
+        updates[img["id"]] = {"bytes": meta["bytes"],
+                              "_status_seen": img.get("status")}
+        done += 1
+        if done % 200 == 0:
+            print(f"  {done}/{len(targets)} ...", flush=True)
+    # A four-minute run against a file the curation server is also writing.
+    # Merge the one field this owns rather than writing back a stale snapshot.
+    _, _, concurrent = gallery_index.write_fields(updates, ("bytes",))
+    if concurrent:
+        print(f"note: {concurrent} image(s) were re-filed by the curation "
+              f"server while this ran; their new status is kept")
+    after = sum((IMAGES / i["thumb"]).stat().st_size
+                for i in targets if (IMAGES / i["thumb"]).exists())
+    print(f"regenerated {done} thumbnail(s) at {THUMB_WIDTH}px wide: "
+          f"{before / 1e6:.1f} MB -> {after / 1e6:.1f} MB")
+    for name, src in missing:
+        print(f"  MISSING SOURCE for {name}: {src}")
+    return 1 if missing else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("folder", nargs="?", help="a folder of image files")
@@ -246,12 +314,19 @@ def main():
                     help="pull images and full prompts out of a migrated post")
     ap.add_argument("--collection", help="tag everything in this run as a series")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--regenerate-thumbs", action="store_true",
+                    help=f"rewrite every thumbnail at {THUMB_WIDTH}px wide and stop")
+    ap.add_argument("--include-archived", action="store_true",
+                    help="regenerate archived thumbnails too")
     ap.add_argument("--publish-full", action="store_true",
                     help="generate full-size files for images marked published")
     args = ap.parse_args()
 
     if args.publish_full:
         return generate_full_sizes()
+
+    if args.regenerate_thumbs:
+        return regenerate_thumbs(include_archived=args.include_archived)
 
     sources = []
     if args.folder:

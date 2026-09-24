@@ -58,6 +58,12 @@ migrate:  ## One-shot WordPress capture + convert. NETWORKED; never in CI.
 	$(PY) migrate/fetch_wp.py all
 	$(PY) migrate/convert.py
 
+thumbs:  ## Rewrite every thumbnail at the current THUMB_WIDTH. HAND-RUN.
+	$(PY) tools/gallery_ingest.py --regenerate-thumbs
+	@echo
+	@echo "Thumbnails are generated once at ingest, so changing THUMB_WIDTH in"
+	@echo "tools/gallery_ingest.py makes every existing one stale until this runs."
+
 themes:  ## Re-cluster the gallery from prompt embeddings. HAND-RUN, never in `site`.
 	$(PY) tools/gallery_embed.py          # needs mana-map's venv; re-execs itself
 	$(PY) tools/gallery_themes.py --sweep

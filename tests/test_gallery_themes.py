@@ -236,3 +236,64 @@ def test_the_chain_visits_a_cluster_before_leaving_it():
         if truth[i] != runs[-1]:
             runs.append(truth[i])
     assert len(runs) == 3, f"clusters interleave: {runs}"
+
+
+# ------------------------------------------------- writing beside a curator
+
+
+import gallery_index  # noqa: E402
+
+
+def _index(tmp_path, records):
+    import json
+    p = tmp_path / "index.json"
+    p.write_text(json.dumps({"images": records}))
+    return p
+
+
+def test_a_concurrent_archive_survives_a_tool_write(tmp_path):
+    """THE BUG THIS PREVENTS.
+
+    The curation server writes index.json on every X click and runs for hours.
+    A tool that reads the file, works for four minutes and writes the whole
+    thing back restores anything archived in between -- the click vanishes
+    with nothing on screen to say so. Here the tool read `staged` and the
+    curator then archived it; the archive must win.
+    """
+    import json
+    path = _index(tmp_path, [{"id": "a", "status": "staged", "theme": "old"}])
+    # What the tool computed, from its own earlier read.
+    updates = {"a": {"theme": "new", "order": 3, "_status_seen": "staged"}}
+    # Meanwhile the curator archives it.
+    path.write_text(json.dumps({"images": [{"id": "a", "status": "archived",
+                                            "theme": "old"}]}))
+    written, unseen, concurrent = gallery_index.write_fields(
+        updates, ("theme", "order"), path=path)
+    rec = json.loads(path.read_text())["images"][0]
+    assert rec["status"] == "archived", "the curator's click was clobbered"
+    assert rec["theme"] == "new" and rec["order"] == 3
+    assert (written, unseen, concurrent) == (1, [], 1)
+
+
+def test_a_tool_writes_only_the_fields_it_owns():
+    """A field the tool does not declare must survive untouched."""
+    import json, tempfile, pathlib
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    path = _index(tmp, [{"id": "a", "status": "staged", "title": "keep me",
+                         "theme": "old", "bytes": 10}])
+    gallery_index.write_fields(
+        {"a": {"theme": "new", "bytes": 99, "title": "CLOBBERED"}},
+        ("theme",), path=path)
+    rec = json.loads(path.read_text())["images"][0]
+    assert rec["title"] == "keep me"
+    assert rec["bytes"] == 10
+    assert rec["theme"] == "new"
+
+
+def test_a_record_that_vanished_is_reported_not_resurrected(tmp_path):
+    import json
+    path = _index(tmp_path, [{"id": "a", "status": "staged"}])
+    written, unseen, _ = gallery_index.write_fields(
+        {"a": {"theme": "x"}, "gone": {"theme": "y"}}, ("theme",), path=path)
+    assert written == 1 and unseen == ["gone"]
+    assert len(json.loads(path.read_text())["images"]) == 1

@@ -61,6 +61,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 
+import gallery_index  # noqa: E402
 import gallery_vectors as gv  # noqa: E402
 from sitegen.gallery import series_of  # noqa: E402
 from sitegen import facets  # noqa: E402
@@ -676,12 +677,24 @@ def main(argv=None):
         print("\n--dry-run: nothing written")
         return 0
 
+    # MERGE, never overwrite the file wholesale. The curation server writes
+    # index.json whenever the author clicks the X on a tile, and it runs while
+    # they work; a whole-file write taken from a read minutes earlier silently
+    # restores anything they archived in between. This tool owns `theme` and
+    # `order` and touches nothing else.
+    updates = {}
     for img in data["images"]:
         name, o = assigned[img["id"]]
-        img["theme"] = name
-        img["order"] = o
-    INDEX.write_text(json.dumps(data, indent=2, ensure_ascii=False),
-                     encoding="utf-8")
+        updates[img["id"]] = {"theme": name, "order": o,
+                              "_status_seen": img.get("status")}
+    written, unseen, concurrent = gallery_index.write_fields(
+        updates, ("theme", "order"))
+    if concurrent:
+        print(f"note: {concurrent} image(s) were re-filed by the curation "
+              f"server while this ran; their new status is kept")
+    if unseen:
+        print(f"note: {len(unseen)} image(s) vanished from the index while "
+              f"this ran and were not written")
 
     brief = {}
     for c, name in names.items():
@@ -706,7 +719,7 @@ def main(argv=None):
         ], "k": k, "themes": dict(sorted(brief.items()))},
         indent=2, ensure_ascii=False), encoding="utf-8")
 
-    print(f"\nwrote `theme` + `order` onto {themed} images -> "
+    print(f"\nwrote `theme` + `order` onto {written} images -> "
           f"{INDEX.relative_to(ROOT)}")
     print(f"wrote the naming brief -> {THEMES_AUTO.relative_to(ROOT)}")
     return 0

@@ -472,3 +472,62 @@ def test_no_published_image_is_below_the_publish_floor():
     for i in published:
         assert min(i["width"], i["height"]) >= gallery_publish.MIN_PUBLISH_EDGE, (
             f"{i['file']} is {i['width']}x{i['height']}, below the floor")
+
+
+def test_the_display_cap_is_sound_against_the_thumbnail_width():
+    """CELL_MAX_PX < THUMB_WIDTH, or the cap caps the wrong number.
+
+    `_tile` writes the cap from the image's ORIGINAL width, but the file the
+    browser loads is the THUMBNAIL. That is only the same number while an
+    image small enough to be capped is too small to have been downscaled into
+    its thumbnail. Lower THUMB_WIDTH past CELL_MAX_PX and every capped tile
+    would reserve more width than its thumbnail has pixels for -- the exact
+    stretching the cap exists to prevent, reintroduced silently.
+    """
+    sys.path.insert(0, str(INDEX_JSON.parent.parent.parent / "tools"))
+    import gallery_ingest
+
+    assert gallery.CELL_MAX_PX < gallery_ingest.THUMB_WIDTH
+
+
+def test_a_thumbnail_is_wide_enough_for_a_cell_on_a_2x_display():
+    """The whole point of the size: a tile must not be soft on retina.
+
+    A cell is at most CELL_MAX_PX wide and a 2x display wants twice that in
+    real pixels. Sizing by the LONG edge failed this for every portrait image
+    -- 720 tall left 542 wide against 596 needed -- which is why the budget is
+    spent on width instead.
+    """
+    sys.path.insert(0, str(INDEX_JSON.parent.parent.parent / "tools"))
+    import gallery_ingest
+
+    assert gallery_ingest.THUMB_WIDTH >= gallery.CELL_MAX_PX * 2
+
+
+def test_a_thumbnail_is_never_upscaled_past_its_source():
+    """The `if s < 1` guard in optimise(). 393 images here are 256x256 and
+    blowing them up would cost bytes to gain blur."""
+    sys.path.insert(0, str(INDEX_JSON.parent.parent.parent / "tools"))
+    import gallery_ingest
+    from PIL import Image
+
+    images_dir = INDEX_JSON.parent / "images"
+    records = [i for i in json.loads(INDEX_JSON.read_text(encoding="utf-8"))
+               ["images"] if i.get("status") != "archived"]
+    checked = 0
+    for rec in records:
+        thumb = images_dir / rec["thumb"]
+        if not thumb.exists():
+            continue
+        with Image.open(thumb) as im:
+            long_edge = max(im.size)
+        with Image.open(thumb) as im:
+            tw = im.size[0]
+        assert tw <= gallery_ingest.THUMB_WIDTH, (
+            f"{rec['thumb']} is {tw}px wide, over THUMB_WIDTH")
+        assert long_edge <= gallery_ingest.THUMB_MAX_EDGE
+        # NEVER UPSCALED past the source it came from.
+        assert tw <= rec["width"], (
+            f"{rec['thumb']} is {tw}px wide from a {rec['width']}px source")
+        checked += 1
+    assert checked >= 100, f"only {checked} thumbnails checked"
