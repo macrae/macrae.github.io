@@ -1,0 +1,20 @@
+{
+  "_comment": [
+    "AUTHORED. tools/gallery_themes.py reads this and never writes it, which",
+    "is what makes a rename survive a re-run -- the old tool clobbered `theme`",
+    "unconditionally and 22 hand-renames were lost to it.",
+    "",
+    "renames: auto-generated slug -> the name you want. The auto slugs, what",
+    "each theme was named from, and its exemplar prompt are in the GENERATED",
+    "themes-auto.json beside this file; read that to decide what to rename.",
+    "A rename keyed on a slug the next run does not produce is REPORTED and",
+    "does not apply -- and it should not, silently: a different slug means the",
+    "cluster changed, and a good name on the wrong group is how `game-boy`",
+    "came to mean nothing.",
+    "",
+    "aliases: theme name -> the words that count as mentioning it, used ONLY",
+    "by --report when scoring how on-topic a theme is. Never by clustering."
+  ],
+  "renames": {},
+  "aliases": {}
+}

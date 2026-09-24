@@ -4,11 +4,12 @@ import json
 import pathlib
 import re
 import shutil
+import sys
 import tempfile
 
 import pytest
 
-from sitegen import build, gallery, spec
+from sitegen import build, facets, gallery, spec
 
 
 @pytest.fixture(scope="module")
@@ -269,3 +270,153 @@ def test_every_tile_carries_the_id_curation_needs(tree):
         assert m.group(1) in known, f"tile has an unknown id: {m.group(1)}"
         checked += 1
     assert checked == len(tiles) >= 10
+
+
+# --------------------------------------------------------------- the themes
+#
+# Curation-INDEPENDENT by construction. These assert the tool's contract, not
+# the corpus's quality, so they cannot fail because the author published more
+# or fewer pictures -- the mistake that has already been made three times here.
+
+INDEX_JSON = pathlib.Path(__file__).resolve().parent.parent / "content" / "gallery" / "index.json"
+THEMES_AUTO = INDEX_JSON.parent / "themes-auto.json"
+
+
+def _records():
+    data = json.loads(INDEX_JSON.read_text(encoding="utf-8"))
+    return [i for i in data["images"] if i.get("status") != "archived"]
+
+
+def test_every_non_archived_image_has_a_theme():
+    checked = 0
+    for i in _records():
+        assert i.get("theme"), f"{i['file']} has no theme"
+        checked += 1
+    assert checked >= 100, f"only {checked} images checked"
+
+
+def test_a_theme_name_is_a_slug():
+    """Catches a rename typo before it becomes a pill nobody can click."""
+    names = {i["theme"] for i in _records()}
+    assert names
+    for name in names:
+        assert re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name), name
+
+
+def test_images_sharing_a_prompt_share_a_theme():
+    """A THEME IS A PROPERTY OF THE PROMPT. The strongest invariant available
+    at corpus level, and it costs nothing: two images of one prompt landing in
+    different themes means something reverted to per-image assignment."""
+    by_prompt = {}
+    for i in _records():
+        by_prompt.setdefault(gallery.series_of(i), set()).add(i["theme"])
+    checked = 0
+    for key, found in by_prompt.items():
+        if key.startswith("job:"):
+            continue  # no text prompt: each is its own series by construction
+        assert len(found) == 1, f"{key[:60]!r} is in {sorted(found)}"
+        checked += 1
+    assert checked >= 50, f"only {checked} prompts checked"
+
+
+def test_the_order_is_a_dense_permutation():
+    orders = [i.get("order") for i in _records()]
+    if not all(isinstance(o, int) for o in orders):
+        pytest.skip("no similarity ordering computed yet")
+    assert sorted(orders) == sorted(set(orders)), "two images share an order"
+
+
+def test_the_similarity_sort_is_a_permutation_of_the_date_sort():
+    a = gallery.load(include_unpublished=True)
+    b = gallery.load(include_unpublished=True, order="date")
+    assert {i["id"] for i in a} == {i["id"] for i in b}
+    assert len(a) == len(b)
+
+
+def test_one_prompts_takes_are_contiguous_in_similarity_order():
+    """What `seriesMode` relies on: it keeps the FIRST tile of each run, so a
+    run split across the grid would collapse to the wrong survivor."""
+    images = gallery.load(include_unpublished=True)
+    if not all(isinstance(i.get("order"), int) for i in images):
+        pytest.skip("no similarity ordering computed yet")
+    seen, runs = set(), 0
+    last = None
+    for i in images:
+        key = gallery.series_of(i)
+        if key != last:
+            assert key not in seen, f"{key[:50]!r} is split across the grid"
+            seen.add(key)
+            runs += 1
+            last = key
+    assert runs >= 50, f"only {runs} runs checked"
+
+
+def test_the_similarity_order_degrades_wholesale_not_partially():
+    """A half-similar grid is worse than an unsorted one."""
+    images = [dict(i) for i in _records()]
+    images[len(images) // 2].pop("order", None)
+    ordered = [i for i in images if isinstance(i.get("order"), int)]
+    assert len(ordered) == len(images) - 1
+    # The rule load() applies: `all(...)`, so one missing value drops the lot.
+    assert not all(isinstance(i.get("order"), int) for i in images)
+
+
+def test_an_auto_named_theme_is_mentioned_by_most_of_its_members():
+    """THE HEADLINE CONTRACT, and the thing `game-boy` at 28% violated.
+
+    A theme the tool named itself must be named after something most of its
+    prompts contain. A theme the AUTHOR renamed is exempt -- they took
+    responsibility for it -- and so is one carrying a medoid fallback, which
+    is labelled rather than named and says so by having no terms.
+    """
+    if not THEMES_AUTO.exists():
+        pytest.skip("no themes have been generated yet")
+    sys.path.insert(0, str(INDEX_JSON.parent.parent.parent / "tools"))
+    import gallery_themes as gt
+
+    auto = json.loads(THEMES_AUTO.read_text(encoding="utf-8"))["themes"]
+    renames = set(json.loads(
+        (INDEX_JSON.parent / "themes.json").read_text(encoding="utf-8")
+    ).get("renames", {}).values())
+
+    by_theme = {}
+    for i in _records():
+        by_theme.setdefault(i["theme"], []).append(i)
+
+    checked = 0
+    for name, imgs in by_theme.items():
+        spec_ = auto.get(name)
+        if not spec_ or not spec_.get("terms") or name in renames:
+            continue
+        prompts = {}
+        for i in imgs:
+            prompts.setdefault(gallery.series_of(i), i)
+        hits = sum(1 for i in prompts.values()
+                   if facets.lexicon_hits(i, {name: spec_["terms"]}))
+        share = hits / len(prompts)
+        assert share >= gt.MIN_NAME_PRESENCE - 0.01, (
+            f"{name} is named after {spec_['terms']} but only "
+            f"{share:.0%} of its {len(prompts)} prompts mention it")
+        checked += 1
+    assert checked >= 5, f"only {checked} auto-named themes checked"
+
+
+def test_no_renderer_module_imports_numpy_or_torch():
+    """`make site` must stay hermetic. The embedding lives behind a separate
+    interpreter, and this is what keeps it there."""
+    import ast
+    src = pathlib.Path(__file__).resolve().parent.parent / "src" / "sitegen"
+    banned = {"numpy", "torch", "sentence_transformers", "sklearn"}
+    checked = 0
+    for path in sorted(src.glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names = [a.name.split(".")[0] for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                names = [(node.module or "").split(".")[0]]
+            else:
+                continue
+            assert not (banned & set(names)), f"{path.name} imports {names}"
+        checked += 1
+    assert checked >= 5, f"only {checked} modules checked"

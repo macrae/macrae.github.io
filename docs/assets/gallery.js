@@ -45,6 +45,7 @@
   var clearBtn = document.querySelector(".sm-clear");
   var playBtn = document.querySelector(".sm-play");
   var seriesBtn = document.querySelector(".sm-series");
+  var sortBtn = document.querySelector(".sm-sort");
   var moreBtn = document.querySelector(".sm-more");
   var countEl = document.getElementById("sm-count");
   var box = document.getElementById("sm-lightbox");
@@ -53,6 +54,11 @@
   var curating = false;
   var selected = {};              // group -> [values]
   var seriesMode = false;
+  // The grid is RENDERED in similarity order, so that is the document order
+  // and the no-JS reader gets it too. "Newest first" is the toggle, driven by
+  // the date rank each tile carries as data-seq.
+  var dateMode = false;
+  var docOrder = null;
   var shown = CHUNK;
   var visible = [];
   var total = tiles.length;
@@ -127,6 +133,21 @@
     }
   }
 
+  function sortTiles() {
+    if (!docOrder) docOrder = tiles.slice();
+    tiles = docOrder.slice();
+    if (dateMode) {
+      tiles.sort(function (a, b) {
+        return (+a.dataset.seq || 0) - (+b.dataset.seq || 0);
+      });
+    }
+    // `.sm-grid` is `display: grid`, so `order` moves a tile without touching
+    // the DOM. Sorting the `tiles` ARRAY as well is what makes apply(),
+    // series collapse and the lightbox's next/prev all follow with no other
+    // change -- they all walk `tiles`.
+    tiles.forEach(function (tile, i) { tile.style.order = i; });
+  }
+
   function apply(keepShown) {
     var seen = {};
     visible = [];
@@ -134,7 +155,10 @@
       var it = bySlug[tile.dataset.slug];
       var show = !it || matches(it);
       if (show && seriesMode && it) {
-        // Tiles are newest-first, so the survivor of a run is its latest take.
+        // The survivor of a run is its latest take in EITHER order: the
+        // similarity ordering puts a prompt's takes together and sorts them
+        // newest-first within the prompt, so the first one reached is the
+        // latest either way.
         if (seen[it.r]) show = false;
         else seen[it.r] = true;
       }
@@ -179,6 +203,7 @@
       if (selected[g2].length) parts.push(g2 + "=" + selected[g2].join(","));
     }
     if (seriesMode) parts.push("series=1");
+    if (dateMode) parts.push("sort=date");
     history.replaceState(null, "", parts.length
       ? "#" + parts.join("&") : location.pathname);
   }
@@ -201,6 +226,17 @@
     clearBtn.addEventListener("click", function () {
       selected = {};
       apply();
+    });
+  }
+
+  if (sortBtn) {
+    sortBtn.hidden = false;
+    sortBtn.addEventListener("click", function () {
+      dateMode = !dateMode;
+      sortBtn.classList.toggle("is-on", dateMode);
+      sortBtn.textContent = dateMode ? "By similarity" : "Newest first";
+      sortTiles();
+      apply(true);   // apply() writes the hash; there is no separate serialiser
     });
   }
 
@@ -235,11 +271,22 @@
           seriesBtn.classList.toggle("is-on", seriesMode);
           seriesBtn.textContent = seriesMode ? "Every take" : "One per prompt";
         }
+      } else if (bits[0] === "sort") {
+        // AN EXPLICIT BRANCH, because the `else` below treats any key it does
+        // not know as a FACET GROUP. Without this, `sort=date` became a
+        // selected group named "sort" that nothing could satisfy, and the
+        // grid silently filtered to zero images.
+        dateMode = bits[1] === "date";
+        if (sortBtn) {
+          sortBtn.classList.toggle("is-on", dateMode);
+          sortBtn.textContent = dateMode ? "By similarity" : "Newest first";
+        }
       } else {
         selected[bits[0]] = bits[1].split(",");
       }
     });
   })();
+  sortTiles();
   apply();
 
   // -------------------------------------------------------- local curation

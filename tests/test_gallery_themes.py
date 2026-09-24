@@ -1,0 +1,238 @@
+"""The theme algorithm, on synthetic vectors.
+
+NO TORCH, NO NUMPY, NO EMBEDDING CACHE. That is the point of splitting the
+embedding into its own file: clustering, naming and ordering are arithmetic
+over a float32 matrix, and arithmetic behind `import numpy` is arithmetic this
+suite could never reach. Everything here runs on planted clusters built from a
+seeded Random, so it proves the algorithm rather than the corpus -- and it
+cannot fail because the author has curated more or fewer pictures.
+"""
+
+import base64
+import math
+import pathlib
+import random
+import sys
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
+
+import gallery_themes as themes  # noqa: E402
+import gallery_vectors as gv  # noqa: E402
+
+
+def planted(groups=3, per=12, dim=8, spread=0.15, seed=0):
+    """Well-separated blobs on the unit sphere, and the true labels."""
+    rng = random.Random(seed)
+    rows, truth = [], []
+    for g in range(groups):
+        centre = [0.0] * dim
+        centre[g % dim] = 1.0
+        for _ in range(per):
+            row = [c + rng.gauss(0, spread) for c in centre]
+            rows.append(gv.normalise(row))
+            truth.append(g)
+    return rows, truth
+
+
+# ----------------------------------------------------------------- the .npy
+
+
+def test_the_npy_reader_round_trips(tmp_path):
+    rows = [[1.0, 2.0, 3.0], [4.0, 5.0, 6.5]]
+    path = tmp_path / "x.npy"
+    gv.write_npy(path, rows)
+    r, c, flat = gv.read_npy(path)
+    assert (r, c) == (2, 3)
+    assert list(flat) == [1.0, 2.0, 3.0, 4.0, 5.0, 6.5]
+
+
+# A 2x3 float32 .npy written by numpy, inline as base64 rather than as a
+# committed fixture: .gitattributes declares `* text eol=lf`, and a binary
+# fixture without an explicit rule risks git normalising a 0x0D0A byte pair
+# inside a float into an intermittent, baffling failure.
+NUMPY_WRITTEN = base64.b64decode(
+    "k05VTVBZAQB2AHsnZGVzY3InOiAnPGY0JywgJ2ZvcnRyYW5fb3JkZXInOiBGYWxzZSwg"
+    "J3NoYXBlJzogKDIsIDMpLCB9ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg"
+    "ICAgICAgICAgICAgICAgICAgICAgICAgIAoAAAAAAACAPwAAAEAAAEBAAACAQAAAoEA=")
+
+
+def test_it_reads_what_numpy_writes(tmp_path):
+    path = tmp_path / "n.npy"
+    path.write_bytes(NUMPY_WRITTEN)
+    r, c, flat = gv.read_npy(path)
+    assert (r, c) == (2, 3)
+    assert list(flat) == [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
+
+
+def test_a_truncated_matrix_raises_rather_than_serving_short_rows(tmp_path):
+    path = tmp_path / "x.npy"
+    gv.write_npy(path, [[1.0, 2.0], [3.0, 4.0]])
+    path.write_bytes(path.read_bytes()[:-4])
+    with pytest.raises(gv.CacheError, match="truncated"):
+        gv.read_npy(path)
+
+
+def test_a_fortran_ordered_matrix_is_refused(tmp_path):
+    path = tmp_path / "f.npy"
+    gv.write_npy(path, [[1.0, 2.0], [3.0, 4.0]])
+    raw = path.read_bytes().replace(b"'fortran_order': False",
+                                    b"'fortran_order': True ")
+    path.write_bytes(raw)
+    with pytest.raises(gv.CacheError, match="fortran"):
+        gv.read_npy(path)
+
+
+def test_a_matrix_and_an_index_from_different_runs_raise(tmp_path):
+    import json
+    v, i = tmp_path / "p.npy", tmp_path / "p.json"
+    gv.write_npy(v, [[1.0, 0.0], [0.0, 1.0], [1.0, 0.0]])
+    i.write_text(json.dumps({"meta": {"dim": 2}, "order": ["a", "b"]}))
+    with pytest.raises(gv.CacheError, match="two different runs"):
+        gv.load(v, i)
+
+
+def test_unnormalised_rows_raise_because_cosine_assumes_they_are_not(tmp_path):
+    import json
+    v, i = tmp_path / "p.npy", tmp_path / "p.json"
+    gv.write_npy(v, [[3.0, 4.0]])
+    i.write_text(json.dumps({"meta": {"dim": 2}, "order": ["a"]}))
+    with pytest.raises(gv.CacheError, match="without normalising"):
+        gv.load(v, i)
+
+
+# ------------------------------------------------------------------ k-means
+
+
+def test_kmeans_recovers_planted_clusters():
+    """The actual proof the clusterer works, and it needs no corpus."""
+    rows, truth = planted()
+    assign, _ = themes.kmeans(rows, 3)
+    pairs = {(a, b) for a, b in zip(assign, truth)}
+    assert len(pairs) == 3, f"partition is not exact: {sorted(pairs)}"
+
+
+def test_kmeans_is_deterministic():
+    rows, _ = planted()
+    assert themes.kmeans(rows, 3)[0] == themes.kmeans(rows, 3)[0]
+
+
+def test_kmeans_refuses_more_clusters_than_points():
+    rows, _ = planted(groups=1, per=3)
+    with pytest.raises(ValueError):
+        themes.kmeans(rows, 5)
+
+
+# ------------------------------------------------------------------- naming
+
+
+def _texts(spec, filler=40):
+    """The named prompts, plus filler so the cluster is a small part of a
+    corpus. Concentration is a RATIO: in a corpus that is nothing but the
+    cluster, no term can be more common here than everywhere, and the lift
+    floor correctly refuses to name anything."""
+    out = {str(n): t for n, t in enumerate(spec)}
+    for n in range(filler):
+        out[f"filler{n}"] = f"an unrelated subject numbered {n} in a field"
+    return out
+
+
+def _gdf(texts):
+    from collections import Counter
+    gdf = Counter()
+    for t in texts.values():
+        gdf.update(themes.terms_of(t))
+    return gdf
+
+
+def test_a_name_must_be_present_in_most_of_the_cluster():
+    """The presence gate: the rule that makes `game-boy` at 28% impossible."""
+    texts = _texts(["a gameboy by dewalt", "a gameboy by tesla",
+                    "a gameboy by nike", "a volcano by dali"])
+    members = [str(n) for n in range(4)]
+    picks = themes.name_clusters({0: members}, texts, _gdf(texts),
+                                 len(texts), [0])
+    assert picks[0] and "gameboy" in picks[0][0]
+
+
+def test_a_term_in_only_a_minority_cannot_name_a_cluster():
+    # Only one of four mentions a gameboy -- the shape of the reported bug.
+    texts = _texts(["a gameboy by dewalt", "a volcano by dali",
+                    "a tractor by picasso", "a duck by monet"])
+    members = [str(n) for n in range(4)]
+    picks = themes.name_clusters({0: members}, texts, _gdf(texts),
+                                 len(texts), [0])
+    assert not picks[0] or "gameboy" not in " ".join(picks[0])
+
+
+def test_house_style_cannot_name_anything_however_present_it_is():
+    """SPREAD is what tells boilerplate from a subject, not frequency.
+
+    The corpus is sized so the lift floor CANNOT be what excludes the
+    boilerplate: `comiccore` appears in 12 of 64 prompts and is in 100% of
+    both clusters, which clears both the presence gate and the lift floor.
+    The only thing left that can refuse it is that it is characteristic of
+    two clusters rather than one. A first version of this test used a corpus
+    where lift excluded it anyway -- it passed, and went on passing with the
+    spread check deleted, which is the definition of a test that proves
+    nothing.
+    """
+    texts = {}
+    for n in range(6):
+        texts[f"a{n}"] = f"storm {n} comiccore"
+    for n in range(6):
+        texts[f"b{n}"] = f"cottage {n} comiccore"
+    for n in range(52):
+        texts[f"c{n}"] = f"an unrelated subject {n} in a field"
+    gdf = _gdf(texts)
+    assert gdf["comiccore"] / len(texts) < 1 / themes.MIN_NAME_LIFT, (
+        "the corpus must let the boilerplate clear the lift floor, or this "
+        "test is measuring the floor instead of the spread check")
+    groups = {0: [k for k in texts if k.startswith("a")],
+              1: [k for k in texts if k.startswith("b")]}
+    picks = themes.name_clusters(groups, texts, gdf, len(texts), [0, 1])
+    joined = " ".join(w for p in picks.values() if p for w in p)
+    assert "comiccore" not in joined
+    assert "storm" in joined and "cottage" in joined
+
+
+def test_a_name_and_its_needles_agree_on_hyphens():
+    """`x-men` must not be split into parts the prompts never contain."""
+    assert "x-men" in themes.name_needles("x-men")
+    # `game-boy` scored 0% until the closed-up spelling was added.
+    assert "gameboy" in themes.name_needles("game-boy")
+    assert "duck" in themes.name_needles("ducks")
+
+
+# ----------------------------------------------------------------- ordering
+
+
+def test_the_chain_is_a_permutation_and_deterministic():
+    rows, _ = planted()
+    a = themes.chain(rows, 0)
+    assert sorted(a) == list(range(len(rows)))
+    assert a == themes.chain(rows, 0)
+
+
+def test_adjacent_items_are_more_alike_than_random_pairs():
+    """The property the feature CLAIMS, asserted without a magic number."""
+    rng = random.Random(1)
+    rows, _ = planted()
+    walk = themes.chain(rows, 0)
+    adjacent = [gv.dot(rows[a], rows[b]) for a, b in zip(walk, walk[1:])]
+    pairs = [(rng.randrange(len(rows)), rng.randrange(len(rows)))
+             for _ in range(400)]
+    random_sim = [gv.dot(rows[a], rows[b]) for a, b in pairs if a != b]
+    assert sum(adjacent) / len(adjacent) > sum(random_sim) / len(random_sim)
+
+
+def test_the_chain_visits_a_cluster_before_leaving_it():
+    """Similar things end up CONTIGUOUS, which is what the grid shows."""
+    rows, truth = planted(groups=3, per=10)
+    walk = themes.chain(rows, 0)
+    runs = [truth[walk[0]]]
+    for i in walk[1:]:
+        if truth[i] != runs[-1]:
+            runs.append(truth[i])
+    assert len(runs) == 3, f"clusters interleave: {runs}"

@@ -58,6 +58,17 @@ migrate:  ## One-shot WordPress capture + convert. NETWORKED; never in CI.
 	$(PY) migrate/fetch_wp.py all
 	$(PY) migrate/convert.py
 
+themes:  ## Re-cluster the gallery from prompt embeddings. HAND-RUN, never in `site`.
+	$(PY) tools/gallery_embed.py          # needs mana-map's venv; re-execs itself
+	$(PY) tools/gallery_themes.py --sweep
+	$(PY) tools/gallery_themes.py
+	@echo
+	@echo "Rename anything awkward in content/gallery/themes.json —"
+	@echo "themes-auto.json is the brief. Then re-run the last command."
+
+themes-report:  ## How on-topic each theme is. Run it before AND after.
+	$(PY) tools/gallery_themes.py --report
+
 clean:  ## Drop caches. Never touches docs/, content/ or archive/.
 	rm -rf .pytest_cache preview
 	find . -name __pycache__ -type d -not -path "./.venv/*" -exec rm -rf {} +

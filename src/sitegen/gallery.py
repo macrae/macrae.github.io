@@ -31,7 +31,16 @@ IMAGES = ROOT / "content" / "gallery" / "images"
 SCRIPTS = ("gallery.js",)
 
 
-def load(include_unpublished=False):
+def by_date(images):
+    """NEWEST FIRST. An archive spanning four years is unreadable in filename
+    order, which is what it was sorted by. Undated images sort last rather
+    than being treated as ancient -- absent is not a date."""
+    return sorted(images,
+                  key=lambda i: (i.get("date") or "0000-00-00", i["file"]),
+                  reverse=True)
+
+
+def load(include_unpublished=False, order="similarity"):
     """Published images, or everything when previewing.
 
     `make preview` threads the same flag the posts use, so an archive of a few
@@ -39,6 +48,14 @@ def load(include_unpublished=False):
     lightbox and all -- which is the only practical way to curate it. It is
     the same renderer with a different filter, never a second code path, and
     the build refuses to write docs/ with the flag set.
+
+    `order` is "similarity" by default: the grid opens grouped by meaning,
+    with every take of one prompt together and neighbouring prompts alike,
+    from the `order` field tools/gallery_themes.py writes. Date is the toggle.
+
+    IF ANY IMAGE LACKS AN ORDER, THE WHOLE LIST FALLS BACK TO DATE. A
+    half-similar grid is worse than an unsorted one: the reader cannot tell
+    which half is which, and the defect looks like taste.
     """
     if not INDEX.exists():
         return []
@@ -48,11 +65,9 @@ def load(include_unpublished=False):
         out = [i for i in images if i.get("status") != "archived"]
     else:
         out = [i for i in images if i.get("status") == "published"]
-    # NEWEST FIRST. An archive spanning four years is unreadable in filename
-    # order, which is what it was sorted by. Undated images sort last rather
-    # than being treated as ancient -- absent is not a date.
-    out.sort(key=lambda i: (i.get("date") or "0000-00-00", i["file"]), reverse=True)
-    return out
+    if order == "similarity" and all(isinstance(i.get("order"), int) for i in out):
+        return sorted(out, key=lambda i: (i["order"], i["file"]))
+    return by_date(out)
 
 
 PARAMS_RE = re.compile(r"--(\w+)(?:\s+(\S+))?")
@@ -177,7 +192,7 @@ def _best_file(image):
     return image["file"] if (IMAGES / image["file"]).exists() else image["thumb"]
 
 
-def _tile(image):
+def _tile(image, seq=None):
     """One tile.
 
     `data-id` is load-bearing: the curation server identifies an image by it,
@@ -188,8 +203,9 @@ def _tile(image):
     s = slug_for(image)
     staged = "" if image.get("status") == "published" else ' data-staged="1"'
     alt = image.get("title") or (image.get("prompt") or "")[:120] or "Untitled"
+    rank = "" if seq is None else f' data-seq="{seq}"'
     return (f'<a class="sm-tile" href="{esc(spec.url_for("image", slug=s))}" '
-            f'data-slug="{esc(s)}" data-id="{esc(image["id"])}"{staged}>'
+            f'data-slug="{esc(s)}" data-id="{esc(image["id"])}"{staged}{rank}>'
             f'<img src="{esc("/gallery/images/" + image["thumb"])}" '
             f'alt="{esc(alt)}" width="{image["width"]}" height="{image["height"]}" '
             f'loading="lazy" decoding="async">'
@@ -198,6 +214,12 @@ def _tile(image):
 
 def render_gallery(corpus, include_unpublished=False):
     images = load(include_unpublished)
+    # The DATE RANK of each image, carried on its tile as `data-seq`. The grid
+    # is rendered in similarity order, so this is what the "Newest first"
+    # toggle reorders by -- one integer per tile rather than a second copy of
+    # the grid, and `.sm-grid` is already `display: grid`, so the client sets
+    # `style.order` and nothing reflows.
+    seq = {i["id"]: n for n, i in enumerate(by_date(images))}
     if not images:
         body = ('<h1 class="sm-title">Gallery</h1>'
                 '<p class="sm-lede">Nothing published yet.</p>')
@@ -263,6 +285,10 @@ def render_gallery(corpus, include_unpublished=False):
         f'<aside class="sm-panel">'
         f'<div class="sm-panel-head">'
         f'<button class="sm-series" type="button" hidden>One per prompt</button>'
+        # ABSENT RATHER THAN BROKEN when the ordering has not been computed --
+        # the same rule the curation buttons follow.
+        + (f'<button class="sm-sort" type="button" hidden>Newest first</button>'
+           if all(i["id"] in seq for i in images) and images else '') +
         f'<button class="sm-clear" type="button" hidden>Clear filters</button>'
         f'<button class="sm-play" type="button" hidden>Slideshow</button>'
         f'</div>'
@@ -273,7 +299,7 @@ def render_gallery(corpus, include_unpublished=False):
         f'</aside>'
 
         f'<div class="sm-grid" id="sm-grid">'
-        + "".join(_tile(i) for i in images)
+        + "".join(_tile(i, seq.get(i["id"])) for i in images)
         + '</div>'
         # Paged, because a wall of two thousand pictures is unreadable before
         # it is slow. Hidden until the script proves it can page.

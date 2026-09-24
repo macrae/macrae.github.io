@@ -105,12 +105,11 @@ def for_image(image):
             if image.get("collection"):
                 values = [image["collection"]]
         elif source == "field:theme":
-            # LDA gives MIXED MEMBERSHIP: a prompt can be three topics at
-            # once, and a facet is exactly where that should be allowed. The
-            # singular `theme` is still read so a k-means run stays usable.
-            values = list(image.get("themes") or [])
-            if not values and image.get("theme"):
-                values = [image["theme"]]
+            # ONE WRITER, ONE FIELD. The plural `themes` was LDA's mixed
+            # membership; LDA lost on measurement and its writer is gone, so
+            # reading a second field here would be two sources of truth for
+            # one facet with nothing to choose between them.
+            values = [image["theme"]] if image.get("theme") else []
         elif source == "field:tags":
             values = list(image.get("tags") or [])
         elif source == "derived:year":
