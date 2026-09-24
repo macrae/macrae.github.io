@@ -441,8 +441,23 @@
 
   fetch("/curate/health").then(function (r) {
     return r.ok ? r.json() : null;
-  }).then(function (health) {
-    if (!health || !health.ok) return;
+  }).catch(function () { return null; }).then(function (health) {
+    if (!health || !health.ok) {
+      // ABSENT RATHER THAN BROKEN is right for the deployed site, and WRONG
+      // here. A preview build served without /curate looks identical to a
+      // working curation page minus the X buttons, so an hour of clicking
+      // archives nothing and there is nothing on screen to say why. It
+      // happened. `data-page-all` marks a preview build; say so plainly.
+      if (grid.dataset.pageAll === "1" && countEl) {
+        var warn = document.createElement("p");
+        warn.className = "sm-curate-off";
+        warn.textContent = "Curation is off: this page was served without "
+          + "/curate, so there are no archive buttons. Run `make curate` and "
+          + "use the port it prints.";
+        countEl.insertAdjacentElement("afterend", warn);
+      }
+      return;
+    }
     document.body.classList.add("sm-curating");
     curating = true;
 

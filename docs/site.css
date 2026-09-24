@@ -401,6 +401,11 @@ a.sm-takes:hover { background: var(--sm-accent); }
   .sm-takenav { opacity: 1; }
 }
 
+.sm-curate-off {
+  font-family: var(--sm-sans); font-size: 0.78rem; margin: 0.2rem 0 1rem;
+  padding: 0.5rem 0.7rem; border-left: 3px solid var(--sm-accent);
+  background: rgba(0, 0, 0, 0.04); color: var(--sm-ink-soft);
+}
 .sm-more-wrap { text-align: center; margin: 1.6rem 0 0; }
 .sm-more {
   font-family: var(--sm-sans); font-size: 0.82rem; padding: 0.5rem 1.4rem;
