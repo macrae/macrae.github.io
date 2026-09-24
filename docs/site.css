@@ -308,10 +308,13 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); }
   gap: 0.7rem;
   align-items: start;
 }
-/* `margin-inline: auto` centres a tile that has been capped below the cell
-   width -- see gallery._tile: a low-resolution image is shown at its own size
-   rather than stretched, so its cell has room to spare. */
-.sm-tile { display: block; margin: 0 auto; line-height: 0; }
+/* MARGIN MUST STAY 0. An auto margin on a grid item disables `justify-self:
+   stretch`, so the tile is sized to fit its content instead of filling its
+   column -- and before the lazy images load, that content is nothing. It
+   shipped as `margin: 0 auto` to centre capped tiles and made the whole
+   gallery render EMPTY: 568 tiles, every one 0px wide, in three columns of
+   298px. Capped tiles centre themselves with an inline width instead. */
+.sm-tile { display: block; margin: 0; line-height: 0; }
 .sm-tile img { width: 100%; height: auto; border-radius: 2px;
                transition: opacity 0.12s ease-in; }
 .sm-tile:hover img { opacity: 0.86; }
@@ -399,6 +402,33 @@ a.sm-takes:hover { background: var(--sm-accent); }
 .sm-takenav button:hover { background: var(--sm-accent); }
 @media (hover: none) {
   .sm-takenav { opacity: 1; }
+}
+
+.sm-hero {
+  margin: 0 0 2rem; padding: 0 0 1.2rem;
+  border-bottom: 1px solid var(--sm-rule);
+}
+.sm-hero img {
+  display: block; width: 100%; height: auto; border-radius: 2px;
+  cursor: zoom-in;
+}
+.sm-hero figcaption {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 0.5rem 0.9rem; margin-top: 0.7rem;
+}
+.sm-hero-prompt {
+  flex: 1 1 18rem; font-family: var(--sm-sans); font-size: 0.78rem;
+  line-height: 1.5; color: var(--sm-ink-soft);
+}
+.sm-hero-nav { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sm-hero-theme, .sm-hero-all, .sm-hero-again {
+  font-family: var(--sm-sans); font-size: 0.72rem; letter-spacing: 0.04em;
+  padding: 0.28rem 0.7rem; border-radius: 999px; background: none;
+  cursor: pointer; border: 1px solid var(--sm-rule); color: var(--sm-ink-soft);
+}
+.sm-hero-theme { border-color: var(--sm-depart); color: var(--sm-depart); }
+.sm-hero-theme:hover, .sm-hero-all:hover, .sm-hero-again:hover {
+  border-color: var(--sm-accent); color: var(--sm-accent);
 }
 
 .sm-curate-off {

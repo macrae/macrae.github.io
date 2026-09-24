@@ -9,7 +9,7 @@ import tempfile
 
 import pytest
 
-from sitegen import build, facets, gallery, spec
+from sitegen import build, design, facets, gallery, spec
 
 
 @pytest.fixture(scope="module")
@@ -445,19 +445,23 @@ def test_a_low_resolution_tile_is_capped_at_its_own_width():
     the cap deleted, which is the curation-dependence this file's own header
     warns about.
     """
-    assert 'style="max-width:256px"' in gallery._tile(_fake(256))
-    assert 'style="max-width:300px"' in gallery._tile(_fake(300, 400))
+    assert "width:min(256px,100%)" in gallery._tile(_fake(256))
+    assert "width:min(300px,100%)" in gallery._tile(_fake(300, 400))
+    # An EXPLICIT width, not max-width: the tile must have a size before its
+    # lazy image loads. `margin: 0 auto` plus max-width made every one of 568
+    # tiles 0px wide and the gallery rendered empty.
+    assert "max-width" not in gallery._tile(_fake(256))
 
 
 def test_an_image_wider_than_a_cell_is_not_capped():
     for width in (gallery.CELL_MAX_PX, 1024, 2048):
-        assert "max-width" not in gallery._tile(_fake(width)), width
+        assert "width:min" not in gallery._tile(_fake(width)), width
 
 
 def test_the_cap_is_the_native_width_not_a_constant():
     """A cap that did not track the image would be a different bug."""
     for width in (120, 256, 333):
-        assert f'max-width:{width}px' in gallery._tile(_fake(width))
+        assert f"width:min({width}px,100%)" in gallery._tile(_fake(width))
 
 
 def test_no_published_image_is_below_the_publish_floor():
@@ -555,3 +559,23 @@ def test_archiving_prunes_every_array_that_holds_tiles():
     assert "docOrder.splice" in handler, (
         "the archive handler drops a tile from `tiles` but not from "
         "`docOrder`; the sort toggle will resurrect it")
+
+
+def test_a_tile_never_depends_on_its_image_to_have_a_width():
+    """WHY THE GALLERY ONCE RENDERED EMPTY.
+
+    `.sm-tile` had `margin: 0 auto`, to centre tiles capped below the cell
+    width. An auto margin on a grid item disables `justify-self: stretch`, so
+    each tile was sized to fit its content -- and the content is a lazily
+    loaded <img> at `width: 100%`, which depends on the tile. Circular, and it
+    resolves to zero: 568 tiles, every one 0px wide, inside three grid columns
+    of 298px.
+    """
+    css = design.stylesheet()
+    rules = re.findall(r"\.sm-tile\s*\{[^}]*\}", css)
+    assert rules, "no .sm-tile rule found"
+    for rule in rules:
+        margin = re.search(r"margin[^:]*:\s*([^;}]+)", rule)
+        if margin:
+            assert "auto" not in margin.group(1), (
+                f"an auto margin on .sm-tile collapses every tile: {rule}")

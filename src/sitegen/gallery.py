@@ -253,6 +253,9 @@ def _tile(image, seq=None):
     staged = "" if image.get("status") == "published" else ' data-staged="1"'
     alt = image.get("title") or (image.get("prompt") or "")[:120] or "Untitled"
     rank = "" if seq is None else f' data-seq="{seq}"'
+    # The hero reads this to offer the image's theme as a live filter.
+    theme = f' data-theme="{esc(image["theme"])}"' if image.get("theme") else ""
+
     # NEVER SHOW AN IMAGE LARGER THAN IT IS. 393 images in this archive are
     # 256x256 -- early Midjourney grid quadrants -- and no larger original
     # exists anywhere in the capture; the source really is that small. Stretched
@@ -262,9 +265,15 @@ def _tile(image, seq=None):
     # button stay registered to the picture instead of floating beside it.
     cap = ""
     if image.get("width") and image["width"] < CELL_MAX_PX:
-        cap = f' style="max-width:{image["width"]}px"'
+        # An EXPLICIT width, not max-width, and `min(...)` so a narrow screen
+        # still wins. The tile must not need its image to have loaded in order
+        # to have a size: `width:100%` on the <img> depends on this element,
+        # so leaving the tile to fit its content is circular and resolves to
+        # zero until the image arrives.
+        cap = (f' style="width:min({image["width"]}px,100%);'
+               f'margin-inline:auto"')
     return (f'<a class="sm-tile" href="{esc(spec.url_for("image", slug=s))}" '
-            f'data-slug="{esc(s)}" data-id="{esc(image["id"])}"{staged}{rank}{cap}>'
+            f'data-slug="{esc(s)}" data-id="{esc(image["id"])}"{staged}{rank}{theme}{cap}>'
             f'<img src="{esc("/gallery/images/" + image["thumb"])}" '
             f'alt="{esc(alt)}" width="{image["width"]}" height="{image["height"]}" '
             f'loading="lazy" decoding="async">'
@@ -364,6 +373,11 @@ def render_gallery(corpus, include_unpublished=False):
         f'the collection holds. Filtering in place, the lightbox and the '
         f'slideshow need JavaScript.</p></noscript>'
         f'</aside>'
+
+        # Filled in by the script with one random image. Empty and hidden in
+        # the markup: the pick has to be random per visit, and a build that
+        # chose it would no longer rebuild to the same bytes.
+        f'<figure class="sm-hero" id="sm-hero" hidden></figure>'
 
         f'<div class="sm-grid" id="sm-grid"{page_all}>'
         + "".join(_tile(i, seq.get(i["id"])) for i in images)

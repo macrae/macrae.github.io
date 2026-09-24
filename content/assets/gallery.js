@@ -434,6 +434,83 @@
   sortTiles();
   apply();
 
+  // ------------------------------------------------------------ the hero
+  //
+  // One image, chosen fresh on every visit, so the gallery opens on something
+  // rather than on a wall. Clicking it opens the lightbox; its theme is a
+  // live filter; refreshing deals another.
+
+  (function hero() {
+    var box = document.getElementById("sm-hero");
+    if (!box || !tiles.length) return;
+    var tile = tiles[Math.floor(Math.random() * tiles.length)];
+    var it = bySlug[tile.dataset.slug];
+    if (!it) return;
+
+    var img = document.createElement("img");
+    // The full size when one exists, the thumbnail otherwise -- a staged
+    // image has only a thumbnail and asking for the other file gives a 404
+    // and an empty frame.
+    img.src = "/gallery/images/" + (it.hf ? it.f : it.t);
+    img.alt = it.a || (it.p || "").slice(0, 120) || "Untitled";
+    img.loading = "eager";
+    box.appendChild(img);
+
+    var cap = document.createElement("figcaption");
+    if (it.p) {
+      var line = document.createElement("span");
+      line.className = "sm-hero-prompt";
+      line.textContent = it.p.length > 190 ? it.p.slice(0, 190) + "\u2026" : it.p;
+      cap.appendChild(line);
+    }
+    var nav = document.createElement("span");
+    nav.className = "sm-hero-nav";
+
+    var theme = tile.dataset.theme;
+    if (theme) {
+      var pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "sm-hero-theme";
+      pill.textContent = theme.replace(/-/g, " ");
+      pill.title = "Show this theme";
+      pill.addEventListener("click", function () {
+        selected.theme = [theme];
+        apply();
+        document.getElementById("sm-grid").scrollIntoView({behavior: "smooth"});
+      });
+      nav.appendChild(pill);
+    }
+
+    var all = document.createElement("button");
+    all.type = "button";
+    all.className = "sm-hero-all";
+    all.textContent = "Browse all " + tiles.length + " \u2193";
+    all.addEventListener("click", function () {
+      document.getElementById("sm-grid").scrollIntoView({behavior: "smooth"});
+    });
+    nav.appendChild(all);
+
+    var again = document.createElement("button");
+    again.type = "button";
+    again.className = "sm-hero-again";
+    again.textContent = "Another";
+    again.title = "A different image";
+    again.addEventListener("click", function () {
+      box.textContent = "";
+      box.hidden = true;
+      hero();
+    });
+    nav.appendChild(again);
+
+    cap.appendChild(nav);
+    box.appendChild(cap);
+    img.addEventListener("click", function () {
+      var at = visible.indexOf(tile);
+      if (at !== -1) show(at);
+    });
+    box.hidden = false;
+  })();
+
   // -------------------------------------------------------- local curation
   //
   // Probed once, and ABSENT rather than broken when missing. The deployed
