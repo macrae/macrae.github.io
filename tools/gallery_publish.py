@@ -24,6 +24,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# The short edge a published image must clear. 512 is the level below which an
+# image cannot fill a 340px grid cell on a 2x display without visible
+# softening; see gallery.CELL_MAX_PX.
+MIN_PUBLISH_EDGE = 512
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -45,6 +49,8 @@ def main():
     ap.add_argument("--condition", action="append", default=[])
     ap.add_argument("--orientation", choices=("square", "landscape", "portrait"))
     ap.add_argument("--limit", type=int, help="take only the first N matches")
+    ap.add_argument("--allow-low-res", action="store_true",
+                    help=f"publish below {MIN_PUBLISH_EDGE}px anyway")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -79,6 +85,29 @@ def main():
         matched = matched[:args.limit]
 
     changing = [i for i in matched if i.get("status") != args.status]
+
+    # A RESOLUTION FLOOR ON PUBLISHING, and only on publishing -- staging or
+    # archiving a small image is fine, it is putting one on the live site that
+    # is not. 393 images in this archive are 256x256 early Midjourney grid
+    # quadrants with no larger original anywhere in the capture; stretched into
+    # a grid cell on a retina screen they read as a broken site rather than an
+    # old one. Nothing stopped them reaching the live tree before this; that the
+    # 15 published images are all 1024px was luck, not a rule.
+    if args.status == "published" and not args.allow_low_res:
+        low = [i for i in changing
+               if min(i.get("width") or 0, i.get("height") or 0) < MIN_PUBLISH_EDGE]
+        if low:
+            print(f"\nREFUSED: {len(low)} of {len(changing)} are under "
+                  f"{MIN_PUBLISH_EDGE}px on their short edge:")
+            for img in low[:8]:
+                print(f"  {img['width']}x{img['height']}  "
+                      f"{(img.get('prompt') or '')[:56]}")
+            if len(low) > 8:
+                print(f"  ... and {len(low) - 8} more")
+            print("\nThe source really is that small -- no larger original "
+                  "exists. Narrow the selection, or pass --allow-low-res if "
+                  "you want them published as they are.")
+            return 2
     print(f"{len(matched)} matched, {len(changing)} would change to {args.status}")
     for img in changing[:12]:
         print(f"  {img.get('status','?'):10} -> {args.status:10} "

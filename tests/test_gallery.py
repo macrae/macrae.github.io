@@ -420,3 +420,55 @@ def test_no_renderer_module_imports_numpy_or_torch():
             assert not (banned & set(names)), f"{path.name} imports {names}"
         checked += 1
     assert checked >= 5, f"only {checked} modules checked"
+
+
+# ------------------------------------------------------- low-resolution work
+#
+# 393 images here are 256x256 early Midjourney grid quadrants, and NO LARGER
+# ORIGINAL EXISTS -- verified against every file in the 2.6 GB capture. The
+# rules below are about not making that look like a rendering fault.
+
+
+def _fake(width, height=None, **kw):
+    img = {"id": "x-1", "file": "x.webp", "thumb": "x-t.webp",
+           "width": width, "height": height or width, "status": "published",
+           "prompt": "a prompt"}
+    img.update(kw)
+    return img
+
+
+def test_a_low_resolution_tile_is_capped_at_its_own_width():
+    """NEVER SHOW AN IMAGE LARGER THAN IT IS.
+
+    Driven through `_tile` directly rather than read off the built tree: only
+    15 images are published and all are 1024px, so a tree-based version of
+    this test never reaches the low-resolution branch at all -- it passed with
+    the cap deleted, which is the curation-dependence this file's own header
+    warns about.
+    """
+    assert 'style="max-width:256px"' in gallery._tile(_fake(256))
+    assert 'style="max-width:300px"' in gallery._tile(_fake(300, 400))
+
+
+def test_an_image_wider_than_a_cell_is_not_capped():
+    for width in (gallery.CELL_MAX_PX, 1024, 2048):
+        assert "max-width" not in gallery._tile(_fake(width)), width
+
+
+def test_the_cap_is_the_native_width_not_a_constant():
+    """A cap that did not track the image would be a different bug."""
+    for width in (120, 256, 333):
+        assert f'max-width:{width}px' in gallery._tile(_fake(width))
+
+
+def test_no_published_image_is_below_the_publish_floor():
+    """The rule gallery_publish.py enforces, asserted against the corpus."""
+    sys.path.insert(0, str(INDEX_JSON.parent.parent.parent / "tools"))
+    import gallery_publish
+
+    published = [i for i in json.loads(INDEX_JSON.read_text(encoding="utf-8"))
+                 ["images"] if i.get("status") == "published"]
+    assert published, "nothing is published"
+    for i in published:
+        assert min(i["width"], i["height"]) >= gallery_publish.MIN_PUBLISH_EDGE, (
+            f"{i['file']} is {i['width']}x{i['height']}, below the floor")

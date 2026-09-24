@@ -359,7 +359,10 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); }
   gap: 0.7rem;
   align-items: start;
 }
-.sm-tile { display: block; margin: 0; line-height: 0; }
+/* `margin-inline: auto` centres a tile that has been capped below the cell
+   width -- see gallery._tile: a low-resolution image is shown at its own size
+   rather than stretched, so its cell has room to spare. */
+.sm-tile { display: block; margin: 0 auto; line-height: 0; }
 .sm-tile img { width: 100%; height: auto; border-radius: 2px;
                transition: opacity 0.12s ease-in; }
 .sm-tile:hover img { opacity: 0.86; }

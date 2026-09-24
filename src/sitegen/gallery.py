@@ -192,6 +192,11 @@ def _best_file(image):
     return image["file"] if (IMAGES / image["file"]).exists() else image["thumb"]
 
 
+# The widest a grid cell gets: `minmax(230px, 1fr)` with auto-fill, inside a
+# 108rem page. An image narrower than this would be stretched to fill its cell.
+CELL_MAX_PX = 340
+
+
 def _tile(image, seq=None):
     """One tile.
 
@@ -204,8 +209,18 @@ def _tile(image, seq=None):
     staged = "" if image.get("status") == "published" else ' data-staged="1"'
     alt = image.get("title") or (image.get("prompt") or "")[:120] or "Untitled"
     rank = "" if seq is None else f' data-seq="{seq}"'
+    # NEVER SHOW AN IMAGE LARGER THAN IT IS. 393 images in this archive are
+    # 256x256 -- early Midjourney grid quadrants -- and no larger original
+    # exists anywhere in the capture; the source really is that small. Stretched
+    # into a 340px cell they read as blurry, which looks like a rendering fault
+    # rather than what it is. Capped, they are simply smaller and sharp. The cap
+    # goes on the TILE, not the <img>, so the staged corner-mark and the archive
+    # button stay registered to the picture instead of floating beside it.
+    cap = ""
+    if image.get("width") and image["width"] < CELL_MAX_PX:
+        cap = f' style="max-width:{image["width"]}px"'
     return (f'<a class="sm-tile" href="{esc(spec.url_for("image", slug=s))}" '
-            f'data-slug="{esc(s)}" data-id="{esc(image["id"])}"{staged}{rank}>'
+            f'data-slug="{esc(s)}" data-id="{esc(image["id"])}"{staged}{rank}{cap}>'
             f'<img src="{esc("/gallery/images/" + image["thumb"])}" '
             f'alt="{esc(alt)}" width="{image["width"]}" height="{image["height"]}" '
             f'loading="lazy" decoding="async">'
