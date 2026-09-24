@@ -65,7 +65,7 @@
   // `apply()` resets `shown` to a chunk on every filter change -- so a plain
   // "reveal the rest" button would silently re-page the grid the next time a
   // pill was touched, which reads as the button not having worked.
-  var showAll = false;
+  var showAll = grid.dataset.pageAll === "1";
   var visible = [];
   var total = tiles.length;
 
@@ -106,6 +106,29 @@
 
   // ------------------------------------------------------------- painting
 
+  function arrowsFor(tile) {
+    var nav = tile.querySelector(".sm-takenav");
+    if (nav) return nav;
+    nav = document.createElement("span");
+    nav.className = "sm-takenav";
+    [["\u2039", -1], ["\u203A", 1]].forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = pair[0];
+      b.title = pair[1] < 0 ? "Previous take" : "Next take";
+      b.addEventListener("click", function (ev) {
+        // The tile is an <a>; without both of these a click on an arrow
+        // navigates to the image page instead of stepping.
+        ev.preventDefault();
+        ev.stopPropagation();
+        step(tile, pair[1]);
+      });
+      nav.appendChild(b);
+    });
+    tile.appendChild(nav);
+    return nav;
+  }
+
   function badgeFor(tile) {
     var badge = tile.querySelector(".sm-takes");
     if (badge) return badge;
@@ -113,6 +136,89 @@
     badge.className = "sm-takes";
     tile.appendChild(badge);
     return badge;
+  }
+
+  // ---------------------------------------------------- flipping a run
+  //
+  // A collapsed tile STANDS FOR a whole run and only ever showed one take of
+  // it, so the other nineteen were invisible until you left the page. Hover
+  // cycles them; the arrows step one at a time for a proper look.
+  //
+  // The siblings are found by filtering `tiles` at hover rather than from a
+  // prebuilt map, deliberately: a map would be a third array holding tiles,
+  // and archiving already resurrected a tile once by leaving it in the second
+  // one. One pass over a thousand tiles on mouseenter costs nothing.
+  var flipTimer = null;
+  var flipped = null;
+  var STILL = window.matchMedia
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function runOf(tile) {
+    var it = bySlug[tile.dataset.slug];
+    if (!it) return [];
+    return tiles.filter(function (t) {
+      var o = bySlug[t.dataset.slug];
+      return o && o.r === it.r;
+    });
+  }
+
+  function showTake(tile, run, n) {
+    var take = run[((n % run.length) + run.length) % run.length];
+    var it = bySlug[take.dataset.slug];
+    if (!it) return;
+    tile.querySelector("img").src = "/gallery/images/" + it.t;
+    // The link and the lightbox follow what is ON SCREEN. Clicking a tile
+    // showing take 3 and landing on take 1 would be its own small betrayal.
+    tile.href = "/gallery/" + take.dataset.slug + "/";
+    tile.dataset.take = take.dataset.slug;
+    tile.dataset.takeIndex = String(((n % run.length) + run.length) % run.length);
+    var badge = tile.querySelector(".sm-takes");
+    if (badge) badge.textContent = (((n % run.length) + run.length) % run.length + 1)
+      + " / " + run.length;
+  }
+
+  function restTake(tile) {
+    var it = bySlug[tile.dataset.slug];
+    if (!it) return;
+    tile.querySelector("img").src = "/gallery/images/" + it.t;
+    tile.href = "/gallery/" + tile.dataset.slug + "/";
+    delete tile.dataset.take;
+    delete tile.dataset.takeIndex;
+    var badge = tile.querySelector(".sm-takes");
+    var run = runOf(tile);
+    if (badge) badge.textContent = run.length + " takes";
+  }
+
+  function stopFlip() {
+    if (flipTimer) { clearInterval(flipTimer); flipTimer = null; }
+    if (flipped) { restTake(flipped); flipped = null; }
+  }
+
+  function startFlip(tile) {
+    if (!seriesMode) return;
+    var run = runOf(tile);
+    if (run.length < 2) return;
+    stopFlip();
+    flipped = tile;
+    // Preload, or the first flip of each take is a blank frame.
+    run.forEach(function (t) {
+      var o = bySlug[t.dataset.slug];
+      if (o) { var pre = new Image(); pre.src = "/gallery/images/" + o.t; }
+    });
+    if (STILL) return;            // arrows still work; nothing moves on its own
+    var n = 0;
+    flipTimer = setInterval(function () {
+      n += 1;
+      showTake(tile, run, n);
+    }, 650);
+  }
+
+  function step(tile, by) {
+    var run = runOf(tile);
+    if (run.length < 2) return;
+    if (flipTimer) { clearInterval(flipTimer); flipTimer = null; }
+    flipped = tile;
+    showTake(tile, run, (+tile.dataset.takeIndex || 0) + by);
   }
 
   function paint() {
@@ -206,9 +312,18 @@
         badge.title = "See all " + n + " takes of this prompt";
         badge.textContent = n + " takes";
         badge.hidden = false;
+        arrowsFor(tile).hidden = false;
+        if (!tile.dataset.flipWired) {
+          tile.dataset.flipWired = "1";
+          tile.addEventListener("mouseenter", function () { startFlip(tile); });
+          tile.addEventListener("mouseleave", stopFlip);
+        }
       } else {
         var existing = tile.querySelector(".sm-takes");
         if (existing) existing.hidden = true;
+        var nav = tile.querySelector(".sm-takenav");
+        if (nav) nav.hidden = true;
+        if (tile.dataset.take) restTake(tile);
       }
     });
 
@@ -259,6 +374,7 @@
     seriesBtn.hidden = false;
     seriesBtn.addEventListener("click", function () {
       seriesMode = !seriesMode;
+      stopFlip();
       seriesBtn.classList.toggle("is-on", seriesMode);
       seriesBtn.textContent = seriesMode ? "Every take" : "One per prompt";
       apply();
@@ -401,7 +517,9 @@
   function show(i) {
     if (!visible.length) return;
     at = (i + visible.length) % visible.length;
-    var it = bySlug[visible[at].dataset.slug];
+    // `data-take` is set while a run is being flipped through: open the take
+    // the reader is looking at, not the one the tile collapsed to.
+    var it = bySlug[visible[at].dataset.take || visible[at].dataset.slug];
     if (!it) return;
     // Full size if one has been generated, thumbnail otherwise. A staged
     // image has only a thumbnail, and asking for the other file gave a 404

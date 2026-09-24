@@ -307,7 +307,7 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); }
 .sm-panel-head { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.2rem; }
 /* .sm-series and .sm-sort belong here and were missing: they carried only a
    colour and rendered as browser-default buttons beside two pill-shaped ones. */
-.sm-clear, .sm-play, .sm-series, .sm-sort {
+.sm-clear, .sm-play, .sm-series, .sm-sort, .sm-all {
   font-family: var(--sm-sans); font-size: 0.74rem; letter-spacing: 0.04em;
   padding: 0.3rem 0.75rem; border-radius: 999px; background: none; cursor: pointer;
   border: 1px solid var(--sm-rule); color: var(--sm-ink-soft);
@@ -393,6 +393,8 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); }
 .sm-series.is-on { background: var(--sm-depart); color: var(--sm-paper); }
 .sm-sort { border-color: var(--sm-depart); color: var(--sm-depart); }
 .sm-sort.is-on { background: var(--sm-depart); color: var(--sm-paper); }
+.sm-all { border-color: var(--sm-depart); color: var(--sm-depart); }
+.sm-all.is-on { background: var(--sm-depart); color: var(--sm-paper); }
 /* How many takes this tile stands for, while collapsed. */
 .sm-takes {
   position: absolute; bottom: 6px; right: 6px; font-family: var(--sm-sans);
@@ -431,17 +433,32 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); }
 a.sm-takes { pointer-events: auto; text-decoration: none; }
 a.sm-takes:hover { background: var(--sm-accent); }
 
+/* Step through the takes of a collapsed run. Hidden until the tile is
+   hovered, so a grid of a thousand tiles is not a grid of two thousand
+   buttons -- and always visible where hover does not exist. */
+.sm-takenav {
+  position: absolute; bottom: 6px; left: 6px; display: flex; gap: 3px;
+  opacity: 0; transition: opacity 0.12s ease-in;
+}
+.sm-tile:hover .sm-takenav, .sm-takenav:focus-within { opacity: 1; }
+.sm-takenav button {
+  font-family: var(--sm-sans); font-size: 0.8rem; line-height: 1;
+  width: 1.4rem; height: 1.4rem; padding: 0; cursor: pointer;
+  border: 0; border-radius: 999px; color: #fff;
+  background: rgba(20, 18, 15, 0.78);
+}
+.sm-takenav button:hover { background: var(--sm-accent); }
+@media (hover: none) {
+  .sm-takenav { opacity: 1; }
+}
+
 .sm-more-wrap { text-align: center; margin: 1.6rem 0 0; }
-.sm-all { margin-left: 0.5rem; }
-.sm-all.is-on { border-color: var(--sm-accent); color: var(--sm-accent); }
-.sm-more, .sm-all {
+.sm-more {
   font-family: var(--sm-sans); font-size: 0.82rem; padding: 0.5rem 1.4rem;
   border: 1px solid var(--sm-rule); border-radius: 999px; background: none;
   color: var(--sm-ink-soft); cursor: pointer;
 }
-.sm-more:hover, .sm-all:hover {
-  border-color: var(--sm-accent); color: var(--sm-accent);
-}
+.sm-more:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
 
 .sm-lightbox {
   position: fixed; inset: 0; z-index: 50; background: rgba(12, 11, 9, 0.94);

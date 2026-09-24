@@ -235,6 +235,10 @@ def render_gallery(corpus, include_unpublished=False):
     # the grid, and `.sm-grid` is already `display: grid`, so the client sets
     # `style.order` and nothing reflows.
     seq = {i["id"]: n for n, i in enumerate(by_date(images))}
+    # CURATING MEANS SEEING EVERYTHING. `make preview` exists to work through
+    # the archive, so it opens with every tile shown; the deployed site keeps
+    # paging, where a visitor should not be handed a thousand images at once.
+    page_all = ' data-page-all="1"' if include_unpublished else ""
     if not images:
         body = ('<h1 class="sm-title">Gallery</h1>'
                 '<p class="sm-lede">Nothing published yet.</p>')
@@ -300,6 +304,10 @@ def render_gallery(corpus, include_unpublished=False):
         f'<aside class="sm-panel">'
         f'<div class="sm-panel-head">'
         f'<button class="sm-series" type="button" hidden>One per prompt</button>'
+        # BESIDE THE OTHER TOGGLES, not under the grid. It lived below the
+        # tiles next to "Show more", which means you had to scroll past the
+        # 120 images it exists to reveal before you could find it.
+        f'<button class="sm-all" type="button" hidden>Show all</button>'
         # ABSENT RATHER THAN BROKEN when the ordering has not been computed --
         # the same rule the curation buttons follow.
         + (f'<button class="sm-sort" type="button" hidden>Newest first</button>'
@@ -313,14 +321,13 @@ def render_gallery(corpus, include_unpublished=False):
         f'slideshow need JavaScript.</p></noscript>'
         f'</aside>'
 
-        f'<div class="sm-grid" id="sm-grid">'
+        f'<div class="sm-grid" id="sm-grid"{page_all}>'
         + "".join(_tile(i, seq.get(i["id"])) for i in images)
         + '</div>'
         # Paged, because a wall of two thousand pictures is unreadable before
         # it is slow. Hidden until the script proves it can page.
         f'<div class="sm-more-wrap">'
         f'<button class="sm-more" type="button" hidden>Show more</button>'
-        f'<button class="sm-all" type="button" hidden>Show all</button>'
         f'</div>'
 
         '</div>'
