@@ -296,7 +296,10 @@ _GALLERY = """
 .sm-gallery-main { min-width: 0; }
 /* The gallery gets its own width. Everything else on the site is prose and
    wants a narrow measure; a grid of pictures wants the screen. */
-main.sm-gallery-wide { max-width: var(--sm-gallery); }
+/* CENTRED, or on a monitor wider than --sm-gallery the whole gallery is
+   pinned to the left edge with a field of empty page to its right, which
+   reads as the layout having run off the side. */
+main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
 @media (max-width: 52rem) {
   .sm-gallery-layout { grid-template-columns: 1fr; gap: 1.2rem; }
   .sm-panel { position: static !important; max-height: none !important; }
@@ -359,7 +362,11 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); }
    is the honest trade. */
 .sm-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  /* `min(230px, 100%)` and not a bare 230px: a bare minimum cannot shrink, so
+     on a screen narrower than one tile the track stayed 230px while its
+     container went to 110px and the tiles hung off the edge. Measured at
+     400px viewport: grid track 110px, tile 230px. */
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
   gap: 0.7rem;
   align-items: start;
 }
@@ -460,55 +467,44 @@ a.sm-takes:hover { background: var(--sm-accent); }
 }
 
 .sm-hero {
-  margin: 0 0 2rem; padding: 0 0 1.2rem;
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 1.5rem; align-items: start;
+  margin: 0 0 2rem; padding: 0 0 1.4rem;
   border-bottom: 1px solid var(--sm-rule);
 }
+.sm-hero-frame { display: block; min-width: 0; }
 .sm-hero img {
-  /* CAPPED, or the hero owns the screen. Unbounded it rendered 1038px tall
-     and pushed the grid entirely below the fold, so filtering from the hero
-     appeared to do nothing at all -- the gallery was there, one scroll down.
-     `contain` keeps the whole picture visible rather than cropping it. */
-  display: block; width: 100%; height: auto; max-height: 58vh;
+  /* Capped, or the hero owns the screen: unbounded it rendered 1038px tall and
+     pushed the grid below the fold, so filtering from it looked like nothing
+     had happened. `contain` shows the whole picture rather than cropping. */
+  display: block; width: 100%; height: auto; max-height: 62vh;
   object-fit: contain; object-position: left top;
   border-radius: 2px; cursor: zoom-in;
 }
-.sm-hero figcaption {
-  display: flex; flex-wrap: wrap; align-items: baseline;
-  gap: 0.5rem 0.9rem; margin-top: 0.7rem;
+.sm-hero-side { min-width: 0; font-family: var(--sm-sans); }
+.sm-hero-kicker {
+  margin: 0 0 0.6rem; font-size: 0.68rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--sm-accent);
 }
 .sm-hero-prompt {
-  flex: 1 1 18rem; font-family: var(--sm-sans); font-size: 0.78rem;
-  line-height: 1.5; color: var(--sm-ink-soft);
+  margin: 0 0 1rem; font-size: 0.8rem; line-height: 1.6;
+  color: var(--sm-ink-soft);
 }
-.sm-hero-nav { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.sm-hero-theme, .sm-hero-all, .sm-hero-again {
-  font-family: var(--sm-sans); font-size: 0.72rem; letter-spacing: 0.04em;
-  padding: 0.28rem 0.7rem; border-radius: 999px; background: none;
+.sm-hero-pills, .sm-hero-nav { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sm-hero-nav { margin-top: 1.1rem; }
+.sm-hero-pill, .sm-hero-all, .sm-hero-again {
+  font: inherit; font-size: 0.72rem; letter-spacing: 0.04em;
+  padding: 0.26rem 0.68rem; border-radius: 999px; background: none;
   cursor: pointer; border: 1px solid var(--sm-rule); color: var(--sm-ink-soft);
 }
-.sm-hero-theme { border-color: var(--sm-depart); color: var(--sm-depart); }
-.sm-hero-theme:hover, .sm-hero-all:hover, .sm-hero-again:hover {
+.sm-hero-pill.is-theme { border-color: var(--sm-depart); color: var(--sm-depart); }
+.sm-hero-pill:hover, .sm-hero-all:hover, .sm-hero-again:hover {
   border-color: var(--sm-accent); color: var(--sm-accent);
 }
-
-.sm-active {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
-  margin: 0 0 1rem; font-family: var(--sm-sans); font-size: 0.74rem;
+@media (max-width: 52rem) {
+  .sm-hero { grid-template-columns: 1fr; gap: 0.9rem; }
+  .sm-hero img { max-height: 46vh; }
 }
-.sm-active-label { color: var(--sm-ink-soft); letter-spacing: 0.04em; }
-.sm-active-chip, .sm-active-clear {
-  font: inherit; letter-spacing: 0.04em; padding: 0.26rem 0.65rem;
-  border-radius: 999px; cursor: pointer; background: none;
-  border: 1px solid var(--sm-rule); color: var(--sm-ink-soft);
-}
-.sm-active-chip {
-  border-color: var(--sm-depart); color: var(--sm-depart);
-  display: inline-flex; align-items: center; gap: 0.35rem;
-}
-.sm-active-chip span { opacity: 0.7; font-size: 1.05em; line-height: 1; }
-.sm-active-chip:hover { background: var(--sm-depart); color: var(--sm-paper); }
-.sm-active-chip:hover span { opacity: 1; }
-.sm-active-clear:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
 
 .sm-curate-off {
   font-family: var(--sm-sans); font-size: 0.78rem; margin: 0.2rem 0 1rem;

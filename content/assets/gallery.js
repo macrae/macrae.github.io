@@ -482,9 +482,10 @@
 
   // ------------------------------------------------------------ the hero
   //
-  // One image, chosen fresh on every visit, so the gallery opens on something
-  // rather than on a wall. Clicking it opens the lightbox; its theme is a
-  // live filter; refreshing deals another.
+  // One image, chosen fresh on every visit, with its prompt and its facets
+  // beside it: a caption underneath read as decoration, and there was nothing
+  // saying the pick was random rather than curated. Clicking the image opens
+  // the lightbox; any pill filters the grid and dismisses the hero.
 
   (function hero() {
     var box = document.getElementById("sm-hero");
@@ -493,75 +494,99 @@
     var it = bySlug[tile.dataset.slug];
     if (!it) return;
 
-    var img = document.createElement("img");
-    // The full size when one exists, the thumbnail otherwise -- a staged
-    // image has only a thumbnail and asking for the other file gives a 404
-    // and an empty frame.
-    img.src = "/gallery/images/" + (it.hf ? it.f : it.t);
-    img.alt = it.a || (it.p || "").slice(0, 120) || "Untitled";
-    img.loading = "eager";
-    box.appendChild(img);
-
-    var cap = document.createElement("figcaption");
-    if (it.p) {
-      var line = document.createElement("span");
-      line.className = "sm-hero-prompt";
-      line.textContent = it.p.length > 190 ? it.p.slice(0, 190) + "\u2026" : it.p;
-      cap.appendChild(line);
-    }
-    var nav = document.createElement("span");
-    nav.className = "sm-hero-nav";
-
-    // ONCE YOU ARE BROWSING, THE HERO GETS OUT OF THE WAY. It is a landing
-    // device: 506px of it sat above the grid, so filtering from it left the
-    // gallery one scroll below the fold and the click looked like it had done
-    // nothing. Filtering or asking for the grid dismisses it.
     function dismiss() {
       box.hidden = true;
       box.textContent = "";
       window.scrollTo(0, 0);
     }
 
-    var theme = tile.dataset.theme;
-    if (theme) {
-      var pill = document.createElement("button");
-      pill.type = "button";
-      pill.className = "sm-hero-theme";
-      pill.textContent = theme.replace(/-/g, " ");
-      pill.title = "Show this theme";
-      pill.addEventListener("click", function () {
-        selected.theme = [theme];
+    var frame = document.createElement("a");
+    frame.className = "sm-hero-frame";
+    frame.href = "/gallery/" + tile.dataset.slug + "/";
+    var img = document.createElement("img");
+    // The full size when one exists, the thumbnail otherwise -- a staged image
+    // has only a thumbnail and asking for the other file gives a 404.
+    img.src = "/gallery/images/" + (it.hf ? it.f : it.t);
+    img.alt = it.a || (it.p || "").slice(0, 120) || "Untitled";
+    img.loading = "eager";
+    frame.appendChild(img);
+    frame.addEventListener("click", function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;   // let a new tab work
+      ev.preventDefault();
+      var at = visible.indexOf(tile);
+      if (at !== -1) show(at);
+    });
+    box.appendChild(frame);
+
+    var side = document.createElement("div");
+    side.className = "sm-hero-side";
+
+    var kicker = document.createElement("p");
+    kicker.className = "sm-hero-kicker";
+    kicker.textContent = "One at random from " + tiles.length;
+    side.appendChild(kicker);
+
+    if (it.p) {
+      var prompt = document.createElement("p");
+      prompt.className = "sm-hero-prompt";
+      prompt.textContent = it.p;
+      side.appendChild(prompt);
+    }
+
+    // EVERY FACET THIS IMAGE HAS, as live filters -- its theme and whatever
+    // the lexicon matched. The panel already computed them per image, so this
+    // is the same answer the pills give, not a second derivation.
+    var pillbox = document.createElement("div");
+    pillbox.className = "sm-hero-pills";
+    var seen = {};
+    function addPill(group, value, kind) {
+      if (!value || seen[group + "\u0000" + value]) return;
+      seen[group + "\u0000" + value] = 1;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "sm-hero-pill" + (kind ? " is-" + kind : "");
+      b.textContent = value.replace(/-/g, " ");
+      b.title = "Show everything in " + value.replace(/-/g, " ");
+      b.addEventListener("click", function () {
+        selected = {};
+        selected[group] = [value];
         apply();
         dismiss();
       });
-      nav.appendChild(pill);
+      pillbox.appendChild(b);
     }
+    if (tile.dataset.theme) addPill("theme", tile.dataset.theme, "theme");
+    // `it.x` is {group: [values]} -- the same structure matches() reads, so
+    // these pills filter on exactly what the panel filters on. It is NOT an
+    // array of "group:value" strings, which is what this assumed at first and
+    // would have rendered no pills at all.
+    var fx = it.x || {};
+    Object.keys(fx).sort().forEach(function (group) {
+      (fx[group] || []).forEach(function (value) { addPill(group, value, ""); });
+    });
+    if (pillbox.children.length) side.appendChild(pillbox);
 
+    var nav = document.createElement("div");
+    nav.className = "sm-hero-nav";
     var all = document.createElement("button");
     all.type = "button";
     all.className = "sm-hero-all";
-    all.textContent = "Browse all " + tiles.length + " \u2193";
+    all.textContent = "Browse all " + tiles.length;
     all.addEventListener("click", dismiss);
     nav.appendChild(all);
-
     var again = document.createElement("button");
     again.type = "button";
     again.className = "sm-hero-again";
-    again.textContent = "Another";
-    again.title = "A different image";
+    again.textContent = "Show me another";
     again.addEventListener("click", function () {
       box.textContent = "";
       box.hidden = true;
       hero();
     });
     nav.appendChild(again);
+    side.appendChild(nav);
 
-    cap.appendChild(nav);
-    box.appendChild(cap);
-    img.addEventListener("click", function () {
-      var at = visible.indexOf(tile);
-      if (at !== -1) show(at);
-    });
+    box.appendChild(side);
     box.hidden = false;
   })();
 

@@ -616,3 +616,24 @@ def test_the_gallery_layout_has_exactly_two_columns_worth_of_children(tree):
     assert p.kids, "no .sm-gallery-layout found"
     assert len(p.kids) == 2, f"expected 2 children, got {p.kids}"
     assert "sm-panel" in p.kids[0]
+
+
+def test_the_gallery_is_centred_and_the_grid_can_shrink():
+    """TWO WAYS THE GALLERY RAN OFF THE SIDE OF THE BROWSER.
+
+    `main.sm-gallery-wide` caps at --sm-gallery; without auto margins a monitor
+    wider than that pinned the whole gallery to the left edge with empty page
+    beside it. And `minmax(230px, 1fr)` has a minimum that CANNOT shrink, so at
+    a 400px container the track went to 110px while the tiles stayed 230px and
+    hung over the edge -- measured before the fix.
+    """
+    css = design.stylesheet()
+    wide = re.search(r"main\.sm-gallery-wide\s*\{[^}]*\}", css)
+    assert wide and "margin-inline: auto" in wide.group(0), wide
+
+    grid = re.search(r"\.sm-grid\s*\{.*?\}", css, re.S)
+    assert grid, "no .sm-grid rule"
+    cols = re.search(r"grid-template-columns:([^;]+);", grid.group(0))
+    assert cols, grid.group(0)
+    assert "min(" in cols.group(1), (
+        f"a bare minimum cannot shrink below one tile: {cols.group(1).strip()}")
