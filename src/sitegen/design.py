@@ -421,7 +421,10 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
    298px. Capped tiles centre themselves with an inline width instead. */
 .sm-tile { display: block; margin: 0; line-height: 0; }
 .sm-tile img { width: 100%; height: auto; border-radius: 2px;
-               transition: opacity 0.12s ease-in; }
+               /* 0.18s, not 0.12s: this now carries the series rotation's
+                  fade as well as the hover, and at 0.12s the dip read as a
+                  flicker rather than a transition. */
+               transition: opacity 0.18s ease-in-out; }
 .sm-tile:hover img { opacity: 0.86; }
 /* Preview only: a staged image is dimmed and corner-marked so curating is
    not guesswork about which of two thousand tiles is already live. */

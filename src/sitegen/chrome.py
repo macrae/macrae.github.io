@@ -11,9 +11,30 @@ rule carries one exception it stops being a rule and becomes a negotiation.
 OpenGraph and Twitter cards are plain <meta> tags and get most of the benefit.
 """
 
+import hashlib
 import html as _html
+from pathlib import Path
 
 from . import design, spec
+
+ASSETS = Path(__file__).resolve().parent.parent.parent / "content" / "assets"
+
+
+def asset_version(src):
+    """Content hash for a local asset, or "" if it is not one of ours.
+
+    THE STYLESHEET HAD THIS AND THE SCRIPTS DID NOT, so every change to
+    gallery.js reached a first-time visitor and nobody else: the browser served
+    the copy it already had, against a freshly built page that expected the new
+    one. It cost a real debugging detour -- a feature measured as working from
+    curl and broken in the browser, on the same bytes.
+    """
+    if not src.startswith("/assets/"):
+        return ""
+    path = ASSETS / src[len("/assets/"):]
+    if not path.exists():
+        return ""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:8]
 
 
 def esc(text):
@@ -65,7 +86,9 @@ def head(*, title, description="", url="/", kind="website", image=None,
         # wants, so the safe behaviour is the one you get for free.
         blocking = str(entry.get("defer", "true")).lower() == "false"
         attr = "" if blocking else " defer"
-        parts.append(f'<script src="{esc(entry["src"])}"{attr}></script>')
+        version = asset_version(entry["src"])
+        src = entry["src"] + (f"?v={version}" if version else "")
+        parts.append(f'<script src="{esc(src)}"{attr}></script>')
     return "".join(p for p in parts if p)
 
 

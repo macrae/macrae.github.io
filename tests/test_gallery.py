@@ -125,7 +125,12 @@ def test_the_only_scripts_are_the_declared_one_and_a_json_island(tree):
         else:
             assert not body.strip(), "the declared script has an inline body"
             src = re.search(r'src="([^"]+)"', attrs).group(1)
-            assert src.lstrip("/").split("/")[-1] in gallery.SCRIPTS
+            # `?v=<content hash>` is the cache-buster, not part of which
+            # script the page declares. It exists because a JS change used to
+            # reach a first-time visitor and nobody else.
+            name = src.lstrip("/").split("/")[-1]
+            assert "?v=" in name, f"{name} ships with no cache-buster"
+            assert name.split("?")[0] in gallery.SCRIPTS
 
 
 def test_the_script_is_committed_and_local(tree):

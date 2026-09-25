@@ -118,7 +118,10 @@ def check_tree(root, corpus, report):
             if src.startswith(("http://", "https://", "//")):
                 report.error(rel, f"remote script {src!r} — a CDN is a third "
                                   "party who can change the page after you built it")
-            elif src.split("/")[-1] not in allowed.get(rel, set()):
+            # The cache-buster is not part of the identity. Scripts carry a
+            # `?v=<content hash>` the way the stylesheet does, and the
+            # allowlist is about WHICH file, not which build of it.
+            elif src.split("/")[-1].split("?")[0] not in allowed.get(rel, set()):
                 report.error(rel, f"undeclared script {src!r}; the page's front "
                                   "matter does not list it")
         if re.search(r"<script", html, re.I) and "<noscript" not in html:

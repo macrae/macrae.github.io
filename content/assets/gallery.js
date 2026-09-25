@@ -45,7 +45,6 @@
   var clearBtn = document.querySelector(".sm-clear");
   var activeBar = document.getElementById("sm-active");
   var playBtn = document.querySelector(".sm-play");
-  var seriesBtn = document.querySelector(".sm-series");
   var sortBtn = document.querySelector(".sm-sort");
   var moreBtn = document.querySelector(".sm-more");
   var allBtn = document.querySelector(".sm-all");
@@ -55,7 +54,12 @@
   var CHUNK = 120;
   var curating = false;
   var selected = {};              // group -> [values]
-  var seriesMode = false;
+  // ONE PER PROMPT IS THE GALLERY, not a mode. Every prompt here was run
+  // several times and the takes differ by a seed; showing all of them made the
+  // grid mostly repetition. The collapsed tile stands for the whole run and
+  // flips through it on hover, so nothing is hidden -- there is just no longer
+  // a switch for something nobody wanted switched off.
+  var seriesMode = true;
   // The grid is RENDERED in similarity order, so that is the document order
   // and the no-JS reader gets it too. "Newest first" is the toggle, driven by
   // the date rank each tile carries as data-seq.
@@ -163,11 +167,38 @@
     });
   }
 
+  var FADE_MS = 150;
+
+  function fadeTo(img, src) {
+    // A CROSSFADE WOULD NEED A SECOND LAYER; this dips and comes back.
+    //
+    // THE DIP HAS TO BE HELD. A first version swapped as soon as the new frame
+    // loaded, which -- because every take is preloaded when the hover begins --
+    // was the same tick: opacity went to 0.2 and back before the browser
+    // painted either, so the rotation still cut. Measured by sampling computed
+    // opacity every 60ms across a flip: it never left its resting value once.
+    // The swap now waits for BOTH the image and the fade.
+    if (img.getAttribute("src") === src) return;
+    var pre = new Image();
+    var ready = false, waited = false;
+    function go() {
+      if (!ready || !waited) return;
+      img.src = src;
+      img.style.opacity = "";
+    }
+    if (pre.complete) ready = true;
+    else pre.onload = pre.onerror = function () { ready = true; go(); };
+    pre.src = src;
+    if (pre.complete) ready = true;
+    img.style.opacity = "0.2";
+    setTimeout(function () { waited = true; go(); }, FADE_MS);
+  }
+
   function showTake(tile, run, n) {
     var take = run[((n % run.length) + run.length) % run.length];
     var it = bySlug[take.dataset.slug];
     if (!it) return;
-    tile.querySelector("img").src = "/gallery/images/" + it.t;
+    fadeTo(tile.querySelector("img"), "/gallery/images/" + it.t);
     // The link and the lightbox follow what is ON SCREEN. Clicking a tile
     // showing take 3 and landing on take 1 would be its own small betrayal.
     tile.href = "/gallery/" + take.dataset.slug + "/";
@@ -181,7 +212,7 @@
   function restTake(tile) {
     var it = bySlug[tile.dataset.slug];
     if (!it) return;
-    tile.querySelector("img").src = "/gallery/images/" + it.t;
+    fadeTo(tile.querySelector("img"), "/gallery/images/" + it.t);
     tile.href = "/gallery/" + tile.dataset.slug + "/";
     delete tile.dataset.take;
     delete tile.dataset.takeIndex;
@@ -382,7 +413,6 @@
     for (var g2 in selected) {
       if (selected[g2].length) parts.push(g2 + "=" + selected[g2].join(","));
     }
-    if (seriesMode) parts.push("series=1");
     if (dateMode) parts.push("sort=date");
     if (showAll) parts.push("all=1");
     history.replaceState(null, "", parts.length
@@ -416,17 +446,6 @@
     });
   }
 
-  if (seriesBtn) {
-    seriesBtn.hidden = false;
-    seriesBtn.addEventListener("click", function () {
-      seriesMode = !seriesMode;
-      stopFlip();
-      seriesBtn.classList.toggle("is-on", seriesMode);
-      seriesBtn.textContent = seriesMode ? "Every take" : "One per prompt";
-      apply();
-    });
-  }
-
   if (moreBtn) {
     moreBtn.addEventListener("click", function () {
       shown += CHUNK;
@@ -451,13 +470,7 @@
     hash.split("&").forEach(function (part) {
       var bits = part.split("=");
       if (bits.length !== 2 || !bits[1]) return;
-      if (bits[0] === "series") {
-        seriesMode = bits[1] === "1";
-        if (seriesBtn) {
-          seriesBtn.classList.toggle("is-on", seriesMode);
-          seriesBtn.textContent = seriesMode ? "Every take" : "One per prompt";
-        }
-      } else if (bits[0] === "all") {
+      if (bits[0] === "all") {
         // Another explicit branch: the `else` treats an unknown key as a
         // FACET GROUP, and `all=1` would become a group nothing satisfies --
         // filtering the grid to zero, which is what `sort=date` used to do.
@@ -524,6 +537,7 @@
     var kicker = document.createElement("p");
     kicker.className = "sm-hero-kicker";
     kicker.textContent = "One at random from " + tiles.length;
+    // `tiles.length` is every take; the grid shows one per prompt.
     side.appendChild(kicker);
 
     if (it.p) {
@@ -571,7 +585,7 @@
     var all = document.createElement("button");
     all.type = "button";
     all.className = "sm-hero-all";
-    all.textContent = "Browse all " + tiles.length;
+    all.textContent = "Browse all " + visible.length;
     all.addEventListener("click", dismiss);
     nav.appendChild(all);
     var again = document.createElement("button");

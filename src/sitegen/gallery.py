@@ -382,7 +382,6 @@ def render_gallery(corpus, include_unpublished=False):
         '<h1 class="sm-title">Gallery</h1>'
         f'<p class="sm-dateline" id="sm-count">{len(images)} images</p>'
         f'<div class="sm-panel-head">'
-        f'<button class="sm-series" type="button" hidden>One per prompt</button>'
         f'<button class="sm-all" type="button" hidden>Show all</button>'
         + (f'<button class="sm-sort" type="button" hidden>Newest first</button>'
            if all(i["id"] in seq for i in images) and images else '') +
