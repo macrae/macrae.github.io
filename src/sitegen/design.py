@@ -279,6 +279,62 @@ _CARDS = """
   padding: 1.2rem 1.4rem; margin: 2rem 0; text-decoration: none; color: inherit;
   background: var(--sm-paper-sunk);
 }
+/* WHAT AN ESSAY HANDS A STRANGER. Both sit OUTSIDE the <article>, after the
+   colophon, because neither is part of the piece: they exist because someone
+   arriving from a search result finished the essay and found only the exit. */
+.sm-byline {
+  border-top: 1px solid var(--sm-rule); margin-top: 3rem; padding-top: 1.2rem;
+  font-family: var(--sm-sans); font-size: 0.9rem; color: var(--sm-ink-soft);
+  max-width: var(--sm-measure);
+}
+.sm-read-next { margin-top: 2.5rem; max-width: var(--sm-measure); }
+.sm-read-next ul { list-style: none; padding: 0; margin: 0; }
+.sm-read-next li {
+  padding: 0.6rem 0; border-bottom: 1px solid var(--sm-rule-soft);
+}
+.sm-read-next li:last-child { border-bottom: 0; }
+.sm-read-next a { text-decoration: none; }
+.sm-read-next a:hover { text-decoration: underline; }
+.sm-next-meta {
+  display: block; font-family: var(--sm-sans); font-size: 0.75rem;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--sm-ink-faint);
+  margin-top: 0.15rem;
+}
+
+/* THE THREE DOORS on the landing page. A grid rather than a list because the
+   three sections are peers -- a list makes the first one the default, which is
+   how Writing came to outrank a gallery that was not linked from here at all.
+   `minmax(min(220px, 100%), 1fr)` and not a bare minimum: a bare one cannot
+   shrink below its floor, and the cards then hang off a narrow screen. */
+.sm-doors {
+  display: grid; gap: 1px; margin: 2.5rem 0 3.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  background: var(--sm-rule); border: 1px solid var(--sm-rule);
+}
+.sm-door {
+  display: block; padding: 1.25rem 1.3rem 1.4rem; text-decoration: none;
+  background: var(--sm-paper); color: inherit;
+}
+.sm-door:hover { background: var(--sm-paper-sunk); }
+.sm-door strong {
+  display: block; font-size: 1.1rem; color: var(--sm-ink);
+  letter-spacing: 0.02em;
+}
+.sm-door-count {
+  display: block; font-family: var(--sm-sans); font-size: 0.75rem;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--sm-accent); margin: 0.15rem 0 0.5rem;
+}
+.sm-door-blurb {
+  display: block; font-family: var(--sm-sans); font-size: 0.85rem;
+  line-height: 1.5; color: var(--sm-ink-soft);
+}
+
+/* The landing page's opening statement. Wider measure than body prose and a
+   touch larger: it is a masthead, not a paragraph of an essay. */
+.sm-intro { font-size: 1.08rem; }
+.sm-intro p:first-child { margin-top: 0; }
+
 /* The provenance note that closes an article. Quiet, but a rule above it so it
    reads as a separate statement about the page rather than a last paragraph of
    it -- a disclosure folded into the prose is a disclosure nobody sees. */

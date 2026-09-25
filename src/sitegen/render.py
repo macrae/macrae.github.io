@@ -10,7 +10,7 @@ so regenerating a list can never overwrite an edited sentence. That is the
 whole of the authored/generated escape hatch.
 """
 
-from . import chrome, content, markdown, spec
+from . import chrome, content, gallery, markdown, spec
 from .chrome import esc
 
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
@@ -97,6 +97,51 @@ def _disclosure(entry):
             f'Why this is here</a>.</p>')
 
 
+def _read_next(corpus, entry, limit=3):
+    """Related essays, scored and DETERMINISTIC.
+
+    Shared tags first, then the same category, then recency. The ordering must be
+    total or the byte-identical rebuild fails on a tie, so the final key is the
+    slug -- there is no dict ordering or set iteration anywhere in it.
+
+    Scoped to essays. A project is not "more reading".
+    """
+    tags, cat = set(entry.tags), entry.category
+    scored = []
+    for other in corpus.essays:
+        if other.slug == entry.slug:
+            continue
+        score = 2 * len(tags & set(other.tags)) + (1 if cat and other.category == cat else 0)
+        scored.append((-score, _neg_date(other.date), other.slug, other))
+    if not scored:
+        return ""
+    picks = [row[-1] for row in sorted(scored)[:limit]]
+    items = "".join(
+        f'<li><a href="{esc(o.url)}">{esc(o.title)}</a>'
+        f'<span class="sm-next-meta">{esc(month_year(o.date))}'
+        + (f' &middot; {esc(spec.CATEGORY_LABELS[o.category])}' if o.category else "")
+        + '</span></li>'
+        for o in picks)
+    return (f'<nav class="sm-read-next" aria-label="More reading">'
+            f'<h2 class="sm-section-head">Read next</h2>'
+            f'<ul>{items}</ul></nav>')
+
+
+def _neg_date(date):
+    """A sort key that puts the NEWEST first inside an ascending sort, without
+    reversing the whole tuple and thereby flipping the slug tie-break too."""
+    return tuple(-int(part) for part in date.split("-"))
+
+
+def _byline(corpus):
+    """The one-line bio, read off the About page so it exists once."""
+    bio = (corpus.about.meta.get("bio") if corpus.about else None)
+    if not bio:
+        return ""
+    return (f'<p class="sm-byline">{esc(bio)} '
+            f'<a href="{esc(spec.url_for("about"))}">More about me</a>.</p>')
+
+
 def render_essay(corpus, entry, check_internal=None):
     body = (f'<article class="sm-prose">'
             f'<h1 class="sm-title">{esc(entry.title)}</h1>'
@@ -107,7 +152,13 @@ def render_essay(corpus, entry, check_internal=None):
             + _body_html(entry, check_internal)
             + _tag_pills(entry)
             + _disclosure(entry)
-            + "</article>")
+            + "</article>"
+            # OUTSIDE the <article>. A stranger arriving from a search result or
+            # a shared link used to finish the piece and find tags, a provenance
+            # note and the exit -- eleven published essays, eleven dead ends.
+            # This is not part of the essay, so it sits after it.
+            + _byline(corpus)
+            + _read_next(corpus, entry))
     return chrome.page(
         title=entry.title, body=body, description=entry.meta.get("summary", ""),
         url=entry.url, current="writing", kind="article",
@@ -154,19 +205,75 @@ def _entry_list(entries):
     return f'<ul class="sm-list">{"".join(_entry_row(e) for e in entries)}</ul>'
 
 
-def render_home(corpus):
+def _doors(corpus, include_unpublished=False):
+    """The three entrances, with their sizes COMPUTED.
+
+    A hand-written "11 essays" goes stale the first time one is published and
+    nobody notices, because nothing renders a number twice. Every count here is
+    read off the corpus.
+
+    The gallery's figure is the PUBLISHED count, deliberately, so the door and
+    the page it opens agree. The archive holds ~2,400 images; the site shows
+    what has been published, and a door promising 2,400 pictures would be a door
+    that lies.
+    """
+    images = gallery.load(include_unpublished)
+    prompts = len({gallery.series_of(i) for i in images})
+    # The three he writes MOST, not all five alphabetically -- "culture, data
+    # science, machine learning, mathematics and practice" is every category in
+    # the vocabulary and so describes nothing. Ties break on the label, so the
+    # order cannot depend on dict insertion.
+    by_cat = corpus.by_category()
+    top = sorted(by_cat, key=lambda c: (-len(by_cat[c]), spec.CATEGORY_LABELS[c]))[:3]
+    cats = [spec.CATEGORY_LABELS[c].lower() for c in top]
+
+    doors = [
+        ("writing", "Writing",
+         f"{len(corpus.essays)} "
+         f"{'essay' if len(corpus.essays) == 1 else 'essays'}",
+         "Worked problems and arguments — " + _commas(cats) + "."),
+        ("projects", "Projects",
+         f"{len(corpus.projects)} "
+         f"{'project' if len(corpus.projects) == 1 else 'projects'}",
+         "Things built far enough to be used rather than described."),
+        ("gallery", "Gallery",
+         f"{len(images)} {'image' if len(images) == 1 else 'images'}",
+         f"{prompts} prompts, grouped into themes by their own text."),
+    ]
+    cards = "".join(
+        f'<a class="sm-door" href="{esc(spec.url_for(kind))}">'
+        f'<strong>{esc(label)}</strong>'
+        f'<span class="sm-door-count">{esc(count)}</span>'
+        f'<span class="sm-door-blurb">{esc(blurb)}</span></a>'
+        for kind, label, count, blurb in doors)
+    return f'<nav class="sm-doors" aria-label="Sections">{cards}</nav>'
+
+
+def _commas(items):
+    """"a, b and c". Oxford comma deliberately absent; the site's prose does not
+    use one."""
+    items = list(items)
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def render_home(corpus, include_unpublished=False):
+    # THE ORDER IS THE ARGUMENT. This page used to open on a bare "Recent
+    # writing" heading with no statement of whose site it is, which made Writing
+    # the default section and left the Gallery reachable only through the nav.
+    # Now: who this is, then three equal doors, then what is newest.
     intro = _fragment_html(corpus, "home") if "home" in corpus.fragments else ""
-    recent = corpus.essays[:5]
-    body = [f'<div class="sm-prose">{intro}</div>' if intro else ""]
-    body.append(f'<h2 class="sm-section-head">Recent writing</h2>')
+    body = [f'<div class="sm-prose sm-intro">{intro}</div>' if intro else ""]
+    body.append(_doors(corpus, include_unpublished))
+
+    recent = corpus.essays[:4]
+    body.append('<h2 class="sm-section-head">Latest</h2>')
     body.append(_entry_list(recent))
     if len(corpus.essays) > len(recent):
         body.append(f'<p class="sm-meta" style="margin-top:1rem">'
                     f'<a href="{esc(spec.url_for("writing"))}">All writing '
                     f'&rarr;</a></p>')
-    if corpus.projects:
-        body.append('<h2 class="sm-section-head">Projects</h2>')
-        body.append(_entry_list(corpus.projects[:4]))
     # The hand-off to the other site, drawn as a departure. The URL comes from
     # spec so this and the nav entry cannot drift apart.
     body.append(

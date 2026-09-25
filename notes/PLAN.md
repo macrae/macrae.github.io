@@ -115,6 +115,24 @@ Remember that about half of them genuinely **cannot** be named from a shared
 word — that is the embedding finding a real idea no single term covers, and the
 medoid label is the tool declining to invent a name rather than failing.
 
+## The landing page
+
+The three doors and the essay footer are built. Two things are not:
+
+**Write `content/fragments/home.md`** — two or three sentences, in your voice,
+for the top of the landing page. The mechanism has always existed and has always
+been empty; `make validate` now NOTEs it so it stops being invisible. This is the
+difference between a front door and a file listing.
+
+**A gallery strip on the landing page waits on curation.** All 15 published
+images are Game Boys, so a strip today would be fifteen Game Boys and would sell
+the archive short. Publish a selection with some range in it first (step 2).
+
+And one constraint to remember if you ever want "one at random" up there: a
+random choice made during `make site` breaks the byte-identical rebuild the
+moment CI runs it twice. It has to be client-side, the way the gallery's own One
+At Random is, or seeded from a committed list.
+
 ## Smaller, whenever
 
 - **Refit after a curation session.** `make site` prints a NOTE when the fit has

@@ -55,6 +55,11 @@ SCHEMA = {
     "disclosure": ("list", "published"),
 
     # optional
+    # ONE LINE ABOUT THE AUTHOR, and only the About page carries it. It renders
+    # in the footer of every essay, so it lives in exactly one file: a bio
+    # copy-pasted into a template is a bio that gets updated in one place and
+    # not the other. A test holds the rendered essays to it.
+    "bio":       ("str",  None),
     "updated":   ("date", None),
     "permalink": ("str",  None),
     "aliases":   ("list", None),

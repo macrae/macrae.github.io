@@ -227,6 +227,17 @@ def check_tree(root, corpus, report):
                 report.error("site.css", f"{token} is not --sm- namespaced; "
                                          "these tokens are a permanent fork")
 
+    # ---- the landing page's opening statement
+    #
+    # A NOTE, never an error. The site is publishable without it and the doors
+    # carry the page on their own; but the difference between a front door and a
+    # file listing is two sentences, and nothing else would ever mention that
+    # they are missing.
+    if "home" not in corpus.fragments:
+        report.note("fragments/home.md",
+                    "absent — the landing page opens straight on the three "
+                    "doors, with no statement of whose site this is")
+
     # ---- reserved slugs
     for entry in corpus.essays:
         if entry.slug in spec.RESERVED_SLUGS:

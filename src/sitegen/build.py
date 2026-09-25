@@ -36,7 +36,7 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
     def put(kind, text, **kw):
         out[spec.path_for(kind, **kw)] = text.encode("utf-8")
 
-    put("home", render.render_home(corpus))
+    put("home", render.render_home(corpus, include_unpublished))
     put("writing", render.render_writing_index(corpus))
     put("projects", render.render_projects(corpus))
     put("about", render.render_about(corpus))

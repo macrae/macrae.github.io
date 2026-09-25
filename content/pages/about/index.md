@@ -4,6 +4,7 @@ slug: about
 date: 2026-09-25
 status: published
 disclosure: [prose]
+bio: "Sean MacRae is a mathematician and statistician who has worked in data science and analytics since 2008. He lives in Orinda, California."
 summary: "Sean MacRae — mathematician and statistician, working in data science and analytics since 2008. Where I am from, what I am doing now, and what in this site is AI generated."
 ---
 
