@@ -136,6 +136,17 @@ on a tile archives an image for real. Two things about that:
 
 ## Verifying in a browser
 
+- **`preview/` is a SECOND RENDERED TREE and nothing keeps it current.** It is
+  gitignored, so a stale copy never appears in `git status`, and `make site` does
+  not touch it — only `make preview` does. After a renderer change it keeps
+  serving the OLD markup from whatever port you left running, and the failure
+  looks like a bug in the change you just made. It reported a Python
+  `http.server` 404 on a link that had already been fixed in `docs/`: the tree
+  was three commits old and the give-away was the error page's own format, which
+  is neither GitHub's nor Cloudflare's. **Read which server answered before
+  debugging what it said** — `lsof -a -p <pid> -d cwd -Fn` prints the directory,
+  and more than one listener on a port is normal here.
+
 - **Take a screenshot.** Numbers describe what you asked about; a screenshot
   shows what is there. The header measured 437px and "shorter than 587" read as
   success — it was still a wall, and one look said so two rounds earlier.
