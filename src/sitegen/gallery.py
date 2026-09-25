@@ -288,10 +288,6 @@ def render_gallery(corpus, include_unpublished=False):
     # the grid, and `.sm-grid` is already `display: grid`, so the client sets
     # `style.order` and nothing reflows.
     seq = {i["id"]: n for n, i in enumerate(by_date(images))}
-    # CURATING MEANS SEEING EVERYTHING. `make preview` exists to work through
-    # the archive, so it opens with every tile shown; the deployed site keeps
-    # paging, where a visitor should not be handed a thousand images at once.
-    page_all = ' data-page-all="1"' if include_unpublished else ""
     if not images:
         body = ('<h1 class="sm-title">Gallery</h1>'
                 '<p class="sm-lede">Nothing published yet.</p>')
@@ -382,7 +378,6 @@ def render_gallery(corpus, include_unpublished=False):
         '<h1 class="sm-title">Gallery</h1>'
         f'<p class="sm-dateline" id="sm-count">{len(images)} images</p>'
         f'<div class="sm-panel-head">'
-        f'<button class="sm-all" type="button" hidden>Show all</button>'
         + (f'<button class="sm-sort" type="button" hidden>Newest first</button>'
            if all(i["id"] in seq for i in images) and images else '') +
         f'<button class="sm-clear" type="button" hidden>Clear filters</button>'
@@ -409,14 +404,9 @@ def render_gallery(corpus, include_unpublished=False):
         # chose it would no longer rebuild to the same bytes.
         f'<figure class="sm-hero" id="sm-hero" hidden></figure>'
 
-        f'<div class="sm-grid" id="sm-grid"{page_all}>'
+        f'<div class="sm-grid" id="sm-grid">'
         + "".join(_tile(i, seq.get(i["id"])) for i in images)
         + '</div>'
-        # Paged, because a wall of two thousand pictures is unreadable before
-        # it is slow. Hidden until the script proves it can page.
-        f'<div class="sm-more-wrap">'
-        f'<button class="sm-more" type="button" hidden>Show more</button>'
-        f'</div>'
 
         f'<script type="application/json" id="sm-gallery-data">{data}</script>'
 

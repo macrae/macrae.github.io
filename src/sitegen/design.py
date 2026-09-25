@@ -348,11 +348,10 @@ _GALLERY = """
    reads as the layout having run off the side. */
 main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
 
-/* The control row. `.sm-series`, `.sm-sort` and `.sm-all` belong in this
-   selector and were once missing from it, rendering as browser-default buttons
-   beside two pill-shaped ones. */
+/* The control row. `.sm-sort` belongs in this selector and was once missing
+   from it, rendering as a browser-default button beside pill-shaped ones. */
 .sm-panel-head { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
-.sm-clear, .sm-play, .sm-series, .sm-sort, .sm-all {
+.sm-clear, .sm-play, .sm-sort {
   font-family: var(--sm-sans); font-size: 0.74rem; letter-spacing: 0.04em;
   padding: 0.3rem 0.75rem; border-radius: 999px; background: none; cursor: pointer;
   border: 1px solid var(--sm-rule); color: var(--sm-ink-soft);
@@ -449,12 +448,8 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
 .sm-archive:hover { background: var(--sm-accent); }
 .sm-archive[disabled] { opacity: 1; background: var(--sm-ink-faint); cursor: wait; }
 
-.sm-series { border-color: var(--sm-depart); color: var(--sm-depart); }
-.sm-series.is-on { background: var(--sm-depart); color: var(--sm-paper); }
 .sm-sort { border-color: var(--sm-depart); color: var(--sm-depart); }
 .sm-sort.is-on { background: var(--sm-depart); color: var(--sm-paper); }
-.sm-all { border-color: var(--sm-depart); color: var(--sm-depart); }
-.sm-all.is-on { background: var(--sm-depart); color: var(--sm-paper); }
 /* How many takes this tile stands for, while collapsed. */
 .sm-takes {
   position: absolute; bottom: 6px; right: 6px; font-family: var(--sm-sans);
@@ -518,6 +513,7 @@ a.sm-takes:hover { background: var(--sm-accent); }
    in the gap. A flex row with `width: auto` on the image makes the frame match
    the picture exactly, so the text begins where the picture ends. */
 .sm-hero {
+  position: relative;
   display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 1.1rem;
   margin: 0 0 1.8rem; padding: 0 0 1.4rem;
   border-bottom: 1px solid var(--sm-rule);
@@ -534,6 +530,16 @@ a.sm-takes:hover { background: var(--sm-accent); }
   flex: 1 1 15rem; min-width: 0; max-width: 34rem;
   font-family: var(--sm-sans); align-self: stretch;
 }
+/* The pane is dismissable. It is a landing device, and a reader who does not
+   want it should not have to filter something to make it go away. */
+.sm-hero-close {
+  position: absolute; top: 0; right: 0; z-index: 1;
+  width: 1.7rem; height: 1.7rem; padding: 0; line-height: 1;
+  font-size: 1.1rem; cursor: pointer; border-radius: 999px;
+  background: none; border: 1px solid var(--sm-rule); color: var(--sm-ink-faint);
+}
+.sm-hero-close:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
+
 .sm-hero-kicker {
   margin: 0 0 0.5rem; font-size: 0.66rem; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--sm-accent);
@@ -564,14 +570,6 @@ a.sm-takes:hover { background: var(--sm-accent); }
   padding: 0.5rem 0.7rem; border-left: 3px solid var(--sm-accent);
   background: rgba(0, 0, 0, 0.04); color: var(--sm-ink-soft);
 }
-.sm-more-wrap { text-align: center; margin: 1.6rem 0 0; }
-.sm-more {
-  font-family: var(--sm-sans); font-size: 0.82rem; padding: 0.5rem 1.4rem;
-  border: 1px solid var(--sm-rule); border-radius: 999px; background: none;
-  color: var(--sm-ink-soft); cursor: pointer;
-}
-.sm-more:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
-
 .sm-lightbox {
   position: fixed; inset: 0; z-index: 50; background: rgba(12, 11, 9, 0.94);
   display: flex; align-items: center; justify-content: center; gap: 0.5rem;

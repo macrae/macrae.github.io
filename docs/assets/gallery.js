@@ -46,12 +46,9 @@
   var activeBar = document.getElementById("sm-active");
   var playBtn = document.querySelector(".sm-play");
   var sortBtn = document.querySelector(".sm-sort");
-  var moreBtn = document.querySelector(".sm-more");
-  var allBtn = document.querySelector(".sm-all");
   var countEl = document.getElementById("sm-count");
   var box = document.getElementById("sm-lightbox");
 
-  var CHUNK = 120;
   var curating = false;
   var selected = {};              // group -> [values]
   // ONE PER PROMPT IS THE GALLERY, not a mode. Every prompt here was run
@@ -65,12 +62,10 @@
   // the date rank each tile carries as data-seq.
   var dateMode = false;
   var docOrder = null;
-  var shown = CHUNK;
-  // SHOW ALL is a MODE, not a one-off click. Curating means filtering, and
-  // `apply()` resets `shown` to a chunk on every filter change -- so a plain
-  // "reveal the rest" button would silently re-page the grid the next time a
-  // pill was touched, which reads as the button not having worked.
-  var showAll = grid.dataset.pageAll === "1";
+  // ONE LONG SCROLL. The grid used to page in 120s behind a toggle, so the
+  // answer to "show me everything" was a button you had to find BELOW 120
+  // images. Every tile is lazily loaded, so what rendering them all costs is
+  // the markup, not the pictures.
   var visible = [];
   var total = tiles.length;
 
@@ -254,21 +249,7 @@
   }
 
   function paint() {
-    if (showAll) shown = visible.length;
-    visible.forEach(function (tile, i) { tile.hidden = i >= shown; });
-
-    var left = visible.length - shown;
-    if (moreBtn) {
-      moreBtn.hidden = left <= 0;
-      moreBtn.textContent = "Show " + Math.min(CHUNK, left) + " more of " + left;
-    }
-    if (allBtn) {
-      allBtn.hidden = left <= 0 && !showAll;
-      allBtn.classList.toggle("is-on", showAll);
-      allBtn.textContent = showAll
-        ? "Page in " + CHUNK + "s"
-        : "Show all " + visible.length;
-    }
+    visible.forEach(function (tile) { tile.hidden = false; });
 
     if (countEl) {
       var head;
@@ -279,9 +260,7 @@
           ? total + " images"
           : visible.length + " of " + total + " images";
       }
-      countEl.textContent = visible.length > shown
-        ? head + " — showing " + shown
-        : head;
+      countEl.textContent = head;
     }
   }
 
@@ -345,7 +324,9 @@
     apply();
   }
 
-  function apply(keepShown) {
+  // No `keepShown` any more: there is nothing to keep. The grid renders every
+  // matching tile, so filtering cannot lose your place in a pager.
+  function apply() {
     var seen = {};
     visible = [];
     tiles.forEach(function (tile) {
@@ -362,7 +343,6 @@
       tile.hidden = true;
       if (show) visible.push(tile);
     });
-    if (!keepShown) shown = CHUNK;
     paint();
 
     // COUNTED FROM `selected`, not by walking the pills. A filter set on a
@@ -414,7 +394,6 @@
       if (selected[g2].length) parts.push(g2 + "=" + selected[g2].join(","));
     }
     if (dateMode) parts.push("sort=date");
-    if (showAll) parts.push("all=1");
     history.replaceState(null, "", parts.length
       ? "#" + parts.join("&") : location.pathname);
   }
@@ -442,25 +421,10 @@
       sortBtn.classList.toggle("is-on", dateMode);
       sortBtn.textContent = dateMode ? "By similarity" : "Newest first";
       sortTiles();
-      apply(true);   // apply() writes the hash; there is no separate serialiser
+      apply();   // apply() writes the hash; there is no separate serialiser
     });
   }
 
-  if (moreBtn) {
-    moreBtn.addEventListener("click", function () {
-      shown += CHUNK;
-      apply(true);
-    });
-  }
-
-  if (allBtn) {
-    allBtn.addEventListener("click", function () {
-      showAll = !showAll;
-      shown = showAll ? visible.length : CHUNK;
-      apply(true);
-      if (!showAll) window.scrollTo(0, 0);
-    });
-  }
 
   if (playBtn) playBtn.hidden = false;
 
@@ -470,12 +434,7 @@
     hash.split("&").forEach(function (part) {
       var bits = part.split("=");
       if (bits.length !== 2 || !bits[1]) return;
-      if (bits[0] === "all") {
-        // Another explicit branch: the `else` treats an unknown key as a
-        // FACET GROUP, and `all=1` would become a group nothing satisfies --
-        // filtering the grid to zero, which is what `sort=date` used to do.
-        showAll = bits[1] === "1";
-      } else if (bits[0] === "sort") {
+      if (bits[0] === "sort") {
         // AN EXPLICIT BRANCH, because the `else` below treats any key it does
         // not know as a FACET GROUP. Without this, `sort=date` became a
         // selected group named "sort" that nothing could satisfy, and the
@@ -512,6 +471,14 @@
       box.textContent = "";
       window.scrollTo(0, 0);
     }
+
+    var shut = document.createElement("button");
+    shut.type = "button";
+    shut.className = "sm-hero-close";
+    shut.setAttribute("aria-label", "Close");
+    shut.innerHTML = "&times;";
+    shut.addEventListener("click", dismiss);
+    box.appendChild(shut);
 
     var frame = document.createElement("a");
     frame.className = "sm-hero-frame";
@@ -650,7 +617,7 @@
       });
       if (gone) {
         total = tiles.length;
-        apply(true);
+        apply();
       }
     }).catch(function () { /* stale page, nothing worse than before */ });
     tiles.forEach(function (tile) {
@@ -682,7 +649,7 @@
           }
           total = tiles.length;
           tile.remove();
-          apply(true);
+          apply();
         }).catch(function () { btn.disabled = false; });
       });
       tile.appendChild(btn);
