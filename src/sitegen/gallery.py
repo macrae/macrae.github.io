@@ -300,15 +300,19 @@ def render_gallery(corpus, include_unpublished=False):
 
     groups, per_image = facets.panel(images)
 
-    # THE PANEL IS RENDERED SERVER-SIDE AS REAL LINKS. Each pill is an <a> to
-    # the gallery with a filter in the fragment, so with JavaScript off it is
-    # still a readable, linkable index of what the collection contains -- it
+    # THE FACETS ARE RENDERED SERVER-SIDE AS REAL LINKS. Each pill is an <a>
+    # to the gallery with a filter in the fragment, so with JavaScript off it
+    # is still a readable, linkable index of what the collection contains -- it
     # just does not filter in place. The script upgrades them to buttons.
-    # More than this many values in one group and the panel becomes a wall.
-    # Values are commonest-first, so the ones above the line are the ones most
-    # likely to be wanted; the rest fold into a <details> that needs no
-    # JavaScript, exactly like the secondary groups do.
-    VISIBLE_PER_GROUP = 12
+    #
+    # THEY USED TO LIVE IN A 210px SIDEBAR, which is why they were capped at
+    # twelve values a group with the rest folded into a <details>, and why the
+    # secondary groups were folded away entirely. Across the full width of the
+    # page there is room to show all of it at once, so the caps are gone: the
+    # header is now the whole filter, and the page below it is nothing but
+    # pictures.
+    # More values than this and the group is given the whole row.
+    WIDE_GROUP = 12
 
     def pill(group, value, count):
         return (f'<li><a class="sm-pill" data-group="{esc(group["key"])}" '
@@ -317,80 +321,65 @@ def render_gallery(corpus, include_unpublished=False):
                 f'{esc(value)}">{esc(value)}<span>{count}</span></a></li>')
 
     def render_group(group):
-        values = group["values"]
-        head = "".join(pill(group, v, c) for v, c in values[:VISIBLE_PER_GROUP])
-        body = f'<ul class="sm-pills sm-facet-pills">{head}</ul>'
-        rest = values[VISIBLE_PER_GROUP:]
-        if rest:
-            more = "".join(pill(group, v, c) for v, c in rest)
-            body += (f'<details class="sm-more-values"><summary>'
-                     f'{len(rest)} more</summary>'
-                     f'<ul class="sm-pills sm-facet-pills">{more}</ul></details>')
-        return (f'<section class="sm-facet" data-kind="{esc(group["kind"])}">'
-                f'<h2>{esc(group["label"])}</h2>{body}</section>')
+        pills = "".join(pill(group, v, c) for v, c in group["values"])
+        lead = ' data-primary="1"' if group.get("primary") else ""
+        # A GROUP WITH MANY VALUES GETS THE FULL WIDTH. Theme has 25 and in a
+        # two-column box it stood 407px tall, which set the height of the whole
+        # first row and pushed the random image below the fold. Across the page
+        # the same 25 pills take two lines.
+        if len(group["values"]) > WIDE_GROUP:
+            lead += ' data-wide="1"'
+        return (f'<section class="sm-facet" data-kind="{esc(group["kind"])}"'
+                f'{lead}>'
+                f'<h2>{esc(group["label"])}</h2>'
+                f'<ul class="sm-pills sm-facet-pills">{pills}</ul>'
+                f'</section>')
 
-    # PRIMARY GROUPS LEAD; THE REST FOLD AWAY. Sixty-four pills is a filing
-    # cabinet, not a filter. Theme (clustered from the prompts themselves) and
-    # Year answer most questions; everything else is there when wanted.
-    # A <details> works with no JavaScript at all, which the rest of the panel
-    # already depends on.
-    primary = [g for g in groups if g.get("primary")]
-    secondary = [g for g in groups if not g.get("primary")]
-    panels = [render_group(g) for g in primary]
-    if secondary:
-        n = sum(len(g["values"]) for g in secondary)
-        panels.append(
-            f'<details class="sm-more-facets"><summary>More filters '
-            f'<span>{n}</span></summary>'
-            + "".join(render_group(g) for g in secondary)
-            + '</details>')
+    # Primary groups first -- Theme and Year answer most questions -- then the
+    # rest in their declared order. Nothing is hidden.
+    ordered = ([g for g in groups if g.get("primary")]
+               + [g for g in groups if not g.get("primary")])
+    panels = [render_group(g) for g in ordered]
 
     data = json.dumps(_client_index_with_facets(images, per_image),
                       separators=(",", ":"))
 
     body = (
+        # THE HEADER IS THE FILTER. Title, count, controls and every facet in
+        # one block across the top, so the rest of the page is pictures. The
+        # sidebar it replaces was 210px of column that pushed the grid into a
+        # narrow strip and hid most of the values behind two <details>.
+        '<header class="sm-gallery-head">'
+
+        '<div class="sm-gallery-titles">'
         '<h1 class="sm-title">Gallery</h1>'
         f'<p class="sm-dateline" id="sm-count">{len(images)} images</p>'
+        '</div>'
 
-        '<div class="sm-gallery-layout">'
-
-        f'<aside class="sm-panel">'
         f'<div class="sm-panel-head">'
         f'<button class="sm-series" type="button" hidden>One per prompt</button>'
-        # BESIDE THE OTHER TOGGLES, not under the grid. It lived below the
-        # tiles next to "Show more", which means you had to scroll past the
-        # 120 images it exists to reveal before you could find it.
         f'<button class="sm-all" type="button" hidden>Show all</button>'
-        # ABSENT RATHER THAN BROKEN when the ordering has not been computed --
-        # the same rule the curation buttons follow.
         + (f'<button class="sm-sort" type="button" hidden>Newest first</button>'
            if all(i["id"] in seq for i in images) and images else '') +
         f'<button class="sm-clear" type="button" hidden>Clear filters</button>'
         f'<button class="sm-play" type="button" hidden>Slideshow</button>'
         f'</div>'
-        + "".join(panels) +
+
+        f'<div class="sm-facets">' + "".join(panels) + '</div>'
+
         f'<noscript><p class="sm-meta">These are links: each one lists what '
         f'the collection holds. Filtering in place, the lightbox and the '
         f'slideshow need JavaScript.</p></noscript>'
-        f'</aside>'
 
-        # ONE WRAPPER FOR EVERYTHING BESIDE THE PANEL. `.sm-gallery-layout` is
-        # `grid-template-columns: 210px 1fr`, so it must have EXACTLY TWO
-        # children. Adding the hero as a third put the grid into the sidebar
-        # column of the next row, underneath the filters -- the whole gallery
-        # rendered on top of its own panel.
-        f'<div class="sm-gallery-main">'
+        '</header>'
+
+        # What is currently filtered, between the controls and the pictures.
+        f'<div class="sm-active" id="sm-active" hidden></div>'
 
         # Filled in by the script with one random image. Empty and hidden in
         # the markup: the pick has to be random per visit, and a build that
         # chose it would no longer rebuild to the same bytes.
         f'<figure class="sm-hero" id="sm-hero" hidden></figure>'
-
-        # WHAT IS CURRENTLY FILTERED, above the grid where it is being applied
-        # rather than only in the panel. The panel's "Clear filters" button is
-        # 210px away in a sidebar that scrolls; once you have filtered down to
-        # a theme there was no obvious way back.
-        f'<div class="sm-active" id="sm-active" hidden></div>'
 
         f'<div class="sm-grid" id="sm-grid"{page_all}>'
         + "".join(_tile(i, seq.get(i["id"])) for i in images)
@@ -400,10 +389,6 @@ def render_gallery(corpus, include_unpublished=False):
         f'<div class="sm-more-wrap">'
         f'<button class="sm-more" type="button" hidden>Show more</button>'
         f'</div>'
-
-        f'</div>'   # /.sm-gallery-main
-
-        '</div>'
 
         f'<script type="application/json" id="sm-gallery-data">{data}</script>'
 

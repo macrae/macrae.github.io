@@ -581,41 +581,56 @@ def test_a_tile_never_depends_on_its_image_to_have_a_width():
                 f"an auto margin on .sm-tile collapses every tile: {rule}")
 
 
-def test_the_gallery_layout_has_exactly_two_columns_worth_of_children(tree):
-    """`.sm-gallery-layout` is `grid-template-columns: 210px 1fr`.
+def test_the_filters_sit_above_the_pictures_not_beside_them(tree):
+    """The header IS the filter now; there is no sidebar to overlap.
 
-    A THIRD child lands in the sidebar column of the next row. Adding the hero
-    as one put the whole grid underneath the filters, overlapping them --
-    reported as "the images show in the left sidebar and overlap the filters".
-    The panel and one wrapper are the only children allowed.
+    This replaced a test that asserted `.sm-gallery-layout` had exactly two
+    children -- which was the right check while the page was a two-column grid,
+    and became meaningless when the column went away. What still matters is the
+    ORDER: controls, then what is filtered, then the random image, then the
+    grid. Get that wrong and the pictures render on top of the filters, which
+    is exactly what happened when the hero was added as a third column child.
     """
-    from html.parser import HTMLParser
+    html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
+    for marker in ('class="sm-gallery-head"', 'id="sm-active"',
+                   'id="sm-hero"', 'id="sm-grid"'):
+        assert marker in html, marker
+    order = [html.index('class="sm-gallery-head"'), html.index('id="sm-active"'),
+             html.index('id="sm-hero"'), html.index('id="sm-grid"')]
+    assert order == sorted(order), f"out of order: {order}"
+    # The sidebar is gone; nothing should still be rendering one.
+    assert 'class="sm-panel"' not in html
+    assert "sm-gallery-layout" not in html
 
-    class Kids(HTMLParser):
-        def __init__(self):
-            super().__init__()
-            self.depth = None
-            self.kids = []
 
-        def handle_starttag(self, tag, attrs):
-            cls = dict(attrs).get("class", "")
-            if self.depth is None:
-                if "sm-gallery-layout" in cls:
-                    self.depth = 0
-                return
-            if self.depth == 0:
-                self.kids.append(cls or tag)
-            self.depth += 1
+def test_every_facet_value_is_reachable_without_javascript(tree):
+    """No caps and no <details>: the header shows all of them.
 
-        def handle_endtag(self, tag):
-            if self.depth is not None:
-                self.depth -= 1
-
-    p = Kids()
-    p.feed((tree / "gallery" / "index.html").read_text(encoding="utf-8"))
-    assert p.kids, "no .sm-gallery-layout found"
-    assert len(p.kids) == 2, f"expected 2 children, got {p.kids}"
-    assert "sm-panel" in p.kids[0]
+    In a 210px sidebar the values were capped at twelve a group with the rest
+    folded away, and the secondary groups were folded away entirely. Across the
+    full width there is room for all of it, and a reader with no JavaScript
+    gets the whole index as links.
+    """
+    html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
+    images = gallery.load()
+    groups, _ = facets.panel(images)
+    assert groups, "no facet groups"
+    checked = 0
+    for group in groups:
+        for value, _count in group["values"]:
+            assert f'data-value="{value}"' in html, f'{group["key"]}={value}'
+            checked += 1
+    # COMPLETENESS, not a floor. A floor of 20 was written first and failed at
+    # 2, because only 15 images are published and they carry few facets -- the
+    # curation-dependence this file's own header warns about. What is actually
+    # being claimed is that the page renders EVERY value the panel computes,
+    # which is true whatever has been curated.
+    rendered = len(re.findall(r'data-value="', html))
+    assert rendered == checked, f"panel has {checked} values, page has {rendered}"
+    assert checked >= 1, "no facet values at all"
+    # And nothing is folded away any more.
+    assert "sm-more-values" not in html
+    assert "sm-more-facets" not in html
 
 
 def test_the_gallery_is_centred_and_the_grid_can_shrink():
