@@ -243,14 +243,22 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
    It replaces a 210px sidebar that squeezed the grid into a strip and hid
    most of the values behind two <details>. */
 .sm-gallery-head {
-  margin: 0 0 1.6rem; padding-bottom: 1.2rem;
+  margin: 0 0 1.2rem; padding-bottom: 0.7rem;
   border-bottom: 1px solid var(--sm-rule);
 }
-.sm-gallery-titles {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem;
+/* THE BAR: identity and controls on the left, the commonest filters filling
+   the space beside them. Three earlier attempts stacked the facets UNDER the
+   title instead and the header came out 587px, then 437px -- a wall either
+   way. The horizontal room next to a two-word title is the space to use. */
+.sm-gallery-bar {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem 1.8rem;
 }
+.sm-gallery-titles { flex: 0 0 auto; }
 .sm-gallery-titles .sm-title { margin: 0; }
-.sm-gallery-titles .sm-dateline { margin: 0; }
+.sm-gallery-titles .sm-dateline { margin: 0.1rem 0 0; }
+.sm-facets-lead { flex: 1 1 22rem; min-width: 0; }
+.sm-facets-lead .sm-facet { margin-bottom: 0.45rem; }
+.sm-facets-lead .sm-facet:last-child { margin-bottom: 0; }
 .sm-facets {
   /* Tight on purpose. Showing all 76 values is what was asked for, so the
      space has to come from the gaps rather than from hiding any of them. */
@@ -266,10 +274,20 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
   grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
   align-items: start;
 }
-.sm-facet[data-primary] { grid-column: span 2; }
 .sm-facet[data-wide] { grid-column: 1 / -1; }
+.sm-more-facets { margin-top: 0.15rem; }
+.sm-more-facets > summary {
+  cursor: pointer; font-family: var(--sm-sans); font-size: 0.7rem;
+  letter-spacing: 0.11em; text-transform: uppercase;
+  color: var(--sm-ink-faint); list-style: none;
+}
+.sm-more-facets > summary::before { content: "+ "; }
+.sm-more-facets[open] > summary::before { content: "2 "; }
+.sm-more-facets > summary:hover { color: var(--sm-accent); }
+.sm-more-facets > summary span { opacity: 0.7; }
+.sm-more-facets[open] > summary { margin-bottom: 0.7rem; }
 @media (max-width: 40rem) {
-  .sm-facet[data-primary], .sm-facet[data-wide] { grid-column: auto; }
+  .sm-facet[data-wide] { grid-column: auto; }
 }
 
 /* The gallery gets its own width. Everything else on the site is prose and
@@ -282,7 +300,7 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
 /* The control row. `.sm-series`, `.sm-sort` and `.sm-all` belong in this
    selector and were once missing from it, rendering as browser-default buttons
    beside two pill-shaped ones. */
-.sm-panel-head { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.sm-panel-head { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
 .sm-clear, .sm-play, .sm-series, .sm-sort, .sm-all {
   font-family: var(--sm-sans); font-size: 0.74rem; letter-spacing: 0.04em;
   padding: 0.3rem 0.75rem; border-radius: 999px; background: none; cursor: pointer;

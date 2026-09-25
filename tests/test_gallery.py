@@ -628,9 +628,11 @@ def test_every_facet_value_is_reachable_without_javascript(tree):
     rendered = len(re.findall(r'data-value="', html))
     assert rendered == checked, f"panel has {checked} values, page has {rendered}"
     assert checked >= 1, "no facet values at all"
-    # And nothing is folded away any more.
+    # Secondary groups sit behind ONE <details>, which needs no JavaScript --
+    # every value above is still a real link in the markup. What is gone is the
+    # per-group cap that hid values inside a group with no way to see the
+    # count.
     assert "sm-more-values" not in html
-    assert "sm-more-facets" not in html
 
 
 def test_the_gallery_is_centred_and_the_grid_can_shrink():

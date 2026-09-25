@@ -320,8 +320,10 @@ def render_gallery(corpus, include_unpublished=False):
                 f'href="{esc(spec.url_for("gallery"))}#{esc(group["key"])}='
                 f'{esc(value)}">{esc(value)}<span>{count}</span></a></li>')
 
-    def render_group(group):
-        pills = "".join(pill(group, v, c) for v, c in group["values"])
+    def render_group(group, values=None):
+        pills = "".join(pill(group, v, c)
+                        for v, c in (group["values"] if values is None
+                                     else values))
         lead = ' data-primary="1"' if group.get("primary") else ""
         # A GROUP WITH MANY VALUES GETS THE FULL WIDTH. Theme has 25 and in a
         # two-column box it stood 407px tall, which set the height of the whole
@@ -335,11 +337,34 @@ def render_gallery(corpus, include_unpublished=False):
                 f'<ul class="sm-pills sm-facet-pills">{pills}</ul>'
                 f'</section>')
 
-    # Primary groups first -- Theme and Year answer most questions -- then the
-    # rest in their declared order. Nothing is hidden.
-    ordered = ([g for g in groups if g.get("primary")]
-               + [g for g in groups if not g.get("primary")])
-    panels = [render_group(g) for g in ordered]
+    # A CLEAN HEADER, and it took three tries to get there. Showing all 76
+    # values made a 587px band; folding the secondary groups away still left
+    # 437px, because Theme alone has 25 values and wrapped into four rows.
+    #
+    # So the header is a ROW: the title and controls on the left, and the
+    # commonest themes filling the horizontal space beside them. The long tail
+    # of every group, Theme included, is one <details> away -- and when it
+    # opens, nothing inside it is capped.
+    LEAD_VALUES = 10
+
+    primary = [g for g in groups if g.get("primary")]
+    lead_bits, tail = [], []
+    for group in primary:
+        values = group["values"]
+        lead_bits.append(render_group(group, values[:LEAD_VALUES]))
+        if len(values) > LEAD_VALUES:
+            tail.append((group, values[LEAD_VALUES:]))
+    tail += [(g, g["values"]) for g in groups if not g.get("primary")]
+
+    lead = "".join(lead_bits)
+    rest = ""
+    if tail:
+        n = sum(len(v) for _g, v in tail)
+        rest = (f'<details class="sm-more-facets"><summary>All filters '
+                f'<span>{n} more</span></summary>'
+                f'<div class="sm-facets">'
+                + "".join(render_group(g, v) for g, v in tail)
+                + '</div></details>')
 
     data = json.dumps(_client_index_with_facets(images, per_image),
                       separators=(",", ":"))
@@ -351,11 +376,11 @@ def render_gallery(corpus, include_unpublished=False):
         # narrow strip and hid most of the values behind two <details>.
         '<header class="sm-gallery-head">'
 
+        '<div class="sm-gallery-bar">'
+
         '<div class="sm-gallery-titles">'
         '<h1 class="sm-title">Gallery</h1>'
         f'<p class="sm-dateline" id="sm-count">{len(images)} images</p>'
-        '</div>'
-
         f'<div class="sm-panel-head">'
         f'<button class="sm-series" type="button" hidden>One per prompt</button>'
         f'<button class="sm-all" type="button" hidden>Show all</button>'
@@ -364,8 +389,12 @@ def render_gallery(corpus, include_unpublished=False):
         f'<button class="sm-clear" type="button" hidden>Clear filters</button>'
         f'<button class="sm-play" type="button" hidden>Slideshow</button>'
         f'</div>'
+        '</div>'
 
-        f'<div class="sm-facets">' + "".join(panels) + '</div>'
+        f'<div class="sm-facets-lead">{lead}</div>'
+        '</div>'
+
+        f'{rest}'
 
         f'<noscript><p class="sm-meta">These are links: each one lists what '
         f'the collection holds. Filtering in place, the lightbox and the '
