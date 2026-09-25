@@ -13,6 +13,7 @@ updated: 2020-05-23
 summary: "Why teach a neural network to reason about comic books at all. The fast.ai course, the Oxford pets benchmark, and machine creativity as a reason to build something."
 category: machine-learning
 tags: [comics, fast-ai]
+disclosure: [summary]
 ---
 
 ## Motivation

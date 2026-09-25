@@ -13,6 +13,7 @@ updated: 2020-05-24
 summary: "Fitting an SEIR epidemiological model to case data by inverse modelling, and a deliberate refusal to forecast anything with it."
 category: data-science
 tags: [covid-19]
+disclosure: [summary]
 ---
 
 ### Introduction

@@ -12,6 +12,7 @@ source: wordpress-rest-v2
 summary: "Technically excellent data scientists are often not being scientific. On hypotheses, the Build-Measure-Learn loop, and organisations that reward the wrong half of the job."
 category: practice
 tags: [teams]
+disclosure: [summary]
 ---
 
 It is intriguing to observe that even the most technically proficient data scientists often fall short in their scientific approach. These individuals are undoubtedly skilled in their domains—coding, analytics, quantitative analysis, or statistical inference. They bring a wealth of knowledge and expertise to the table, and there is much to learn from them. However, the issue arises when scientific rigor, crucial in data science, is not given its due importance. This lack of scientific rigor is not necessarily a reflection of the individual’s capabilities but rather an outcome of the systems and structures within which they operate.

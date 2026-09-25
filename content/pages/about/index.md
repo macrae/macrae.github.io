@@ -3,6 +3,7 @@ title: About
 slug: about
 date: 2026-09-25
 status: published
+disclosure: [prose]
 summary: "Sean MacRae — mathematician and statistician, working in data science and analytics since 2008. Where I am from, what I am doing now, and what in this site is AI generated."
 ---
 
@@ -61,7 +62,11 @@ and to make hip-hop beats on an MPC Live II.
 This is where I keep my [projects](/projects/) and my [writing](/writing/). I have
 thoughts I would like to get into essay form.
 
-I want to be completely honest about what is and is not AI generated here.
+I want to be completely honest about what is and is not AI generated here, so
+every page on this site ends with a note saying what in it was machine-generated.
+That note is not decoration: declaring it is required before a page can be
+published, and a test holds each declaration against the gallery's own record of
+where every image came from.
 
 **The essays are mine.** When you read an essay I wrote, know that it came one
 hundred percent from me, each word typed lovingly and thoughtfully.

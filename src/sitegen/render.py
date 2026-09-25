@@ -79,6 +79,24 @@ def _noscript_fallback(entry):
 
 # ------------------------------------------------------------------ entries
 
+def _disclosure(entry):
+    """The provenance note. Rendered at the END of the article, in the position
+    a colophon goes -- it is a signature on the piece, not a warning label.
+
+    A page with an empty `disclosure` gets the STRONGEST sentence on the site,
+    which is the point of requiring the field: the claim is made deliberately by
+    a person, once, in a file, and a reader can check it against the repository.
+    """
+    declared = [d for d in spec.DISCLOSURES if d in entry.meta.get("disclosure", [])]
+    if declared:
+        text = " ".join(spec.DISCLOSURE_NOTES[d] for d in declared)
+    else:
+        text = spec.DISCLOSURE_NONE
+    return (f'<p class="sm-disclosure">{esc(text)} '
+            f'<a href="{esc(spec.url_for("about"))}#{spec.DISCLOSURE_ANCHOR}">'
+            f'Why this is here</a>.</p>')
+
+
 def render_essay(corpus, entry, check_internal=None):
     body = (f'<article class="sm-prose">'
             f'<h1 class="sm-title">{esc(entry.title)}</h1>'
@@ -88,6 +106,7 @@ def render_essay(corpus, entry, check_internal=None):
             + _noscript_fallback(entry)
             + _body_html(entry, check_internal)
             + _tag_pills(entry)
+            + _disclosure(entry)
             + "</article>")
     return chrome.page(
         title=entry.title, body=body, description=entry.meta.get("summary", ""),
@@ -106,6 +125,7 @@ def render_project(corpus, entry, check_internal=None):
                if entry.meta.get("summary") else "")
             + _body_html(entry, check_internal)
             + _tag_pills(entry)
+            + _disclosure(entry)
             + "</article>")
     return chrome.page(
         title=entry.title, body=body, description=entry.meta.get("summary", ""),
@@ -219,7 +239,8 @@ def render_about(corpus):
                 '<p class="sm-meta">Not written yet.</p>')
     else:
         body = (f'<article class="sm-prose"><h1 class="sm-title">'
-                f'{esc(about.title)}</h1>{_body_html(about)}</article>')
+                f'{esc(about.title)}</h1>{_body_html(about)}'
+                f'{_disclosure(about)}</article>')
     # The authored summary if there is one. "About Sean MacRae." is what a
     # search result and every social card showed while a real page existed.
     description = (about.meta.get("summary") if about else None) or f"About {spec.AUTHOR}."

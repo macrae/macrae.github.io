@@ -13,6 +13,7 @@ updated: 2023-12-23
 summary: "The Game Boy as IKEA, as Black & Decker, as REI, as punk rock. Walking a text-to-image model through one familiar object in unfamiliar contexts."
 category: culture
 tags: [generative, latent-space]
+disclosure: [summary, images]
 ---
 
 As a parent, finding a few moments of solitude can be challenging. But in these precious moments — when I could be doing something actually productive – I often find myself exploring the vast and mysterious realm of the Midjourney text-to-image Discord server (a Stable Diffusion algorithm). I recently explored the Gameboy’s latent space for nostalgia and comfort in this fast-paced, digital world I live within – a much welcome respite.

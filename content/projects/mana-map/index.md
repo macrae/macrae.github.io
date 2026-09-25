@@ -6,6 +6,7 @@ status: published
 summary: "A workbench for designing and measuring Magic: the Gathering Commander decks, built on a 34,900-card embedding atlas and a seeded simulator."
 category: machine-learning
 tags: [latent-space]
+disclosure: [prose]
 ---
 
 Mana Map is a workbench for crafting, experimenting on, and analysing Commander

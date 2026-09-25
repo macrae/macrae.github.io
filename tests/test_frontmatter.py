@@ -40,8 +40,11 @@ def test_curation_keys_are_required_only_to_publish():
 
 
 def test_a_closed_vocabulary_refuses_an_invented_term():
+    # `disclosure: []` is part of the minimal published front matter now -- see
+    # spec.DISCLOSURES. Without it this fixture trips the disclosure gate first
+    # and the test passes for the wrong reason.
     head = ("---\ntitle: T\nslug: s\ndate: 2020-01-01\nstatus: published\n"
-            "summary: S\ntags: []\n")
+            "summary: S\ntags: []\ndisclosure: []\n")
     with pytest.raises(frontmatter.FrontMatterError, match="closed vocabulary"):
         parse("category: astrology\n", head=head)
 

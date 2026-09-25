@@ -13,6 +13,7 @@ updated: 2023-12-23
 summary: "A pharmaceutical advert for a supplement that cures forecasting. Side effects include overfitting, training on the test set, and confusing correlation with causation."
 category: culture
 tags: [satire, generative]
+disclosure: [summary, images]
 ---
 
 **Are you among the 90% of data scientists who struggle with forecasting?**

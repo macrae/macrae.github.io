@@ -281,6 +281,39 @@ def _tile(image):
             f'</a>')
 
 
+# Collections whose images a model produced. A collection absent from this map
+# is NOT assumed to be generated -- that is the point of naming them.
+GENERATED_COLLECTIONS = {"midjourney"}
+
+# `collection` is a lowercase slug; a sentence naming a company should spell it
+# the way the company does.
+COLLECTION_LABELS = {"midjourney": "Midjourney"}
+
+
+def _label(key):
+    return COLLECTION_LABELS.get(key, key)
+
+
+def _provenance(images):
+    """The gallery's disclosure, computed from the records it is rendering."""
+    present = {i.get("collection") for i in images if i.get("collection")}
+    generated = sorted(present & GENERATED_COLLECTIONS)
+    human = sorted(present - GENERATED_COLLECTIONS)
+    if generated and not human:
+        text = (f"Every image here was generated with "
+                f"{', '.join(_label(g) for g in generated)} from the prompt "
+                f"shown beside it.")
+    elif generated and human:
+        text = (f"Images in {', '.join(_label(g) for g in generated)} were "
+                f"machine-generated from "
+                f"the prompt shown beside them; the rest were not.")
+    else:
+        text = "Nothing here was machine-generated."
+    return (f'<p class="sm-disclosure">{esc(text)} '
+            f'<a href="{esc(spec.url_for("about"))}#{spec.DISCLOSURE_ANCHOR}">'
+            f'Why this is here</a>.</p>')
+
+
 def render_gallery(corpus, include_unpublished=False):
     images = load(include_unpublished)
     if not images:
@@ -401,7 +434,14 @@ def render_gallery(corpus, include_unpublished=False):
         + "".join(_tile(i) for i in images)
         + '</div>'
 
-        f'<script type="application/json" id="sm-gallery-data">{data}</script>'
+        # THE WHOLE COLLECTION IS MACHINE-GENERATED, and the page says so once
+        # rather than marking 2,431 tiles. Derived from the records, not
+        # asserted: if a collection that is not generative ever lands here --
+        # photographs, say -- this sentence stops being true and the test that
+        # holds it to `collection` fails.
+        + _provenance(images)
+
+        + f'<script type="application/json" id="sm-gallery-data">{data}</script>'
 
         f'<div class="sm-lightbox" id="sm-lightbox" hidden>'
         f'<button class="sm-lb-close" type="button" aria-label="Close">&times;</button>'

@@ -145,6 +145,55 @@ TAGS = (
 
 STATUSES = ("published", "staged", "archived")
 
+# ------------------------------------------------------------- AI disclosure
+
+# WHAT IN A PAGE WAS MACHINE-GENERATED. The About page makes a promise -- the
+# essays are typed by hand, the generated work is labelled -- and a promise kept
+# only in prose is a promise a reader has to take on trust. This makes it a
+# field, so the claim is checkable and a page cannot be published without
+# somebody having decided.
+#
+# ABSENT MUST NEVER MEAN "ALL HUMAN". That is the whole design: `disclosure` is
+# required to publish, and declaring nothing generated is written `disclosure:
+# []` -- an explicit empty list. If omission defaulted to "written by hand",
+# every page anybody forgot to think about would silently carry the strongest
+# claim on the site.
+# The values name WHICH PART of the page, so a precise claim is possible. The
+# distinction between `summary` and `prose` is load-bearing and was earned: the
+# twelve migrated essays are the author's own words, typed by hand, but their
+# one-sentence summaries were drafted in an earlier session and render as the
+# lede. Collapsing those into one value would make eleven pages either overclaim
+# ("no part of this page was machine-generated") or underclaim ("some of the
+# prose here was drafted by a model") -- and the second is how a reader stops
+# believing any of it.
+DISCLOSURES = ("summary", "prose", "images", "code")
+
+# The sentence each value renders as. Deliberately generic about WHICH tool: a
+# page that wants to name one says so in its own prose, where it can be precise
+# and stay true when the tool changes.
+DISCLOSURE_NOTES = {
+    "summary": "The one-sentence summary above was drafted with a language "
+               "model; the essay itself was typed by hand.",
+    "prose":  "Some of the prose on this page was drafted or edited with a "
+              "language model.",
+    "images": "The images on this page were generated with a text-to-image "
+              "model.",
+    "code":   "Some of the code on this page was written with an AI coding "
+              "assistant.",
+}
+
+# What a page with an empty `disclosure` says. This is the CLAIM, and it is the
+# reason the field exists at all.
+DISCLOSURE_NONE = ("Written by hand. No part of this page was machine-generated.")
+
+# The section on the About page every disclosure note links to. It is a heading
+# SLUG, so renaming that heading silently breaks the link on every page -- and a
+# cross-page fragment is not something the link checker can verify, because the
+# gallery's `#c:` and `#theme:` fragments are JavaScript filter keys rather than
+# element ids and a blanket rule would fire on all of them. A test holds this to
+# the rendered About page instead.
+DISCLOSURE_ANCHOR = "this-site-and-what-in-it-is-ai"
+
 # ------------------------------------------------------------ reserved slugs
 
 # Essays live at top-level /<slug>/, so anything else that occupies a top-level

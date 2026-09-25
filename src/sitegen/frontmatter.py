@@ -49,6 +49,11 @@ SCHEMA = {
     "category": ("str",  "published"),
     "tags":     ("list", "published"),
 
+    # REQUIRED TO PUBLISH, AND ON EVERY AUTHORED KIND -- unlike category and
+    # tags, which index writing only. An empty list is a real answer and the
+    # strongest claim the site makes; absence is not an answer at all.
+    "disclosure": ("list", "published"),
+
     # optional
     "updated":   ("date", None),
     "permalink": ("str",  None),
@@ -224,7 +229,10 @@ def validate(data, where, kind="essay"):
         # lie in front matter, which is exactly what a closed vocabulary is for
         # preventing. Essays and projects are unchanged: both carry tags, and
         # by_tag() indexes both.
-        if required == "published" and kind not in ("essay", "project"):
+        # `disclosure` is required on every authored kind; the curation keys
+        # are not. See the note in spec.DISCLOSURES.
+        if (required == "published" and key != "disclosure"
+                and kind not in ("essay", "project")):
             continue
         if required == "published" and status == "published" and key not in data:
             raise FrontMatterError(
@@ -250,6 +258,21 @@ def validate(data, where, kind="essay"):
                     "closed so that a typo cannot silently create a one-member "
                     "tag page — which is how the WordPress taxonomy ended up with "
                     "16 tags used exactly once.")
+
+    if status == "published":
+        declared = data.get("disclosure", [])
+        if not isinstance(declared, list):
+            raise FrontMatterError(
+                f"{where}: `disclosure` must be a list. An empty one (`[]`) is "
+                "how a page states that nothing in it was machine-generated.")
+        for item in declared:
+            if item not in spec.DISCLOSURES:
+                raise FrontMatterError(
+                    f"{where}: disclosure {item!r} is not in spec.DISCLOSURES "
+                    f"({', '.join(spec.DISCLOSURES)}). The vocabulary is closed "
+                    "so a typo cannot quietly weaken a disclosure.")
+        if len(set(declared)) != len(declared):
+            raise FrontMatterError(f"{where}: `disclosure` repeats a value")
 
     if data.get("scripts") and not data.get("fallback"):
         raise FrontMatterError(

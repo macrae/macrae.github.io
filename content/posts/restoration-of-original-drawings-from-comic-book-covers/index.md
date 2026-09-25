@@ -12,6 +12,7 @@ source: wordpress-rest-v2
 summary: "A character classifier that looked accurate turned out to be reading logos and barcodes rather than drawings. Building a network to strip them away."
 category: machine-learning
 tags: [comics, image-restoration, fast-ai]
+disclosure: [summary]
 ---
 
 In my last write-up on [multi-label character classification](https://seanmacrae.com/classification-of-characters-on-comic-book-covers/), I discovered that the model precision was spurious. It wasn’t relying on drawing-related features to classify characters, things like Superman’s “S” or Aquaman’s Trident. Instead, the neural net was keying off non-drawing related entities; things like the series title, publisher logo, or price and on-sale-date inset.

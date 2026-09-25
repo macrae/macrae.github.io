@@ -131,6 +131,54 @@ then retired from the UI when one-per-prompt collapse made it redundant. The
 `order` field and the walk are still computed and still tested; nothing renders
 them.
 
+## The AI disclosure is a field, not a paragraph
+
+The About page promises that the essays are typed by hand and the generated work
+is labelled. Kept only in prose, that is a promise a reader has to take on trust.
+
+`disclosure` is a closed vocabulary in `spec.py` (`summary`, `prose`, `images`,
+`code`) and is **required to publish on every authored kind** -- unlike `category`
+and `tags`, which index writing only.
+
+**Absent must never mean "all human".** Declaring nothing generated is written
+`disclosure: []`, an explicit empty list that renders the strongest sentence on
+the site. If omission defaulted to "written by hand", every page nobody thought
+about would silently carry the biggest claim here. This is mana-map's rule --
+*absent means ABSENT, never zero* -- applied to provenance.
+
+**`summary` exists as a separate value, and that distinction was earned.** The
+twelve migrated essays are the author's own words; their one-sentence summaries
+were drafted in an earlier session (commit `b2ff3ef`: *"Summaries are mine and
+meant to be rewritten; every other word is his."*) and render as the lede.
+Collapsing that into `prose` would make eleven pages say "some of the prose here
+was drafted by a model" about a blurb -- which is how a reader stops believing
+any of it. Collapsing it into `[]` would be a false claim.
+
+**The declaration is held to EVIDENCE, not to good intentions.** Two independent
+channels, and they catch different things:
+
+- `content/gallery/index.json` records the file each image was ingested *from*,
+  so the repository already knows which essays hold generated work. That caught
+  `explorations-in-gameboy-latent-space` (15 images).
+- Midjourney names a download `<user>_<prompt>_<uuid>`, so a filename is evidence
+  by itself. That caught `forecazol` (7 images), which is **not in the gallery at
+  all** and which the first channel therefore cannot see.
+
+Both were verified by deleting the declaration and watching the right test fail.
+Nothing here was inferred from vibes: every other essay's media is comic scans,
+screenshots, matplotlib figures or self-made animations, checked file by file.
+
+**The gallery's sentence is derived, not asserted.** `gallery._provenance()`
+computes it from the `collection` field on the records being rendered, so adding
+photographs makes the page stop claiming everything was machine-generated instead
+of leaving a stale sentence behind. A test adds a photograph and checks exactly
+that.
+
+One thing a test cannot see: whether a declaration is *honest* about prose. There
+is no evidence channel for "a human typed this sentence", and there cannot be.
+The field makes the claim explicit, attributable and versioned; it does not make
+it self-proving.
+
 ## Testing
 
 - **A test that re-derives the rule is testing itself.** Drive the production

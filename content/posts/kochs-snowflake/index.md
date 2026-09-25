@@ -13,6 +13,7 @@ updated: 2020-05-24
 summary: "A shape grown from one triangle whose perimeter runs to infinity while its area stays finite. Worked through, because intuition gets this one badly wrong."
 category: mathematics
 tags: [fractals, proof]
+disclosure: [summary]
 ---
 
 Intuition has often led me astray, but (luckily?) never more than when studying mathematics. Koch’s Snowflake is that reminder for me.

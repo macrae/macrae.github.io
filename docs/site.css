@@ -231,6 +231,16 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
   padding: 1.2rem 1.4rem; margin: 2rem 0; text-decoration: none; color: inherit;
   background: var(--sm-paper-sunk);
 }
+/* The provenance note that closes an article. Quiet, but a rule above it so it
+   reads as a separate statement about the page rather than a last paragraph of
+   it -- a disclosure folded into the prose is a disclosure nobody sees. */
+.sm-disclosure {
+  border-top: 1px solid var(--sm-rule); margin-top: 3rem; padding-top: 1rem;
+  font-family: var(--sm-sans); font-size: 0.82rem; color: var(--sm-ink-faint);
+}
+.sm-disclosure a { color: var(--sm-ink-faint); }
+.sm-disclosure a:hover { color: var(--sm-accent); }
+
 .sm-depart-card:hover { border-color: var(--sm-depart); }
 .sm-depart-card strong { display: block; font-size: 1.15rem; margin-bottom: 0.25rem; color: var(--sm-ink); }
 .sm-depart-card span { font-family: var(--sm-sans); font-size: 0.9rem; color: var(--sm-ink-soft); }

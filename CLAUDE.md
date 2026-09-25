@@ -160,6 +160,25 @@ Each of these cost something. The full record is in `notes/`.
   tiles and look like a broken grid. Measure `naturalWidth` before believing a
   screenshot.
 
+
+### Every published page must declare what in it was generated
+
+`disclosure` is a closed vocabulary (`spec.DISCLOSURES`: summary / prose / images
+/ code), **required to publish on every authored kind**. Declaring nothing
+generated is `disclosure: []` — an explicit empty list, because **absent must
+never mean "all human"**; omission would hand the site's strongest claim to every
+page nobody thought about.
+
+Two tests hold declarations to EVIDENCE rather than to intent, and they see
+different things: `content/gallery/index.json`'s `source` field names the essay
+each image was ingested from, and Midjourney's `<user>_<prompt>_<uuid>` download
+filenames are evidence on their own — `forecazol` is not in the gallery and only
+the second channel catches it. Adding generated work to a page without declaring
+it fails the suite.
+
+`notes/decisions.md` has why `summary` is a separate value from `prose`, and the
+one thing no test can check.
+
 ## Pointers
 
 | page | read before touching |
@@ -169,4 +188,5 @@ Each of these cost something. The full record is in `notes/`.
 | `notes/decisions.md` | why the stack is what it is, and what was reversed |
 | `notes/PLAN.md` | where things stand and what is next |
 | `DEPLOY.md` | Cloudflare, the Worker, D1, the cutover |
+| `notes/decisions.md` | why the stack is what it is — including the AI disclosure contract |
 | `migrate/MIGRATION.md` | the WordPress capture and what it cost |
