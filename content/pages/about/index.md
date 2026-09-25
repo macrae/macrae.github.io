@@ -3,57 +3,80 @@ title: About
 slug: about
 date: 2026-09-25
 status: published
-summary: "Sean MacRae — data and machine learning since 2008. Essays, projects, and a gallery, on a site built by hand."
+summary: "Sean MacRae — mathematician and statistician, working in data science and analytics since 2008. Where I am from, what I am doing now, and what in this site is AI generated."
 ---
 
-I have worked in data and machine learning since 2008, and for most of that time
-everything I built lived behind a corporate firewall. Models that shipped, code
-that ran for years, the arguments that made them good — none of it is anything I
-can show anyone.
+I am a father of two amazing kids and a husband to Michelle. We just celebrated
+our seventeenth wedding anniversary, and the running joke in my Magic pod is that
+I must have gotten married at seventeen — something about our baby faces, I
+guess. I am not complaining.
 
-I put the first version of this site up in 2020 for exactly that reason, feeling
-a lot like the cobbler with no shoes. It has been rebuilt once since, off
-WordPress and onto something I control end to end. The reason has not changed.
+## By trade
 
-## What is here
+A mathematician and statistician, working in the data science and analytics field
+since 2008. I spent the first half of my professional career as an Excel jockey,
+until I learned to think about coding as craftsmanship, and how to write
+statistical software and machine learning algorithms.
 
-**Writing.** Some of it is worked problems — fitting an epidemiological model to
-case data and then refusing to forecast with it, or following Koch's snowflake
-out to a perimeter that runs to infinity around a finite area. Some of it is
-argument: why technically excellent data scientists are so often not being
-scientific, and why evaluating a model on out-of-time data is usually peeking
-into the future. And some of it is neither, because a copy of a copy is more
-interesting to me than most originals.
+## Where I am from
 
-**Projects.** Things built far enough to be used rather than described. [Mana
-Map](/projects/mana-map/) is the largest: a workbench for designing and
-measuring Magic: the Gathering Commander decks, on an embedding atlas of ~34,900
-cards and a seeded simulator, where a claim about a deck is worth what the
-experiment behind it is worth.
+I was born in Santa Cruz and still have a strong affinity for it. Something about
+woods near the coast gets me.
 
-**A [gallery](/gallery/)** of roughly 2,400 generated images. Its themes are not
-hand-tagged — the distinct prompts are embedded, clustered, and named only from
-words their members demonstrably share. When no word covers a group honestly,
-the tool declines to name it rather than inventing one.
+I spent my childhood in Dublin, California, in the 1990s, doing typical 90s kid
+things — bike riding three deep on a BMX, one on the handlebars and one on the
+pegs; inline skating, jumping staircases and grinding curbs; two-touch football in
+the street; Super Nintendo and Sega Genesis (*when I was dead broke, man, I
+couldn't picture this*); buying Goosebumps books at the school Scholastic fair and
+watching WWF Monday Night Raw; hanging at Stoneridge Mall and approaching girls
+from Pleasanton, or your friends would call you names that are, in this the year
+of our Lord 2026, generally frowned upon. So, yeah.
 
-## How it is built
+I attended Sonoma State University in Rohnert Park, where I took pre-calculus as a
+freshman to clear my math requirement as quickly as possible. I was fortunate
+enough to get Professor Jerry Morris, who finally explained mathematics to me in a
+way I understood. It stopped being a mystery why and how it worked the way it did.
+It all became clear. I owe a lot to that man.
 
-By hand. No framework, no CMS, no runtime backend. `content/` is markdown,
-`docs/` is the rendered HTML and is committed, so pushing is deploying — and CI
-rebuilds the whole tree and asserts it is byte-for-byte identical, which only
-means anything because a file that stops being generated actually disappears.
+I moved back home to Dublin after graduating, the 2008 mortgage meltdown happened,
+and I was making $30,000 a year as a data analyst. Companies would mail us CDs of
+their wireless utilization billing. We would extract the details into Excel, do a
+bunch of data munging and preprocessing, and run the result through a Microsoft
+Access SQL database. It all seemed very advanced and high tech at the time.
 
-That is not minimalism as a pose. I wanted something I could point at as readily
-as write on, where the measurements behind a claim are in the repository next to
-the claim. The parts that were tried and reverted are written down too, because
-the measurement is usually the useful half.
+Then life happened. Michelle and I moved to San Francisco and spent the whole
+amazing decade of the 2010s in North Beach — a prosperous job market, a low
+interest rate environment, and VCs subsidizing Uber and DoorDash. I rode a Vespa,
+and I swear to God the best time of my life was spent cruising the city on it,
+cutting lanes through traffic and parking on a sidewalk before grabbing something
+to go at Molinari's.
 
-## Otherwise
+## Now
 
-Comics, which is where four of these essays started and where a good deal of my
-thinking about myth and character still lives. Magic, which is where Mana Map
-came from. Two-thirds of an acre in the East Bay, and a family I would rather be
-outside with than writing about.
+I live in Orinda and play Magic: the Gathering. I am trying to learn to play golf,
+and to make hip-hop beats on an MPC Live II.
 
-You can reach me at [s.mac925@gmail.com](mailto:s.mac925@gmail.com), or find the
-code at [github.com/macrae](https://github.com/macrae).
+## This site, and what in it is AI
+
+This is where I keep my [projects](/projects/) and my [writing](/writing/). I have
+thoughts I would like to get into essay form.
+
+I want to be completely honest about what is and is not AI generated here.
+
+**The essays are mine.** When you read an essay I wrote, know that it came one
+hundred percent from me, each word typed lovingly and thoughtfully.
+
+**Some things are generated, and you will know which.** My Midjourney prompts and
+the images they produced are in the [gallery](/gallery/).
+
+**I am not against these tools.** I was working in machine learning for more than
+a decade before LLMs and ChatGPT were a thing. They are useful, and I am a
+proponent of using them fairly and disclosing it when you do. I think stable
+diffusion models are extremely cool.
+
+**I do have a problem with the IP violations.** Companies like Midjourney violate
+intellectual property rights blatantly. Not cool.
+
+**I am not a web developer**, so I am using AI coding tools to build this site.
+One of the highest-value benefits of LLMs is the rise of small, personal apps, and
+this is one of them.

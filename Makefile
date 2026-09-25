@@ -6,10 +6,13 @@
 
 PY   := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 PORT ?= 8000
+# A SEPARATE PORT ON PURPOSE. Serving both trees on one port means two
+# listeners, one winning the bind, and a page that is silently the other tree.
+PREVIEW_PORT ?= 8765
 
 .DEFAULT_GOAL := help
-.PHONY: help setup site validate test check serve preview migrate clean \
-        deploy db
+.PHONY: help setup site validate test check serve preview preview-serve \
+        migrate clean deploy db
 
 help:  ## Show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -30,7 +33,14 @@ test:  ## The suite
 
 check: site validate test  ## What to run before pushing
 
-serve:  ## Serve the built site
+# BOTH SERVE TARGETS RENDER FIRST, and that is the whole point of them.
+# `preview/` is gitignored and only `make preview` writes it, so a stale copy
+# shows in no `git status` and survives every `make site`. It served
+# three-commit-old markup twice in one session -- once reporting a 404 on a link
+# that was already fixed, once showing "Not written yet." on a page that had
+# been written. Rendering is fast and docs/ is committed, so a rebuild before
+# serving is free and cannot be forgotten.
+serve: site  ## Render, then serve the published site
 	@echo "  http://localhost:$(PORT)/"
 	@cd docs && python3 -m http.server $(PORT)
 
@@ -40,7 +50,11 @@ preview:  ## Build EVERYTHING including staged/archived, to preview/ — never d
 	@echo "  Staged posts included. This is the SAME renderer with a different"
 	@echo "  filter, not a second code path — a renderer kept behind a flag is"
 	@echo "  a renderer nobody is testing."
-	@echo "  http://localhost:$(PORT)/   (cd preview && python3 -m http.server $(PORT))"
+	@echo "  make preview-serve   ->  http://localhost:$(PREVIEW_PORT)/"
+
+preview-serve: preview  ## Render preview/ (staged included) and serve it
+	@echo "  http://localhost:$(PREVIEW_PORT)/"
+	@cd preview && python3 -m http.server $(PREVIEW_PORT)
 
 # Cloudflare serves docs/ directly, so there is NO assemble step: the bytes
 # deployed are the bytes CI byte-diffs. `validate` is a hard dependency rather
