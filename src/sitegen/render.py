@@ -147,9 +147,10 @@ def render_home(corpus):
     if corpus.projects:
         body.append('<h2 class="sm-section-head">Projects</h2>')
         body.append(_entry_list(corpus.projects[:4]))
-    # The hand-off to the other repository, drawn as a departure.
+    # The hand-off to the other site, drawn as a departure. The URL comes from
+    # spec so this and the nav entry cannot drift apart.
     body.append(
-        '<a class="sm-depart-card" href="/mana-map/">'
+        f'<a class="sm-depart-card" href="{esc(spec.MANAMAP_URL)}" rel="noopener">'
         '<strong>Mana Map &#8599;</strong>'
         '<span>A workbench for designing and measuring Commander decks: a '
         '34,900-card atlas, a seeded simulator, and every claim carrying the '

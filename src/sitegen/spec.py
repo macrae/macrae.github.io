@@ -36,15 +36,27 @@ MEASURE = "46rem"
 
 # ---------------------------------------------------------------- navigation
 
+# MANA MAP IS A DIFFERENT SITE ON A DIFFERENT ORIGIN, and this constant is the
+# only place that fact is written down. It used to be the root-relative path
+# `/mana-map/`, which resolved only because the deploy assembled that repo's
+# `viz/` into this one's `dist/`. Stop assembling it and a root-relative link
+# 404s silently — the validator had `/mana-map/` on an allowlist precisely so it
+# would not check it, so nothing in this repo could have caught the break.
+#
+# An absolute URL cannot rot that way: the link checker skips `https://` by
+# rule, the scheduled workflow curls it for real, and a test holds the project
+# page's copy of it to this constant.
+MANAMAP_URL = "https://manamap.seanmacrae.com/"
+
 # Order is position. `appendix` renders after a divider in a quieter weight.
-# `external` is a DEPARTURE — it leaves this repo entirely, and is styled to
+# `external` is a DEPARTURE — it leaves this site entirely, and is styled to
 # say so rather than pretending to be internal navigation.
 NAV = (
     ("writing",  "Writing",  "internal", "writing"),
     ("projects", "Projects", "internal", "projects"),
     ("gallery",  "Gallery",  "internal", "gallery"),
     ("about",    "About",    "internal", "about"),
-    ("mana-map", "Mana Map", "external", "/mana-map/"),
+    ("mana-map", "Mana Map", "external", MANAMAP_URL),
 )
 
 # ---------------------------------------------------------------- page kinds
@@ -138,14 +150,18 @@ STATUSES = ("published", "staged", "archived")
 # Essays live at top-level /<slug>/, so anything else that occupies a top-level
 # path must be refused as a slug.
 #
-# `mana-map` IS THE LOAD-BEARING ENTRY. That path is served by a DIFFERENT
-# REPOSITORY — GitHub serves macrae/mana-map at <custom-domain>/mana-map/
-# because this is the user site and that is a project site. If this renderer
-# ever emits docs/mana-map/index.html the two fight over one URL and one of
-# them silently loses, which stays invisible until somebody reports a dead
-# link. Every future repo that gets Pages enabled joins this tuple.
+# `mana-map` IS STILL RESERVED, FOR A DIFFERENT REASON THAN IT WAS. It used to
+# be a URL COLLISION: GitHub served macrae/mana-map at <custom-domain>/mana-map/
+# because this was the user site and that was a project site, so emitting
+# docs/mana-map/index.html meant two repos fighting over one path and one of
+# them silently losing. That mechanism is gone — Mana Map lives on its own
+# subdomain (`MANAMAP_URL`) and nothing else claims this path.
+#
+# It stays reserved because an essay at /mana-map/ would SHADOW the project in
+# the one namespace a reader guesses first, which is a smaller problem than the
+# old one and still not worth having.
 RESERVED_SLUGS = frozenset({
-    "mana-map",          # macrae/mana-map — another repo entirely
+    "mana-map",          # would shadow MANAMAP_URL; see the note above
     "writing", "tags", "projects", "gallery", "about", "assets", "index", "404",
     "index.html", "404.html",
     "feed.xml", "sitemap.xml", "robots.txt", "site.css", "CNAME", ".nojekyll",

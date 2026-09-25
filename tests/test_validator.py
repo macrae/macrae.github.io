@@ -93,7 +93,27 @@ def test_a_hand_edited_stylesheet_is_caught(tree, corpus):
     assert any("hand-edited" in e for e in run(tree, corpus).errors)
 
 
-def test_the_external_repo_allowlist_has_exactly_one_entry():
-    """/mana-map/ is the only link that may not resolve inside this tree. A
-    second entry means somebody widened the hole rather than fixing a link."""
-    assert validate.EXTERNAL_REPO_PATHS == ("/mana-map/",)
+def test_there_is_no_link_allowlist_at_all():
+    """EXTERNAL_REPO_PATHS let `/mana-map/` through the link checker unchecked,
+    because the deploy assembled that repo in at that path. Mana Map moved to
+    its own origin, so the hole is closed and EVERY root-relative link is
+    checked. Re-adding an allowlist is how a broken internal link becomes
+    invisible again."""
+    assert not hasattr(validate, "EXTERNAL_REPO_PATHS")
+
+
+def test_an_oversized_asset_is_an_error(tree, corpus):
+    """Cloudflare REJECTS a deploy carrying any asset at or over 25 MiB. This
+    check was carried by tools/assemble.py, which is deleted; without it here,
+    nothing in the repo would notice until wrangler refused the whole site.
+
+    A publishing run is the realistic way in — the gallery holds ~560 kept
+    images and every published one becomes an asset."""
+    fat = tree / "assets" / "huge.webp"
+    fat.parent.mkdir(parents=True, exist_ok=True)
+    fat.write_bytes(b"\0" * (validate.ASSET_MAX_BYTES + 1))
+    errors = run(tree, corpus).errors
+    assert any("per-asset cap" in e for e in errors), errors
+
+    fat.write_bytes(b"\0" * (validate.ASSET_MAX_BYTES - 1))
+    assert not any("per-asset cap" in e for e in run(tree, corpus).errors)

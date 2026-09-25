@@ -132,7 +132,8 @@ def _load_dir(base, kind, include_unpublished):
         if kind == "essay" and meta["slug"] in spec.RESERVED_SLUGS:
             raise ContentError(
                 f"{index}: slug {meta['slug']!r} is reserved. "
-                + ("That path is served by a DIFFERENT REPOSITORY (macrae/mana-map)."
+                + ("That path would shadow the Mana Map project, which lives at "
+                   f"{spec.MANAMAP_URL} — link to it, do not occupy its name."
                    if meta["slug"] == "mana-map" else
                    "A generated page already owns that top-level path."))
 

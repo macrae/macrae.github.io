@@ -41,7 +41,7 @@ that depends on it appears.
 **It was built for one player.** It is open source so anyone can stand up their
 own bench, not so that anyone else is supported.
 
-<a class="sm-depart-card" href="/mana-map/">
+<a class="sm-depart-card" href="https://manamap.seanmacrae.com/" rel="noopener">
 <strong>Open the workbench &#8599;</strong>
 <span>The card atlas, the deck pages, and the handbooks — all rendering
 committed artifacts, no server required.</span>

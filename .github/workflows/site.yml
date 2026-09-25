@@ -57,8 +57,10 @@ jobs:
       - run: make test PYTEST_ARGS=-rs
 
   # NOT in the blocking gate. The one link this site most wants to be sure of
-  # lives in another repository, and a network check inside a determinism gate
-  # is a flaky gate.
+  # lives on another origin entirely, and a network check inside a determinism
+  # gate is a flaky gate. This is the ONLY thing that can catch the Mana Map
+  # hand-off going dead: it is an absolute URL, so the link checker skips it by
+  # rule and no amount of local validation will ever touch it.
   links:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
@@ -67,7 +69,7 @@ jobs:
       - name: External links, including the mana-map hand-off
         run: |
           set +e
-          for u in https://seanmacrae.com/mana-map/ https://github.com/macrae; do
+          for u in https://manamap.seanmacrae.com/ https://github.com/macrae; do
             code=$(curl -sL -o /dev/null -w '%{http_code}' "$u")
             echo "$code  $u"
           done

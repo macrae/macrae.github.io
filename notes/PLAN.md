@@ -44,7 +44,43 @@ It refuses anything under 512px on the short edge (`--allow-low-res` to
 override) and generates the full-size WebP on publish, because an image marked
 published without one renders a broken `<img>`.
 
-### 3. The cutover
+### 3. Publish Mana Map at its own subdomain — NEEDS YOUR BROWSER
+
+The repo side is done: `CNAME`, `.nojekyll` and a root `index.html` redirecting
+to `viz/workbench.html` are committed in `macrae/mana-map`. Two steps left, both
+in a dashboard:
+
+**ORDER MATTERS, and getting it wrong takes the page down rather than failing to
+help** — the same trap `spec.CUSTOM_DOMAIN_LIVE` documents. Committing a `CNAME`
+file is what TELLS GitHub the custom domain is live, and from that moment
+`macrae.github.io/mana-map/` stops serving and redirects to
+`manamap.seanmacrae.com` instead. If the DNS record does not exist yet, that
+redirect lands on nothing.
+
+```
+1. Cloudflare DNS for seanmacrae.com  —  FIRST, before pushing mana-map's CNAME
+     CNAME  manamap  ->  macrae.github.io      (proxied is fine)
+2. GitHub -> macrae/mana-map -> Settings -> Pages
+     Source: Deploy from a branch;  Branch: main;  Folder: / (root)
+     Custom domain: manamap.seanmacrae.com
+3. Push macrae/mana-map  (the CNAME file is committed and waiting)
+4. Verify, THEN push this repo — pushing here is deploying, and until step 3
+     lands every "Mana Map" link on the live site points at nothing.
+```
+
+**Until step 1, every "Mana Map" link on the site is dead.** Nothing in this
+repo can tell you that — the link checker skips absolute URLs by rule, which is
+the price of it being on another origin. The scheduled `links` workflow curls it;
+so can you:
+
+```bash
+curl -sL -o /dev/null -w '%{http_code}\n' https://manamap.seanmacrae.com/
+```
+
+Mana Map was previously served from this origin by an assembly step. That is all
+deleted — `notes/decisions.md` has what went and why.
+
+### 4. The cutover
 
 ```
 move DNS to Cloudflare
@@ -57,7 +93,7 @@ move DNS to Cloudflare
 `DEPLOY.md` has the detail. The registrar step needs your login; everything
 else can be done and verified from here.
 
-### 4. Name the remaining themes
+### 5. Name the remaining themes
 
 19 of 25 carry a medoid label rather than a name. `themes-auto.json` holds each
 one's exemplar prompt and nearest neighbours; put replacements in

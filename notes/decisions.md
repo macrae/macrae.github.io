@@ -32,9 +32,41 @@ The shape chosen (option A of two): **browser edits commit to GitHub via the
 API**. It preserves history and keeps builds byte-identical, where a database
 of page content would have made the repository a stale mirror of the real site.
 
-`DEPLOY.md` has the Worker, D1, R2, and the one asset over Cloudflare's 25 MiB
-per-asset cap — mana-map's `synergy_graph.json` at 26.78 MiB, which
-`tools/assemble.py` stores gzipped and the Worker decompresses on the way out.
+`DEPLOY.md` has the Worker and D1.
+
+## Mana Map moved out, and took a subsystem with it
+
+Mana Map was served from this origin at `/mana-map/`: `tools/assemble.py` merged
+that repository's `viz/` and `manuals/` into a `dist/` tree beside `docs/`, and
+the Worker served its 237 MiB of artifacts at `/mana-map/data/*` — the exact path
+its hardcoded `../data/<file>` links already resolved to, so the whole workbench
+changed hosts without one line of it changing. One artifact
+(`synergy_graph.json`, 26.78 MiB) was over Cloudflare's 25 MiB per-asset cap, so
+it shipped gzipped and the Worker decompressed it with a `DecompressionStream`,
+because Workers strip `content-encoding` and hand the browser gzip bytes labelled
+as JSON.
+
+All of it is deleted. **Mana Map is its own open-source repository on its own
+subdomain** (`spec.MANAMAP_URL`), published by GitHub Pages from its repo root —
+where `viz/`, `data/` and `manuals/` are siblings again for free and neither
+Cloudflare limit applies. What went with it: `assemble.py`, `sync_r2.py`, the
+Worker's R2 and data routes, the R2 binding, and `dist/` as a concept. Cloudflare
+now serves `docs/` directly, so **the bytes deployed are the bytes CI
+byte-diffs**, with no derived tree in between that could disagree with either.
+
+Two things that had to be handled rather than dropped:
+
+- **The link was root-relative, and the validator was configured not to check
+  it.** `/mana-map/` sat in an `EXTERNAL_REPO_PATHS` allowlist *precisely* so it
+  would be skipped, so removing the assembly step would have 404'd the site's
+  most prominent outbound link in silence. It is an absolute `https://` URL now,
+  skipped by rule rather than by exception, and the allowlist is gone — every
+  root-relative link is checked again. The scheduled workflow curls it for real,
+  which is the only thing that can catch it going dead.
+- **`assemble.py` was enforcing Cloudflare's limits.** The 25 MiB per-asset cap
+  and the 20,000-file limit moved into `sitegen.validate`, which `make deploy`
+  depends on. A publishing run is the realistic way to breach either: the gallery
+  holds ~560 kept images, and each published one becomes an asset.
 
 ## Dependencies, and the hermetic build
 

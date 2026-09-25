@@ -13,8 +13,8 @@
   --sm-accent:      #7a2e1e;
   --sm-accent-soft: #a8543e;
 
-  /* A departure -- a link that leaves this site entirely, such as /mana-map/.
-     Styled to say so rather than pretending to be internal navigation. */
+  /* A departure -- a link that leaves this site entirely, such as the Mana Map
+     subdomain. Styled to say so rather than pretending to be internal nav. */
   --sm-depart:     #2f4858;
 
   --sm-serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino,
@@ -103,8 +103,8 @@ img, video { max-width: 100%; height: auto; }
 .sm-nav a:hover { color: var(--sm-accent); }
 .sm-nav a[aria-current="page"] { color: var(--sm-ink); border-bottom: 2px solid var(--sm-accent); }
 
-/* A DEPARTURE, not navigation. /mana-map/ is a different repository and a
-   different visual world; the arrow and the colour say you are leaving. */
+/* A DEPARTURE, not navigation. Mana Map is a different origin and a different
+   visual world; the arrow and the colour say you are leaving. */
 .sm-nav a.sm-depart { color: var(--sm-depart); }
 .sm-nav a.sm-depart::after { content: " \2197"; font-size: 0.9em; }
 
@@ -224,8 +224,8 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
 }
 .sm-pills a:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
 
-/* The hand-off card for /mana-map/. It is a departure to another repository
-   and another visual world, so it is drawn as a card you leave through. */
+/* The hand-off card for Mana Map. It is a departure to another site and
+   another visual world, so it is drawn as a card you leave through. */
 .sm-depart-card {
   display: block; border: 1px solid var(--sm-rule); border-left: 3px solid var(--sm-depart);
   padding: 1.2rem 1.4rem; margin: 2rem 0; text-decoration: none; color: inherit;

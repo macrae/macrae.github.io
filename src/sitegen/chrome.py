@@ -100,10 +100,12 @@ def nav(current=None):
             cur = ' aria-current="page"' if key == current else ""
             items.append(f'<a href="{esc(href)}"{cur}>{esc(label)}</a>')
         else:
-            # A DEPARTURE. /mana-map/ is served by a different repository and
-            # is a different visual world; the class and the arrow say you are
-            # leaving rather than navigating.
-            items.append(f'<a class="sm-depart" href="{esc(target)}">{esc(label)}</a>')
+            # A DEPARTURE. Mana Map is a different site, on a different origin,
+            # in a different visual world; the class and the arrow say you are
+            # leaving rather than navigating. `rel="noopener"` because this is
+            # now genuinely cross-origin, matching the footer's outbound links.
+            items.append(f'<a class="sm-depart" href="{esc(target)}" '
+                         f'rel="noopener">{esc(label)}</a>')
     return (f'<header class="sm-head"><div class="sm-head-inner">'
             f'<a class="sm-wordmark" href="{esc(spec.url_for("home"))}">'
             f'{esc(spec.TITLE)}</a>'

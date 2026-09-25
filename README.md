@@ -87,5 +87,5 @@ everything downstream is arithmetic on a float32 matrix and runs under
 | `notes/frontend.md` | UI patterns, and the bugs that taught them |
 | `notes/decisions.md` | why the stack is what it is |
 | `notes/PLAN.md` | where things stand, what is next |
-| `DEPLOY.md` | Cloudflare, the Worker, D1, R2 |
+| `DEPLOY.md` | Cloudflare, the Worker, D1 |
 | `migrate/MIGRATION.md` | the WordPress capture |

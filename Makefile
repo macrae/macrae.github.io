@@ -9,7 +9,7 @@ PORT ?= 8000
 
 .DEFAULT_GOAL := help
 .PHONY: help setup site validate test check serve preview migrate clean \
-        assemble deploy sync-data db
+        deploy db
 
 help:  ## Show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -42,14 +42,12 @@ preview:  ## Build EVERYTHING including staged/archived, to preview/ — never d
 	@echo "  a renderer nobody is testing."
 	@echo "  http://localhost:$(PORT)/   (cd preview && python3 -m http.server $(PORT))"
 
-assemble:  ## Build dist/ = the site + mana-map's viz and handbooks
-	$(PY) tools/assemble.py
-
-deploy: site validate assemble  ## Ship to Cloudflare (needs `npx wrangler login`)
+# Cloudflare serves docs/ directly, so there is NO assemble step: the bytes
+# deployed are the bytes CI byte-diffs. `validate` is a hard dependency rather
+# than a habit -- it is what enforces Cloudflare's asset limits, and over them
+# a deploy is rejected outright.
+deploy: site validate  ## Ship to Cloudflare (needs `npx wrangler login`)
 	npx wrangler deploy
-
-sync-data:  ## Push mana-map's 237 MiB of artifacts to R2 (only what changed)
-	$(PY) tools/sync_r2.py
 
 db:  ## Apply the D1 schema
 	npx wrangler d1 execute seanmacrae --remote --file worker/schema.sql

@@ -1,41 +1,51 @@
 # Deploying
 
-The site is a committed folder of static files. Cloudflare serves it, a Worker
-handles the three things a static file cannot.
+The site is a committed folder of static files. Cloudflare serves `docs/`
+directly, and a Worker handles the two things a static file cannot.
 
 ```
 seanmacrae.com ──► Worker
-   ├─ /                    static assets   (docs/ + mana-map viz & handbooks)
-   ├─ /api/*        ──► D1  the queryable data behind the visualisations
-   ├─ /admin        ──► GitHub Contents API, behind Cloudflare Access
-   └─ /mana-map/data/*        237 MiB of artifacts, as ordinary assets
+   ├─ /              static assets   (docs/, exactly as committed)
+   ├─ /api/*   ──► D1  the queryable data behind the visualisations
+   └─ /admin   ──► GitHub Contents API, behind Cloudflare Access
 ```
 
-## Why the R2 route is shaped like that
+**There is no build step between `docs/` and the deploy.** `wrangler.toml`
+points `[assets]` at `docs/`, so the bytes Cloudflare serves are the bytes CI
+byte-diffs. That used to be a `dist/` tree assembled by `tools/assemble.py`,
+because Mana Map was served from this origin at `/mana-map/`; it is not any
+more — see below — and the derived tree went with it.
 
-Mana Map's JavaScript hardcodes `../data/<file>` in a dozen files, and that
-repo's own docs call it a hard constraint: `viz/`, `data/` and `manuals/` must
-stay siblings. Serving R2 at `/mana-map/data/*` — the same origin, the exact
-path those links already resolve to from `/mana-map/viz/` — means the whole
-workbench changes hosts **without one line of it changing**.
+## Mana Map is a different site now
 
-`data/` ships as ordinary static assets. Exactly one file is over
-Cloudflare's 25 MiB per-asset cap — `synergy_graph.json` at 26.78 MiB — so
-`tools/assemble.py` stores that one gzipped and the Worker decompresses it on
-the way out.
+`manamap.seanmacrae.com`, its own open-source repository, published by GitHub
+Pages from the repo root. Nothing in this repo builds, copies or serves it. The
+only link is `spec.MANAMAP_URL`, and two things depend on that being absolute:
 
-Serving the `.gz` with `content-encoding: gzip` does **not** work here: the
-Workers runtime manages encoding itself and strips that header, so the browser
-receives gzip bytes labelled as JSON and fails. `DecompressionStream` is used
-instead — native and streaming, so it neither buffers 26 MiB nor spends the
-10 ms CPU budget — and Cloudflare re-compresses on the way out. Measured: the
-reader receives **1.44 MiB** (brotli) for a 26.78 MiB file, 19x smaller than
-the original and better than the gzip we stored.
+- The **link checker skips `https://` by rule**, so the hand-off is not checked
+  locally and cannot be. It used to be the root-relative `/mana-map/` sitting in
+  an allowlist *so that* it would be skipped — which meant nothing in the repo
+  could catch it breaking.
+- The **scheduled `links` workflow curls it for real**, outside the blocking
+  gate. That is the only thing that will notice the subdomain going dead.
 
-**R2 is not needed and is not used.** It would be the better answer if this
-outgrew the asset limits — it syncs only what changed rather than re-uploading
-— but it requires a payment method on the account, which 217 MiB does not
-justify. `tools/sync_r2.py` and the Worker's R2 path are kept for that day.
+What this retired, all of it Mana Map's and none of it this site's:
+`tools/assemble.py`, `tools/sync_r2.py`, the Worker's `/mana-map/data/*` route,
+its R2 fallback, the `DecompressionStream` workaround for one 26.78 MiB
+artifact, and the R2 binding in `wrangler.toml`.
+
+**Cloudflare's asset limits did not retire with it.** `assemble.py` was
+enforcing them; `sitegen.validate` does now, and `make deploy` depends on
+`validate` for exactly that reason — over either limit a deploy is rejected
+outright, so it is better to hear it locally.
+
+```
+25 MiB   per asset      ASSET_MAX_BYTES
+20,000   assets total   ASSET_MAX_FILES     (205 today)
+```
+
+A gallery publishing run is the realistic way to breach either: ~560 kept
+images, two files each once published.
 
 ## First-time setup
 
@@ -71,7 +81,7 @@ deliberately rather than pasting a snippet into the template.
 
 ```bash
 make check      # build, validate, test — before any push
-make deploy     # assemble and ship
+make deploy     # render, validate, ship
 ```
 
 Writing a post: edit `content/posts/<slug>/index.md` and `make deploy`. Or use

@@ -21,11 +21,18 @@ from . import content, design, gallery, spec
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
-# The ONE link that may not resolve inside this tree. /mana-map/ is served by
-# macrae/mana-map as a GitHub project site under this user site's custom
-# domain — a different repository entirely. Any other unresolvable internal
-# link is a bug. The allowlist has exactly one entry and a test asserts that.
-EXTERNAL_REPO_PATHS = ("/mana-map/",)
+# THERE IS NO ALLOWLIST ANY MORE, and that is the point. `/mana-map/` used to sit
+# here as "the one link that may not resolve inside this tree", because the
+# deploy assembled a sibling repository in at that path. Mana Map moved to its
+# own subdomain, so the link is an ordinary `https://` URL that the loop below
+# skips by rule — and EVERY root-relative link is now checked, with no hole
+# punched in the check.
+
+# Cloudflare's static-asset limits, enforced here because `docs/` is served
+# directly and nothing else looks. These were carried by tools/assemble.py,
+# which existed to merge two repos into one tree and has no reason to now.
+ASSET_MAX_BYTES = 25 * 1024 * 1024
+ASSET_MAX_FILES = 20_000
 
 TAG_RE = re.compile(r"<(\w+)\b([^>]*)>", re.I)
 ATTR_RE = re.compile(r'(\w[\w:-]*)\s*=\s*"([^"]*)"')
@@ -156,8 +163,6 @@ def check_tree(root, corpus, report):
             path_part = target.split("#")[0].split("?")[0]
             if not path_part:
                 continue
-            if path_part in EXTERNAL_REPO_PATHS:
-                continue
             base = root if path_part.startswith("/") else page.parent
             resolved = base / path_part.lstrip("/")
             if path_part.endswith("/"):
@@ -185,6 +190,23 @@ def check_tree(root, corpus, report):
                                   "and silently drop anything starting with _")
     if not (root / "404.html").exists():
         report.error("404.html", "missing from the publish root")
+
+    # ---- Cloudflare serves this tree as static assets, and it has limits
+    #
+    # A publishing run is what would breach either of these: the gallery holds
+    # ~560 kept images at two files each, and every one becomes an asset the
+    # moment it is published. Over the cap the deploy is REJECTED, so it is
+    # better to hear it from `make validate` than from wrangler.
+    assets = [p for p in root.rglob("*") if p.is_file()]
+    if len(assets) > ASSET_MAX_FILES:
+        report.error("assets", f"{len(assets)} files exceeds Cloudflare's "
+                               f"{ASSET_MAX_FILES:,} asset limit")
+    for path in sorted(assets):
+        size = path.stat().st_size
+        if size >= ASSET_MAX_BYTES:
+            report.error(str(path.relative_to(root)),
+                         f"{size / 1048576:.2f} MiB is at or over Cloudflare's "
+                         f"{ASSET_MAX_BYTES // 1048576} MiB per-asset cap")
 
     # ---- the stylesheet must match the constant that generated it
     css_path = root / spec.path_for("stylesheet")

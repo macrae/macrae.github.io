@@ -44,7 +44,6 @@ tools/                HAND-RUN. None of these are part of `make site`.
   gallery_index.py    merge-safe writes to index.json
   gallery_publish.py  bulk status changes by facet
   curate.py           local server: the X button that archives an image
-  assemble.py, sync_r2.py    Cloudflare packaging
 migrate/              One-shot WordPress capture. NETWORKED; never in CI.
   fetch_wp.py         the ONLY module that touches the network
   convert.py          reads archive/, never the network
@@ -169,5 +168,5 @@ Each of these cost something. The full record is in `notes/`.
 | `notes/frontend.md` | `content/assets/gallery.js`, `design.py`, anything visual |
 | `notes/decisions.md` | why the stack is what it is, and what was reversed |
 | `notes/PLAN.md` | where things stand and what is next |
-| `DEPLOY.md` | Cloudflare, the Worker, D1, R2, the cutover |
+| `DEPLOY.md` | Cloudflare, the Worker, D1, the cutover |
 | `migrate/MIGRATION.md` | the WordPress capture and what it cost |

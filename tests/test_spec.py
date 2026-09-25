@@ -27,7 +27,16 @@ def test_nav_keys_are_unique_and_resolve():
             assert target in spec.KIND_PATHS, (
                 f"nav entry {key!r} points at {target!r}, which is not a page kind")
         else:
-            assert target.startswith("/"), f"{key}: external target must be a path"
+            # THE OPPOSITE OF WHAT THIS ONCE ASSERTED. An external target used
+            # to have to be a root-relative PATH, because the deploy assembled
+            # a sibling repo into this tree at that path. Nothing does that now,
+            # so a path here would resolve nowhere -- and the link checker skips
+            # `https://` by rule, which is what makes an absolute URL safe.
+            assert target.startswith("https://"), (
+                f"{key}: an external target must be an absolute URL; a path "
+                f"would 404 silently now that nothing is assembled into docs/")
+            assert not target.startswith(spec.SITE_URL), (
+                f"{key}: {target!r} is on this origin, so it is not a departure")
         checked += 1
     assert checked >= 4, f"only checked {checked} nav entries"
 
@@ -82,11 +91,30 @@ def test_url_for_refuses_an_unknown_kind():
 
 
 def test_mana_map_is_a_reserved_slug():
-    """/mana-map/ is served by a DIFFERENT REPOSITORY (macrae/mana-map, as a
-    GitHub project site under this user site's custom domain). If this renderer
-    ever emits docs/mana-map/index.html the two fight over one URL and one of
-    them silently loses — invisible until somebody reports a dead link."""
+    """Reserved so an essay cannot SHADOW the project in the namespace a reader
+    guesses first. It used to be reserved against a URL collision with another
+    repository's GitHub Pages site; that mechanism is gone, and the weaker
+    reason is written down in spec.py rather than the dead one being kept."""
     assert "mana-map" in spec.RESERVED_SLUGS
+
+
+def test_the_mana_map_hand_off_is_absolute_and_cross_origin():
+    """A root-relative `/mana-map/` resolved only while the deploy assembled
+    that repo into this tree, and the validator allowlisted the path so it
+    would never be checked — so the break would have been silent. An absolute
+    URL is skipped by the link checker BY RULE and curled by the scheduled
+    workflow for real.
+
+    Prove this by re-introducing the bug: set MANAMAP_URL to "/mana-map/" and
+    this fails, as does test_the_project_page_link_matches_spec."""
+    assert spec.MANAMAP_URL.startswith("https://")
+    assert not spec.MANAMAP_URL.startswith(spec.SITE_URL), (
+        "the hand-off must leave this origin; a same-origin URL means the path "
+        "is expected to resolve inside docs/, and nothing puts it there")
+    kinds = {key: kind for key, _, kind, _ in spec.NAV}
+    assert kinds["mana-map"] == "external"
+    targets = {key: target for key, _, _, target in spec.NAV}
+    assert targets["mana-map"] == spec.MANAMAP_URL
 
 
 def test_every_top_level_output_path_is_a_reserved_slug():
