@@ -297,10 +297,11 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
    reads as the layout having run off the side. */
 main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
 
-/* The control row. `.sm-sort` belongs in this selector and was once missing
-   from it, rendering as a browser-default button beside pill-shaped ones. */
+/* The control row. Every button in it belongs in this selector -- `.sm-sort`
+   once did not and rendered as a browser-default button beside pill-shaped
+   ones. */
 .sm-panel-head { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
-.sm-clear, .sm-play, .sm-sort {
+.sm-clear, .sm-play {
   font-family: var(--sm-sans); font-size: 0.74rem; letter-spacing: 0.04em;
   padding: 0.3rem 0.75rem; border-radius: 999px; background: none; cursor: pointer;
   border: 1px solid var(--sm-rule); color: var(--sm-ink-soft);
@@ -397,8 +398,6 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
 .sm-archive:hover { background: var(--sm-accent); }
 .sm-archive[disabled] { opacity: 1; background: var(--sm-ink-faint); cursor: wait; }
 
-.sm-sort { border-color: var(--sm-depart); color: var(--sm-depart); }
-.sm-sort.is-on { background: var(--sm-depart); color: var(--sm-paper); }
 /* How many takes this tile stands for, while collapsed. */
 .sm-takes {
   position: absolute; bottom: 6px; right: 6px; font-family: var(--sm-sans);

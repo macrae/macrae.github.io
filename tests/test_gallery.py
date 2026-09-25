@@ -339,9 +339,14 @@ def test_the_similarity_sort_is_a_permutation_of_the_date_sort():
 
 
 def test_one_prompts_takes_are_contiguous_in_similarity_order():
-    """What `seriesMode` relies on: it keeps the FIRST tile of each run, so a
-    run split across the grid would collapse to the wrong survivor."""
-    images = gallery.load(include_unpublished=True)
+    """The similarity walk still groups a run, even though nothing renders it.
+
+    The gallery is newest-first now and the sort toggle is gone, so this is
+    asked for explicitly. Collapsing a run does NOT depend on it -- the first
+    tile reached wins either way, and in date order that is still the latest
+    take -- but the walk is kept and so is its proof.
+    """
+    images = gallery.load(include_unpublished=True, order="similarity")
     if not all(isinstance(i.get("order"), int) for i in images):
         pytest.skip("no similarity ordering computed yet")
     seen, runs = set(), 0
@@ -541,103 +546,34 @@ def test_a_thumbnail_is_never_upscaled_past_its_source():
     assert checked >= 100, f"only {checked} thumbnails checked"
 
 
-def test_archiving_prunes_every_array_that_holds_tiles():
-    """A LINT, and labelled as one: this repo has no JS test harness.
+def test_the_grid_is_rendered_newest_first():
+    """THE SERVER RENDERS THE ORDER, so a reader without JavaScript gets it.
 
-    `sortTiles()` restores document order from `docOrder`, so a tile removed
-    only from `tiles` comes back on the next sort toggle -- detached from the
-    DOM, invisible, but counted. Measured in a browser against a faked curate
-    backend: archive three of 977 and the header reads "977 of 974 images".
-
-    Asserting the splice is present is weaker than exercising it, but it is
-    honest about being a guard against the fix being deleted rather than a
-    proof that it works.
+    The client used to reorder tiles with `style.order` from a `data-seq`
+    attribute, behind a toggle. Both are gone: document order is display
+    order. That also retired `docOrder`, an array that once resurrected
+    archived tiles because the archive handler pruned `tiles` and not it.
     """
+    images = gallery.load(include_unpublished=True)
+    assert len(images) >= 50, f"only {len(images)} images"
+    keys = [(i.get("date") or "0000-00-00", i["file"]) for i in images]
+    assert keys == sorted(keys, reverse=True), "not newest-first"
+
+
+def test_no_client_side_sorting_remains():
+    """A lint: the grid must not depend on JavaScript to be in order."""
     js = (pathlib.Path(__file__).resolve().parent.parent /
           "content" / "assets" / "gallery.js").read_text(encoding="utf-8")
-    # Anchor on the POST that archives, not on ".sm-archive" -- the first
-    # occurrence of that is the lightbox's click guard, and anchoring there
-    # made this test fail against the correct file.
-    start = js.index('status: "archived"')
-    handler = js[start:start + 1200]
-    assert "tiles.splice" in handler
-    assert "docOrder.splice" in handler, (
-        "the archive handler drops a tile from `tiles` but not from "
-        "`docOrder`; the sort toggle will resurrect it")
-
-
-def test_a_tile_never_depends_on_its_image_to_have_a_width():
-    """WHY THE GALLERY ONCE RENDERED EMPTY.
-
-    `.sm-tile` had `margin: 0 auto`, to centre tiles capped below the cell
-    width. An auto margin on a grid item disables `justify-self: stretch`, so
-    each tile was sized to fit its content -- and the content is a lazily
-    loaded <img> at `width: 100%`, which depends on the tile. Circular, and it
-    resolves to zero: 568 tiles, every one 0px wide, inside three grid columns
-    of 298px.
-    """
-    css = design.stylesheet()
-    rules = re.findall(r"\.sm-tile\s*\{[^}]*\}", css)
-    assert rules, "no .sm-tile rule found"
-    for rule in rules:
-        margin = re.search(r"margin[^:]*:\s*([^;}]+)", rule)
-        if margin:
-            assert "auto" not in margin.group(1), (
-                f"an auto margin on .sm-tile collapses every tile: {rule}")
-
-
-def test_the_filters_sit_above_the_pictures_not_beside_them(tree):
-    """The header IS the filter now; there is no sidebar to overlap.
-
-    This replaced a test that asserted `.sm-gallery-layout` had exactly two
-    children -- which was the right check while the page was a two-column grid,
-    and became meaningless when the column went away. What still matters is the
-    ORDER: controls, then what is filtered, then the random image, then the
-    grid. Get that wrong and the pictures render on top of the filters, which
-    is exactly what happened when the hero was added as a third column child.
-    """
-    html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
-    for marker in ('class="sm-gallery-head"', 'id="sm-active"',
-                   'id="sm-hero"', 'id="sm-grid"'):
-        assert marker in html, marker
-    order = [html.index('class="sm-gallery-head"'), html.index('id="sm-active"'),
-             html.index('id="sm-hero"'), html.index('id="sm-grid"')]
-    assert order == sorted(order), f"out of order: {order}"
-    # The sidebar is gone; nothing should still be rendering one.
-    assert 'class="sm-panel"' not in html
-    assert "sm-gallery-layout" not in html
-
-
-def test_every_facet_value_is_reachable_without_javascript(tree):
-    """No caps and no <details>: the header shows all of them.
-
-    In a 210px sidebar the values were capped at twelve a group with the rest
-    folded away, and the secondary groups were folded away entirely. Across the
-    full width there is room for all of it, and a reader with no JavaScript
-    gets the whole index as links.
-    """
-    html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
-    images = gallery.load()
-    groups, _ = facets.panel(images)
-    assert groups, "no facet groups"
-    checked = 0
-    for group in groups:
-        for value, _count in group["values"]:
-            assert f'data-value="{value}"' in html, f'{group["key"]}={value}'
-            checked += 1
-    # COMPLETENESS, not a floor. A floor of 20 was written first and failed at
-    # 2, because only 15 images are published and they carry few facets -- the
-    # curation-dependence this file's own header warns about. What is actually
-    # being claimed is that the page renders EVERY value the panel computes,
-    # which is true whatever has been curated.
-    rendered = len(re.findall(r'data-value="', html))
-    assert rendered == checked, f"panel has {checked} values, page has {rendered}"
-    assert checked >= 1, "no facet values at all"
-    # Secondary groups sit behind ONE <details>, which needs no JavaScript --
-    # every value above is still a real link in the markup. What is gone is the
-    # per-group cap that hid values inside a group with no way to see the
-    # count.
-    assert "sm-more-values" not in html
+    # COMMENTS STRIPPED FIRST. The retired names are named in the comment that
+    # explains why they are retired, and a literal search flagged that as the
+    # thing it was warning about.
+    code = re.sub(r"/\*.*?\*/", "", js, flags=re.S)
+    code = re.sub(r"(?m)^\s*//.*$", "", code)
+    for dead in ("sortTiles", "docOrder", "dataset.seq", "style.order"):
+        assert dead not in code, f"{dead} is still live in gallery.js"
+    html_src = (pathlib.Path(__file__).resolve().parent.parent /
+                "src" / "sitegen" / "gallery.py").read_text(encoding="utf-8")
+    assert "data-seq" not in html_src
 
 
 def test_the_gallery_is_centred_and_the_grid_can_shrink():

@@ -45,7 +45,6 @@
   var clearBtn = document.querySelector(".sm-clear");
   var activeBar = document.getElementById("sm-active");
   var playBtn = document.querySelector(".sm-play");
-  var sortBtn = document.querySelector(".sm-sort");
   var countEl = document.getElementById("sm-count");
   var box = document.getElementById("sm-lightbox");
 
@@ -57,11 +56,11 @@
   // flips through it on hover, so nothing is hidden -- there is just no longer
   // a switch for something nobody wanted switched off.
   var seriesMode = true;
-  // The grid is RENDERED in similarity order, so that is the document order
-  // and the no-JS reader gets it too. "Newest first" is the toggle, driven by
-  // the date rank each tile carries as data-seq.
-  var dateMode = false;
-  var docOrder = null;
+  // NEWEST FIRST IS THE ORDER, and the SERVER renders it, so document order is
+  // display order and a reader without JavaScript sees the same gallery. No
+  // client-side sorting is left -- which also retires `docOrder`, the array
+  // that once resurrected archived tiles because the archive handler pruned
+  // `tiles` and not it.
   // ONE LONG SCROLL. The grid used to page in 120s behind a toggle, so the
   // answer to "show me everything" was a button you had to find BELOW 120
   // images. Every tile is lazily loaded, so what rendering them all costs is
@@ -264,21 +263,6 @@
     }
   }
 
-  function sortTiles() {
-    if (!docOrder) docOrder = tiles.slice();
-    tiles = docOrder.slice();
-    if (dateMode) {
-      tiles.sort(function (a, b) {
-        return (+a.dataset.seq || 0) - (+b.dataset.seq || 0);
-      });
-    }
-    // `.sm-grid` is `display: grid`, so `order` moves a tile without touching
-    // the DOM. Sorting the `tiles` ARRAY as well is what makes apply(),
-    // series collapse and the lightbox's next/prev all follow with no other
-    // change -- they all walk `tiles`.
-    tiles.forEach(function (tile, i) { tile.style.order = i; });
-  }
-
   function paintActive(active) {
     if (!activeBar) return;
     activeBar.textContent = "";
@@ -393,7 +377,6 @@
     for (var g2 in selected) {
       if (selected[g2].length) parts.push(g2 + "=" + selected[g2].join(","));
     }
-    if (dateMode) parts.push("sort=date");
     history.replaceState(null, "", parts.length
       ? "#" + parts.join("&") : location.pathname);
   }
@@ -414,17 +397,6 @@
 
   if (clearBtn) clearBtn.addEventListener("click", clearAll);
 
-  if (sortBtn) {
-    sortBtn.hidden = false;
-    sortBtn.addEventListener("click", function () {
-      dateMode = !dateMode;
-      sortBtn.classList.toggle("is-on", dateMode);
-      sortBtn.textContent = dateMode ? "By similarity" : "Newest first";
-      sortTiles();
-      apply();   // apply() writes the hash; there is no separate serialiser
-    });
-  }
-
 
   if (playBtn) playBtn.hidden = false;
 
@@ -434,22 +406,9 @@
     hash.split("&").forEach(function (part) {
       var bits = part.split("=");
       if (bits.length !== 2 || !bits[1]) return;
-      if (bits[0] === "sort") {
-        // AN EXPLICIT BRANCH, because the `else` below treats any key it does
-        // not know as a FACET GROUP. Without this, `sort=date` became a
-        // selected group named "sort" that nothing could satisfy, and the
-        // grid silently filtered to zero images.
-        dateMode = bits[1] === "date";
-        if (sortBtn) {
-          sortBtn.classList.toggle("is-on", dateMode);
-          sortBtn.textContent = dateMode ? "By similarity" : "Newest first";
-        }
-      } else {
-        selected[bits[0]] = bits[1].split(",");
-      }
+      selected[bits[0]] = bits[1].split(",");
     });
   })();
-  sortTiles();
   apply();
 
   // ------------------------------------------------------------ the hero
@@ -638,15 +597,6 @@
           if (!res.ok) { btn.disabled = false; return; }
           var at = tiles.indexOf(tile);
           if (at !== -1) tiles.splice(at, 1);
-          // AND OUT OF docOrder, or the sort toggle resurrects it. That array
-          // is the pristine document order `sortTiles()` restores from, so a
-          // tile only dropped from `tiles` comes back on the next toggle --
-          // detached from the DOM, invisible, but counted in `total` and
-          // reachable by the lightbox's next/prev.
-          if (docOrder) {
-            var dat = docOrder.indexOf(tile);
-            if (dat !== -1) docOrder.splice(dat, 1);
-          }
           total = tiles.length;
           tile.remove();
           apply();

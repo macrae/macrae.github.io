@@ -40,7 +40,7 @@ def by_date(images):
                   reverse=True)
 
 
-def load(include_unpublished=False, order="similarity"):
+def load(include_unpublished=False, order="date"):
     """Published images, or everything when previewing.
 
     `make preview` threads the same flag the posts use, so an archive of a few
@@ -49,9 +49,11 @@ def load(include_unpublished=False, order="similarity"):
     the same renderer with a different filter, never a second code path, and
     the build refuses to write docs/ with the flag set.
 
-    `order` is "similarity" by default: the grid opens grouped by meaning,
-    with every take of one prompt together and neighbouring prompts alike,
-    from the `order` field tools/gallery_themes.py writes. Date is the toggle.
+    `order` is "date": newest first, which is the only order the gallery
+    offers. "similarity" walks the `order` field tools/gallery_themes.py
+    writes -- prompts grouped by meaning -- and is kept because the field is
+    still computed and the walk is still tested; nothing in the UI asks for it
+    since the sort toggle was removed.
 
     IF ANY IMAGE LACKS AN ORDER, THE WHOLE LIST FALLS BACK TO DATE. A
     half-similar grid is worse than an unsorted one: the reader cannot tell
@@ -241,7 +243,7 @@ def _best_file(image):
 CELL_MAX_PX = 340
 
 
-def _tile(image, seq=None):
+def _tile(image):
     """One tile.
 
     `data-id` is load-bearing: the curation server identifies an image by it,
@@ -252,7 +254,6 @@ def _tile(image, seq=None):
     s = slug_for(image)
     staged = "" if image.get("status") == "published" else ' data-staged="1"'
     alt = image.get("title") or (image.get("prompt") or "")[:120] or "Untitled"
-    rank = "" if seq is None else f' data-seq="{seq}"'
     # The hero reads this to offer the image's theme as a live filter.
     theme = f' data-theme="{esc(image["theme"])}"' if image.get("theme") else ""
 
@@ -273,7 +274,7 @@ def _tile(image, seq=None):
         cap = (f' style="width:min({image["width"]}px,100%);'
                f'margin-inline:auto"')
     return (f'<a class="sm-tile" href="{esc(spec.url_for("image", slug=s))}" '
-            f'data-slug="{esc(s)}" data-id="{esc(image["id"])}"{staged}{rank}{theme}{cap}>'
+            f'data-slug="{esc(s)}" data-id="{esc(image["id"])}"{staged}{theme}{cap}>'
             f'<img src="{esc("/gallery/images/" + image["thumb"])}" '
             f'alt="{esc(alt)}" width="{image["width"]}" height="{image["height"]}" '
             f'loading="lazy" decoding="async">'
@@ -282,12 +283,6 @@ def _tile(image, seq=None):
 
 def render_gallery(corpus, include_unpublished=False):
     images = load(include_unpublished)
-    # The DATE RANK of each image, carried on its tile as `data-seq`. The grid
-    # is rendered in similarity order, so this is what the "Newest first"
-    # toggle reorders by -- one integer per tile rather than a second copy of
-    # the grid, and `.sm-grid` is already `display: grid`, so the client sets
-    # `style.order` and nothing reflows.
-    seq = {i["id"]: n for n, i in enumerate(by_date(images))}
     if not images:
         body = ('<h1 class="sm-title">Gallery</h1>'
                 '<p class="sm-lede">Nothing published yet.</p>')
@@ -378,8 +373,6 @@ def render_gallery(corpus, include_unpublished=False):
         '<h1 class="sm-title">Gallery</h1>'
         f'<p class="sm-dateline" id="sm-count">{len(images)} images</p>'
         f'<div class="sm-panel-head">'
-        + (f'<button class="sm-sort" type="button" hidden>Newest first</button>'
-           if all(i["id"] in seq for i in images) and images else '') +
         f'<button class="sm-clear" type="button" hidden>Clear filters</button>'
         f'<button class="sm-play" type="button" hidden>Slideshow</button>'
         f'</div>'
@@ -405,7 +398,7 @@ def render_gallery(corpus, include_unpublished=False):
         f'<figure class="sm-hero" id="sm-hero" hidden></figure>'
 
         f'<div class="sm-grid" id="sm-grid">'
-        + "".join(_tile(i, seq.get(i["id"])) for i in images)
+        + "".join(_tile(i) for i in images)
         + '</div>'
 
         f'<script type="application/json" id="sm-gallery-data">{data}</script>'
