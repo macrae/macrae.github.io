@@ -1,3 +1,6 @@
+---
+disclosure: []
+---
 Hi, I'm Sean. This is where I use statistics and machine learning on the things I
 love. You'll find a comic book image classifier I built in 2020, a couple of years
 before Stable Diffusion arrived, plus Magic: The Gathering card embeddings and

@@ -119,6 +119,19 @@ class ContentError(ValueError):
     pass
 
 
+@dataclass(frozen=True)
+class Fragment:
+    """An authored block embedded in a GENERATED page.
+
+    It carries optional front matter so it can declare its own provenance: the
+    landing page's intro is authored prose living inside a page nothing else
+    authors, and `disclosure` is the only key it may set. Everything else about a
+    fragment is decided by the page that embeds it.
+    """
+    meta: dict
+    body: str
+
+
 def _load_dir(base, kind, include_unpublished):
     entries = []
     if not base.exists():
@@ -206,11 +219,29 @@ def load(include_unpublished=False):
     fragments = {}
     if FRAGMENTS.exists():
         for path in sorted(FRAGMENTS.glob("*.md")):
-            fragments[path.stem] = path.read_text(encoding="utf-8")
+            fragments[path.stem] = _fragment(path)
 
     return Corpus(essays=tuple(essays), projects=tuple(projects),
                   fragments=fragments, all_entries=tuple(essays + projects),
                   about=pages.get("about"))
+
+
+def _fragment(path):
+    """A fragment's optional front matter, which may declare ONLY `disclosure`.
+
+    The full entry validator is wrong here -- a fragment has no title, slug, date
+    or status, and demanding them would make the landing page's intro pretend to
+    be a page. So the block is parsed and exactly one key is allowed, which keeps
+    a typo from silently becoming a claim.
+    """
+    meta, body = frontmatter.parse_keys(
+        path.read_text(encoding="utf-8"), str(path), allowed={"disclosure"})
+    for item in meta.get("disclosure", []):
+        if item not in spec.DISCLOSURES:
+            raise ContentError(
+                f"{path}: disclosure {item!r} is not in spec.DISCLOSURES "
+                f"({', '.join(spec.DISCLOSURES)})")
+    return Fragment(meta=meta, body=body)
 
 
 def fragment(corpus, name):
@@ -224,4 +255,4 @@ def fragment(corpus, name):
         raise ContentError(
             f"no fragment named {name!r} in content/fragments/. "
             f"Have: {', '.join(sorted(corpus.fragments)) or '(none)'}")
-    return corpus.fragments[name]
+    return corpus.fragments[name].body

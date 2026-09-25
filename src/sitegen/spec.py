@@ -186,6 +186,19 @@ DISCLOSURE_NOTES = {
 # reason the field exists at all.
 DISCLOSURE_NONE = ("Written by hand. No part of this page was machine-generated.")
 
+# THE LANDING PAGE NEEDS ITS OWN SENTENCE, and finding out why was instructive:
+# the first version reused DISCLOSURE_NONE and so claimed that no part of the home
+# page was machine-generated -- while the Latest list below it renders four essay
+# SUMMARIES, which are the very machine-drafted text that `summary` exists to
+# disclose. The claim was false one step after shipping the field meant to prevent
+# exactly that.
+#
+# The fix is scope, not a longer list. A landing page is a composite: an authored
+# introduction, plus a rendering of other pages that each carry their own note. So
+# it claims the introduction and says where the rest is answered.
+DISCLOSURE_NONE_INTRO = ("This introduction was written by hand. Everything "
+                         "listed below carries its own note.")
+
 # The section on the About page every disclosure note links to. It is a heading
 # SLUG, so renaming that heading silently breaks the link on every page -- and a
 # cross-page fragment is not something the link checker can verify, because the

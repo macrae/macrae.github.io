@@ -6,6 +6,7 @@ so these tests check the declarations against the repository: the gallery's own
 record of where each image came from, and Midjourney's download filenames.
 """
 
+import dataclasses
 import json
 import pathlib
 import re
@@ -163,3 +164,53 @@ def test_the_gallery_states_its_provenance_from_the_records(corpus):
         "a photograph is in the collection and the page still says everything "
         "was generated")
     assert "the rest were not" in text
+
+
+# ------------------------------------------------- the landing page's own claim
+
+def test_the_landing_page_claim_is_scoped_to_the_introduction(corpus):
+    """THE OVERCLAIM THIS CAUGHT. The first version reused DISCLOSURE_NONE and so
+    said "no part of this page was machine-generated" -- on a page that renders
+    four essay SUMMARIES in Latest, which are the machine-drafted text `summary`
+    exists to disclose. A landing page is a composite: it may claim its authored
+    introduction and must not claim the index below it."""
+    from sitegen import build
+    pages = build.plan(corpus)
+    home = pages["index.html"].decode("utf-8")
+    about = pages["about/index.html"].decode("utf-8")
+
+    assert spec.DISCLOSURE_NONE_INTRO in home
+    assert spec.DISCLOSURE_NONE not in home, (
+        "the landing page claims the whole page is hand-written, while rendering "
+        "machine-drafted essay summaries below the fold")
+    # and the summaries really are down there, which is what makes it an
+    # overclaim. Compared through the renderer's own escaping: the raw text
+    # contains an apostrophe and the page carries `&#x27;`.
+    from sitegen import chrome
+    assert chrome.esc(corpus.essays[0].meta["summary"]) in home, (
+        "no essay summary on the landing page — if Latest stopped rendering "
+        "them, the scoped claim is no longer the reason this test exists")
+
+
+def test_a_fragment_that_declares_nothing_gets_no_note(corpus):
+    """Silence must not be promoted into a claim. `_disclosure` renders the
+    strongest sentence on the site when it finds no declaration -- correct for a
+    page that is REQUIRED to declare, wrong for a fragment that is not."""
+    quiet = content.Fragment(meta={}, body="hello")
+    stripped = dataclasses.replace(corpus, fragments={"home": quiet})
+    html = render.render_home(stripped)
+    assert 'class="sm-disclosure"' not in html
+
+
+def test_a_fragment_may_declare_only_its_provenance():
+    """A fragment is a block inside a generated page, not a page. Letting it set
+    `title` or `noindex` would make it pretend otherwise."""
+    with pytest.raises(frontmatter.FrontMatterError, match="may only declare"):
+        frontmatter.parse_keys("---\ntitle: Nope\n---\nbody\n", "f", {"disclosure"})
+    meta, body = frontmatter.parse_keys("---\ndisclosure: []\n---\nb\n", "f",
+                                        {"disclosure"})
+    assert meta["disclosure"] == [] and body.strip() == "b"
+
+    # No front matter at all is legal, and declares nothing.
+    meta, body = frontmatter.parse_keys("plain text\n", "f", {"disclosure"})
+    assert meta == {} and body == "plain text\n"

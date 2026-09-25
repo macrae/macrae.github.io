@@ -302,6 +302,31 @@ def parse(text, where="<string>", kind="essay"):
     return validate(_coerce(_parse_block(raw, where), where), where, kind), body
 
 
+def parse_keys(text, where, allowed):
+    """(meta, body) for something that is NOT a page.
+
+    A fragment has no title, slug, date or status, so `validate()` is the wrong
+    gate for it -- it would demand four keys that would be lies. This parses and
+    coerces the block using the same SCHEMA types, then refuses any key outside
+    `allowed`, so a typo cannot quietly become a claim.
+
+    No front matter at all is legal and yields an empty dict.
+    """
+    if not text.startswith("---"):
+        return {}, text
+    raw, body = _split(text, where)
+    block = _parse_block(raw, where)
+    # CHECKED BEFORE COERCION. `_coerce` fills in defaults for the boolean keys
+    # (`feed`, `noindex`), so a check against the coerced dict reports keys the
+    # file never contained -- which is what it did on the first run.
+    extra = set(block) - set(allowed)
+    if extra:
+        raise FrontMatterError(
+            f"{where}: may only declare {', '.join(sorted(allowed))} — "
+            f"not {', '.join(sorted(extra))}")
+    return _coerce(block, where), body
+
+
 def load(path, kind="essay"):
     path = Path(path)
     return parse(path.read_text(encoding="utf-8"), where=str(path), kind=kind)

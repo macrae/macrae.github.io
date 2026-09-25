@@ -79,7 +79,7 @@ def _noscript_fallback(entry):
 
 # ------------------------------------------------------------------ entries
 
-def _disclosure(entry):
+def _disclosure(entry, scope="page"):
     """The provenance note. Rendered at the END of the article, in the position
     a colophon goes -- it is a signature on the piece, not a warning label.
 
@@ -90,6 +90,8 @@ def _disclosure(entry):
     declared = [d for d in spec.DISCLOSURES if d in entry.meta.get("disclosure", [])]
     if declared:
         text = " ".join(spec.DISCLOSURE_NOTES[d] for d in declared)
+    elif scope == "intro":
+        text = spec.DISCLOSURE_NONE_INTRO
     else:
         text = spec.DISCLOSURE_NONE
     return (f'<p class="sm-disclosure">{esc(text)} '
@@ -267,6 +269,16 @@ def render_home(corpus, include_unpublished=False):
     body = [f'<div class="sm-prose sm-intro">{intro}</div>' if intro else ""]
     body.append(_doors(corpus, include_unpublished))
 
+    # ONLY IF THE FRAGMENT DECLARES. `_disclosure` renders the strongest claim
+    # on the site when it finds nothing, which is right for a page that must
+    # declare and wrong here: a fragment with no front matter has said nothing,
+    # and silence must not be promoted into "written by hand".
+    home = corpus.fragments.get("home")
+    # scope="intro": this page is a COMPOSITE. The claim covers the authored
+    # introduction, not the essay summaries rendered in Latest below it.
+    note = (_disclosure(home, scope="intro") if home is not None
+            and "disclosure" in home.meta else "")
+
     recent = corpus.essays[:4]
     body.append('<h2 class="sm-section-head">Latest</h2>')
     body.append(_entry_list(recent))
@@ -274,6 +286,8 @@ def render_home(corpus, include_unpublished=False):
         body.append(f'<p class="sm-meta" style="margin-top:1rem">'
                     f'<a href="{esc(spec.url_for("writing"))}">All writing '
                     f'&rarr;</a></p>')
+    if note:
+        body.append(note)
     # The hand-off to the other site, drawn as a departure. The URL comes from
     # spec so this and the nav entry cannot drift apart.
     body.append(
