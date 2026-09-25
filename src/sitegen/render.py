@@ -213,15 +213,18 @@ def render_projects(corpus):
 
 
 def render_about(corpus):
-    about = next((e for e in corpus.all_entries if e.slug == "about"), None)
+    about = corpus.about
     if about is None:
         body = ('<h1 class="sm-title">About</h1>'
                 '<p class="sm-meta">Not written yet.</p>')
     else:
         body = (f'<article class="sm-prose"><h1 class="sm-title">'
                 f'{esc(about.title)}</h1>{_body_html(about)}</article>')
+    # The authored summary if there is one. "About Sean MacRae." is what a
+    # search result and every social card showed while a real page existed.
+    description = (about.meta.get("summary") if about else None) or f"About {spec.AUTHOR}."
     return chrome.page(title="About", body=body, current="about",
-                       description=f"About {spec.AUTHOR}.",
+                       description=description,
                        url=spec.url_for("about"))
 
 

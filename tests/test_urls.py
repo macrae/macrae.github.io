@@ -69,3 +69,41 @@ def test_the_project_page_link_matches_spec():
         f"the project page does not link to {spec.MANAMAP_URL}")
     assert "/mana-map/\"" not in body.replace(spec.MANAMAP_URL, ""), (
         "a root-relative /mana-map/ link survives; it resolves nowhere now")
+
+
+# ---------------------------------------------------------------- the About page
+
+def test_about_is_a_page_and_not_a_project(corpus):
+    """About used to have no home. `render_about` hunted `all_entries` for the
+    slug, so the only way to write one was to file it under content/projects/
+    and have build.py skip emitting /projects/about/ -- which left it in the
+    Projects INDEX and on the home page, linking at a page that was never
+    written. It lives in content/pages/ now and is reachable only as
+    `corpus.about`."""
+    assert corpus.about is not None, "content/pages/about/index.md is missing"
+    assert corpus.about.kind == "about"
+    assert "about" not in {e.slug for e in corpus.all_entries}, (
+        "About is in all_entries, which drives by_tag() and the sitemap's "
+        "per-entry loop -- it belongs in neither")
+    assert "about" not in {p.slug for p in corpus.projects}
+
+
+def test_about_is_emitted_once_and_never_under_projects(corpus):
+    from sitegen import build
+    pages = build.plan(corpus)
+    assert "about/index.html" in pages
+    assert "projects/about/index.html" not in pages
+
+
+def test_the_about_page_says_something(corpus):
+    """The placeholder shipped for the life of the site: the one page a
+    portfolio exists to have read rendered 'Not written yet.' A build that can
+    silently fall back to it is a build that can lose the page again."""
+    from sitegen import render
+    html = render.render_about(corpus)
+    assert "Not written yet" not in html
+    assert len(html) > 2000, f"the About page is {len(html)} bytes; that is a stub"
+    assert corpus.about.meta.get("summary"), (
+        "no summary -- the meta description falls back to 'About Sean MacRae.', "
+        "which is what every search result and social card showed")
+    assert corpus.about.meta["summary"] in html

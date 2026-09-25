@@ -85,8 +85,6 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
         put("essay", render.render_essay(corpus, entry, check_internal),
             slug=entry.slug)
     for entry in corpus.projects:
-        if entry.slug == "about":
-            continue
         put("project", render.render_project(corpus, entry, check_internal),
             slug=entry.slug)
 
@@ -94,7 +92,7 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
     # committed PRE-OPTIMISED: resizing at build time would make the output
     # depend on a compiled library's version, and the byte-diff gate would then
     # fail on a machine with a different Pillow.
-    for entry in corpus.all_entries:
+    for entry in corpus.all_entries + ((corpus.about,) if corpus.about else ()):
         base = Path(entry.output_path).parent
         for sub in ("fig", "js", "data", "media"):
             d = entry.directory / sub

@@ -26,14 +26,15 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 CONTENT = ROOT / "content"
 POSTS = CONTENT / "posts"
 PROJECTS = CONTENT / "projects"
+PAGES = CONTENT / "pages"
 FRAGMENTS = CONTENT / "fragments"
 
 
 @dataclass(frozen=True)
 class Entry:
-    """One authored thing: an essay or a project page."""
+    """One authored thing: an essay, a project page, or a standalone page."""
     slug: str
-    kind: str                 # "essay" | "project"
+    kind: str                 # "essay" | "project" | "about"
     meta: dict
     body: str
     directory: Path
@@ -82,6 +83,12 @@ class Corpus:
     fragments: dict = field(default_factory=dict)
     all_entries: tuple = ()
 
+    # NOT IN `all_entries`, deliberately. That tuple drives by_tag() and the
+    # sitemap's per-entry loop, and About belongs in neither: it carries no
+    # tags, and the sitemap already lists /about/ among its fixed pages. Adding
+    # it there would publish the URL twice.
+    about: object = None
+
     def by_category(self):
         out = {}
         for e in self.essays:
@@ -123,7 +130,7 @@ def _load_dir(base, kind, include_unpublished):
                 f"{directory}: has no index.md. An entry is a DIRECTORY so its "
                 "figures, scripts and data sit beside it and move with it when "
                 "it is renamed.")
-        meta, body = frontmatter.load(index)
+        meta, body = frontmatter.load(index, kind=kind)
 
         if meta["slug"] != directory.name:
             raise ContentError(
@@ -168,6 +175,19 @@ def load(include_unpublished=False):
     essays = _load_dir(POSTS, "essay", include_unpublished)
     projects = _load_dir(PROJECTS, "project", include_unpublished)
 
+    # Standalone pages. There is exactly one kind of these today and its output
+    # path is already a PAGE_KIND, so the directory name IS the kind. About used
+    # to have no home at all: `render_about` hunted `all_entries` for a slug,
+    # which meant the only way to write one was to file it under content/
+    # projects/ and have build.py skip emitting /projects/about/ -- a page that
+    # would still have appeared in the Projects index, linking nowhere.
+    pages = {e.slug: e for e in _load_dir(PAGES, "about", include_unpublished)}
+    for slug in pages:
+        if slug != "about":
+            raise ContentError(
+                f"content/pages/{slug}/: the only standalone page this build "
+                f"knows how to place is 'about'. Add a PAGE_KIND first.")
+
     seen = {}
     for e in essays + projects:
         if e.slug in seen:
@@ -189,7 +209,8 @@ def load(include_unpublished=False):
             fragments[path.stem] = path.read_text(encoding="utf-8")
 
     return Corpus(essays=tuple(essays), projects=tuple(projects),
-                  fragments=fragments, all_entries=tuple(essays + projects))
+                  fragments=fragments, all_entries=tuple(essays + projects),
+                  about=pages.get("about"))
 
 
 def fragment(corpus, name):

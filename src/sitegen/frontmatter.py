@@ -205,7 +205,7 @@ def _coerce(data, where):
     return out
 
 
-def validate(data, where):
+def validate(data, where, kind="essay"):
     status = data.get("status")
     if status is None:
         raise FrontMatterError(
@@ -218,13 +218,25 @@ def validate(data, where):
     for key, (_, required) in SCHEMA.items():
         if required == "always" and key not in data:
             raise FrontMatterError(f"{where}: missing required key {key!r}")
+        # THE CURATION KEYS ARE THE WRITING TAXONOMY, and a standalone page is
+        # not in it. Demanding a `category` on the About page would mean filing
+        # it under Machine Learning or Practice to satisfy a check -- an inert
+        # lie in front matter, which is exactly what a closed vocabulary is for
+        # preventing. Essays and projects are unchanged: both carry tags, and
+        # by_tag() indexes both.
+        if required == "published" and kind not in ("essay", "project"):
+            continue
         if required == "published" and status == "published" and key not in data:
             raise FrontMatterError(
                 f"{where}: {key!r} is required to publish. A staged post may go "
                 "without it; a published one may not — that is what makes "
                 "curation a decision rather than an omission.")
 
-    if status == "published":
+    # Scoped for the same reason as the loop above: the category and tag
+    # vocabularies index WRITING. A standalone page carries neither, and there
+    # is nowhere for either to appear -- by_category() reads essays, by_tag()
+    # reads all_entries, and About is in neither.
+    if status == "published" and kind in ("essay", "project"):
         cat = data.get("category")
         if cat not in spec.CATEGORIES:
             raise FrontMatterError(
@@ -256,12 +268,12 @@ def validate(data, where):
     return data
 
 
-def parse(text, where="<string>"):
+def parse(text, where="<string>", kind="essay"):
     """text -> (metadata dict, body markdown)."""
     raw, body = _split(text, where)
-    return validate(_coerce(_parse_block(raw, where), where), where), body
+    return validate(_coerce(_parse_block(raw, where), where), where, kind), body
 
 
-def load(path):
+def load(path, kind="essay"):
     path = Path(path)
-    return parse(path.read_text(encoding="utf-8"), where=str(path))
+    return parse(path.read_text(encoding="utf-8"), where=str(path), kind=kind)
