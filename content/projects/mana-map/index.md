@@ -3,7 +3,7 @@ title: Mana Map
 slug: mana-map
 date: 2026-09-22
 status: published
-summary: "A workbench for designing and measuring Magic: the Gathering Commander decks, built on a 34,900-card embedding atlas and a seeded simulator."
+summary: "A workbench for designing and measuring Magic: The Gathering Commander decks, built on a 34,900-card embedding atlas and a seeded simulator."
 category: machine-learning
 tags: [latent-space]
 disclosure: [prose]

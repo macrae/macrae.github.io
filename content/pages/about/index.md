@@ -55,7 +55,7 @@ to go at Molinari's.
 
 ## Now
 
-I live in Orinda and play Magic: the Gathering. I am trying to learn to play golf,
+I live in Orinda and play Magic: The Gathering. I am trying to learn to play golf,
 and to make hip-hop beats on an MPC Live II.
 
 ## This site, and what in it is AI

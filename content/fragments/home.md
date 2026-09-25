@@ -1,8 +1,10 @@
-Welcome to my website! Here you can find examples of how I apply statistical
-thinking and machine learning to the things I love — comic book image classifiers
-(2020, years before Stable Diffusion), Magic: the Gathering card embeddings and
-deck builders, and explorations in the latent space of diffusion models.
+Hi, I'm Sean. This is where I use statistics and machine learning on the things I
+love. You'll find a comic book image classifier I built in 2020, a couple of years
+before Stable Diffusion arrived, plus Magic: The Gathering card embeddings and
+deck builders, and some wandering through the latent space of diffusion models.
 
-I also write about COVID infection rates, temporal-data considerations when
-training ML models, and other musings on media, creative writing (I am writing a
-Goosebumps-inspired book), data science and Magic.
+I also write about COVID infection rates, why time matters when you train ML
+models, and whatever else is on my mind: media, data science, Magic, and creative
+writing. I'm currently writing a Goosebumps-inspired book.
+
+Take a look around!
