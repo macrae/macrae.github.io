@@ -85,7 +85,7 @@ def test_work_lists_every_released_entry_and_the_gallery(released, site):
         assert f'<a href="{entry.url}">' in html, f"{entry.slug} is not on Work"
         checked += 1
     assert checked == len(released.all_entries) >= 1
-    assert f'<a href="{spec.url_for("gallery")}">Gallery</a>' in html
+    assert f'<a href="{spec.url_for("gallery")}">{spec.GALLERY_NAME}</a>' in html
 
 
 def test_work_never_lists_staged_work(corpus, released, site):
@@ -100,7 +100,8 @@ def test_the_gallery_row_gives_no_count(corpus):
     A row that did would be the first thing to tell a visitor the size of what
     they are not being shown."""
     row = render._gallery_row()
-    assert f'<a href="{spec.url_for("gallery")}">Gallery</a>' in row
+    assert f'<a href="{spec.url_for("gallery")}">{spec.GALLERY_NAME}</a>' in row
+    assert ">Gallery<" not in row
     assert 'data-mark="ai-generated"' in row
     import re
     assert not re.search(r"\d", re.sub(r"<[^>]+>", " ", row)), (
@@ -210,7 +211,7 @@ def test_the_nav_is_one_link_and_never_a_departure(site):
 def test_the_404_page_offers_work_and_the_gallery(corpus):
     html = render.render_404(corpus)
     assert f'<a href="{spec.url_for("work")}">All work</a>' in html
-    assert f'<a href="{spec.url_for("gallery")}">Gallery</a>' in html
+    assert f'<a href="{spec.url_for("gallery")}">{spec.GALLERY_NAME}</a>' in html
 
 
 # ------------------------------------------------------------------ the portrait

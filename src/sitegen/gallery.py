@@ -457,15 +457,22 @@ def one_tags(image, labels=None):
     return out
 
 
-def render_one(image, labels=None):
-    """THE WHOLE PUBLIC GALLERY: one picture, its prompt, its tags, its mark,
-    and a way to ask for another.
+def render_one(image, labels=None, words=""):
+    """THE WHOLE PUBLIC GALLERY: a hero shot of one picture, and a way to ask
+    for another.
+
+    THE PROMPT IS THERE AND CLOSED. It sits with the tags inside a <details>
+    that the visitor has to open: the page is the picture first, and the words
+    that made it are for whoever asks. No script does this; a closed <details>
+    is the browser's own. The mark stays in the open, because how a thing was
+    made is said with it and not on request.
 
     NOTHING HERE LEADS ANYWHERE BUT BACK TO /gallery/. The tags are words and
     not links, there is no previous or next, no count and no address for the
-    picture: the visitor gets a slice, never the collection. There is no
-    script either. "Another" is a plain link to the same address and the
-    Worker answers it with a different page.
+    picture: the visitor gets a slice, never the collection.
+
+    `words` is the authored block shown under every picture (the musings
+    fragment, already rendered with its own mark), or "".
     """
     prompt = image.get("prompt") or ""
     alt = image.get("title") or clause(prompt, 120)
@@ -473,26 +480,34 @@ def render_one(image, labels=None):
            f'alt="{esc(alt)}" width="{image["width"]}" height="{image["height"]}" '
            f'decoding="async">')
     tags = "".join(f"<li>{esc(t)}</li>" for t in one_tags(image, labels))
-    meta = []
+    meta = [f'<h1 class="sm-one-name">{esc(spec.GALLERY_NAME)}</h1>']
     if _mark(image):
         meta.append(_mark(image))
         meta.append(esc(_label(image["collection"])))
     again = (f'<a class="sm-one-again" href="{esc(spec.url_for("gallery"))}">'
              f'Another &rarr;</a>')
+    reveal = ""
+    if prompt or tags:
+        reveal = (
+            '<details class="sm-one-reveal"><summary>'
+            '<span class="sm-one-show">Show the prompt</span>'
+            '<span class="sm-one-hide">Hide the prompt</span></summary>'
+            + (f'<p class="sm-one-prompt">{esc(prompt)}</p>' if prompt else "")
+            + (f'<ul class="sm-one-tags">{tags}</ul>' if tags else "")
+            + '</details>')
     body = (
         '<article class="sm-one">'
-        '<h1 class="sm-one-kicker">One at random</h1>'
         f'<figure class="sm-one-figure">{img}</figure>'
         '<div class="sm-one-words">'
-        + (f'<p class="sm-one-prompt">{esc(prompt)}</p>' if prompt else "")
-        + (f'<ul class="sm-one-tags">{tags}</ul>' if tags else "")
-        + (f'<p class="sm-meta sm-one-meta">{" &middot; ".join(meta)}</p>'
-           if meta else "")
-        + f'<p class="sm-one-nav">{again}</p>'
-        '</div></article>')
+        f'<div class="sm-meta sm-one-meta">{" <span>&middot;</span> ".join(meta)}</div>'
+        f'<p class="sm-one-nav">{again}</p>'
+        + reveal
+        + '</div>'
+        + words
+        + '</article>')
     # The canonical address is /gallery/ on every one of these, and none of
     # them names its picture in the head: no description, no share image.
-    return chrome.page(title="Gallery", body=body, current="gallery",
+    return chrome.page(title=spec.GALLERY_NAME, body=body, current="gallery",
                        url=spec.url_for("gallery"), wide="full")
 
 

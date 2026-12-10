@@ -40,6 +40,9 @@ From Sean's requirements. Steps 1 and the structural half of 2 are done.
 
 - **The landing paragraph** uses "card embeddings" and "latent space of
   diffusion models"; the requirements ask for no jargon there.
+- **The words for Midjourney Musings.** Write them in
+  `content/fragments/musings.md` with a `mark:` and `disclosure:` in its front
+  matter; they appear under every picture. Until then the page has none.
 - **The Mana Map piece describes more than the link opens.** Its body is
   about the workbench (decks, the simulator, measurements); what is public at
   `/manamap/` is the card map. The link card was reworded to match; the body

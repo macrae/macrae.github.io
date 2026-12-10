@@ -119,7 +119,7 @@ def test_a_page_says_nothing_of_how_many_there_are_or_which_it_is(site):
     for path, html in _ones(site).items():
         main = html.split("<main")[1].split("</main>")[0]
         assert spec.GALLERY_PRIVATE not in html, f"{path} names a numbered page"
-        words = re.sub(r"<[^>]+>", " ", main.split('class="sm-one-prompt"')[0])
+        words = re.sub(r"<[^>]+>", " ", main.split("<details")[0])
         assert total not in words, f"{path} gives the size of the collection"
         checked += 1
     assert checked == len(gallery.load())
@@ -169,10 +169,86 @@ def test_a_page_is_the_picture_its_prompt_its_tags_and_its_mark():
         assert chrome.esc(image["prompt"]) in main, image["id"]
         for word in gallery.one_tags(image, labels):
             assert f"<li>{chrome.esc(word)}</li>" in main
-        assert main.index("<img ") < main.index('class="sm-one-prompt"') \
-            < main.index('class="sm-one-again"')
+        assert main.index("<img ") < main.index('class="sm-one-again"') \
+            < main.index('class="sm-one-prompt"')
+        assert f">{spec.GALLERY_NAME}</h1>" in main
         checked += 1
     assert checked == len(gallery.load()) >= 1
+
+
+def test_the_prompt_is_closed_until_the_visitor_opens_it():
+    """A HERO SHOT. The page is the picture; the words that made it are for
+    whoever asks. The prompt and the tags are inside a <details> that is not
+    open, nothing of either is outside it, and no script is involved. The mark
+    is NOT hidden: how a thing was made is said with it, not on request."""
+    labels = gallery.theme_labels()
+    checked = 0
+    for image in gallery.load():
+        main = gallery.render_one(image, labels).split("<main")[1].split("</main>")[0]
+        assert main.count("<details") == 1
+        tag = main.split("<details")[1].split(">")[0]
+        assert "open" not in tag, "the prompt is shown without being asked for"
+        before, rest = main.split("<details", 1)
+        inside, after = rest.split("</details>", 1)
+        assert "<summary>" in inside and "Show the prompt" in inside
+        for cls in ("sm-one-prompt", "sm-one-tags"):
+            assert cls not in before + after, f"{cls} is outside the reveal"
+        shown = re.sub(r"<[^>]+>", " ", before + after)
+        assert chrome.esc(image["prompt"]) not in shown, image["id"]
+        assert 'data-mark="ai-generated"' in before, "the mark is hidden too"
+        checked += 1
+    assert checked == len(gallery.load()) >= 1
+    bare = dict(gallery.load()[0], prompt="", theme="unsorted", tags=[])
+    if not gallery.one_tags(bare, labels):
+        assert "<details" not in gallery.render_one(bare, labels), "an empty reveal"
+
+
+def test_his_words_appear_with_their_own_mark_or_not_at_all(released, site):
+    """content/fragments/musings.md is optional. Absent: no words, no heading,
+    no placeholder. Present: under every picture, with a mark of its own,
+    because it sits beside a picture marked AI-generated."""
+    import dataclasses
+    from sitegen import render
+    none = dataclasses.replace(released, fragments={
+        k: v for k, v in released.fragments.items() if k != spec.GALLERY_FRAGMENT})
+    assert render.musings(none) == ""
+    empty = dataclasses.replace(none, fragments={
+        **none.fragments, spec.GALLERY_FRAGMENT: content.Fragment(meta={"mark": "no-ai"}, body=" \n")})
+    assert render.musings(empty) == ""
+
+    said = dataclasses.replace(none, fragments={
+        **none.fragments, spec.GALLERY_FRAGMENT: content.Fragment(
+            meta={"mark": "no-ai", "disclosure": []}, body="I like old paperbacks.")})
+    block = render.musings(said)
+    assert "I like old paperbacks." in block and 'data-mark="no-ai"' in block
+    image = gallery.load()[0]
+    page = gallery.render_one(image, None, block)
+    main = page.split("<main")[1].split("</main>")[0]
+    assert main.index("</details>") < main.index("I like old paperbacks.")
+    assert main.count("data-mark=") == 2, "the picture's mark and the words' mark"
+
+    unmarked = dataclasses.replace(none, fragments={
+        **none.fragments, spec.GALLERY_FRAGMENT: content.Fragment(meta={}, body="Words.")})
+    with pytest.raises(content.ContentError, match="needs `mark:`"):
+        render.musings(unmarked)
+
+    # And the deployed pages carry exactly what the corpus holds.
+    expected = render.musings(released)
+    checked = 0
+    for html in _ones(site).values():
+        assert ("sm-one-musing" in html) == bool(expected)
+        checked += 1
+    assert checked == len(gallery.load())
+
+
+def test_the_public_page_is_not_called_a_gallery(site):
+    html = site["gallery/index.html"].decode("utf-8")
+    assert f"<title>{spec.GALLERY_NAME}" in html
+    main = html.split("<main")[1].split("</main>")[0]
+    assert "Gallery" not in re.sub(r"<[^>]+>", " ", main)
+    assert ">Gallery<" not in site["work/index.html"].decode("utf-8")
+    assert ">Gallery<" not in site["404.html"].decode("utf-8")
+    assert ">Gallery<" not in site["index.html"].decode("utf-8")
 
 
 def test_tags_are_the_theme_then_the_chosen_groups_without_repeats():

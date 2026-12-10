@@ -55,7 +55,7 @@ def rows(corpus, data, gallery_live=True, limit=LIMIT):
             continue
         if item["kind"] == "gallery":
             if gallery_live:
-                out.append(("Gallery", spec.url_for("gallery"), item))
+                out.append((spec.GALLERY_NAME, spec.url_for("gallery"), item))
             continue
         entry = corpus.find(item["slug"])
         if entry is None or not entry.published:

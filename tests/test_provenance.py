@@ -296,7 +296,8 @@ def test_a_generated_picture_shows_its_mark_its_tool_and_its_prompt(corpus):
 
     photo = dict(images[0], collection="photographs")
     assert "data-mark" not in render.gallery.render_one(photo)
-    assert "sm-one-meta" not in render.gallery.render_one(photo), "an empty mark line"
+    assert "Midjourney</div>" not in render.gallery.render_one(photo), (
+        "a photograph is credited to the generator")
 
 
 # ------------------------------------------------- the landing page's own claim

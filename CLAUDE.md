@@ -159,9 +159,15 @@ Each of these cost something. The full record is in `notes/`.
 
 ### The gallery
 
-- **The public gallery is one picture at random and nothing else.** One image,
-  its prompt, its tags as plain words, its mark, and "Another". No grid, no
-  search, no count, no previous or next, no script. Sean's call (December
+- **The public gallery is one picture at random and nothing else**, and it is
+  called "Midjourney Musings" (`spec.GALLERY_NAME`), not Gallery; the address
+  is still `/gallery/`. A hero shot of one image, its mark, and "Another".
+  **The prompt and tags are inside a closed `<details>`**, shown only when the
+  visitor opens it; the mark is never hidden. No grid, no
+  search, no count, no previous or next, no script.
+- **`content/fragments/musings.md` is Sean's words under every picture**,
+  optional, and it must declare its own `mark:`: it sits beside an
+  AI-generated image. Absent means no words and no placeholder. Sean's call (December
   2026): a wall of generated pictures reads as slop; one reads as a choice.
 - **No picture has an address.** The build writes a page per published image
   at `gallery/_one/<n>.html` plus `count.json`; the Worker answers `/gallery/`

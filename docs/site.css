@@ -372,60 +372,60 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
 .sm-piece-wide > *, .sm-piece-full > * { max-width: var(--sm-measure); }
 .sm-piece-wide > .sm-bleed, .sm-piece-full > .sm-bleed { max-width: none; }
 
-/* ONE AT RANDOM. The whole public gallery: a picture as large as the window
-   allows, the prompt that made it, a few words, and a way to ask for another.
-   The picture is sized against the VIEWPORT, not the column, so a tall one
-   is seen whole without scrolling; the words sit under it at reading width. */
-.sm-one { padding: 1.5rem 0 3rem; text-align: center; }
-.sm-one-kicker {
-  margin: 0 0 1.25rem; font-family: var(--sm-sans); font-size: var(--sm-text-sm);
-  font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--sm-ink-faint);
-}
+/* ONE AT RANDOM. The whole public gallery: a hero shot. The picture is sized
+   against the VIEWPORT so it is seen whole, and it is the only thing on the
+   first screen besides one quiet line and a way to ask for another. The
+   prompt and the tags are inside a closed <details>: there for whoever asks. */
+.sm-one { padding: 1.25rem 0 3rem; text-align: center; }
 .sm-one-figure { margin: 0; }
 .sm-one-figure img {
   display: block; margin: 0 auto; width: auto; height: auto;
-  max-width: 100%; max-height: 78vh; border-radius: 2px;
+  /* The window, less the header, the name line, the button and the reveal:
+     the picture and everything a visitor can do are on one screen together. */
+  max-width: 100%; max-height: max(20rem, calc(100vh - 17rem)); border-radius: 2px;
 }
-.sm-one-words { max-width: 40rem; margin: 2rem auto 0; }
-.sm-one-prompt {
-  margin: 0; font-size: 1.3rem; line-height: 1.5; color: var(--sm-ink);
-  overflow-wrap: anywhere;
+.sm-one-words { max-width: 40rem; margin: 1.25rem auto 0; }
+.sm-one-meta {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
+  gap: 0.2rem 0.5rem; margin: 0;
 }
-.sm-one-tags {
-  list-style: none; margin: 1.25rem 0 0; padding: 0;
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.1rem;
-  font-family: var(--sm-sans); font-size: var(--sm-text-sm); color: var(--sm-ink-soft);
-}
-.sm-one-meta { margin: 1.25rem 0 0; }
-.sm-one-nav { margin: 2rem 0 0; font-family: var(--sm-sans); }
+.sm-one-name { margin: 0; font: inherit; letter-spacing: inherit; color: var(--sm-ink-soft); }
+.sm-one-nav { margin: 1.25rem 0 0; font-family: var(--sm-sans); }
 .sm-one-again {
   display: inline-block; padding: 0.6rem 1.4rem; border: 1px solid var(--sm-rule);
   border-radius: 2px; color: var(--sm-ink); text-decoration: none;
   letter-spacing: 0.04em;
 }
 .sm-one-again:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
-/* ON A WIDE WINDOW THE WORDS SIT BESIDE THE PICTURE, level with its top, so
-   the picture and its prompt are read together without scrolling. Two
-   columns and exactly three children: the figure spans both rows of the
-   first, the kicker and the words stack in the second. */
-@media (min-width: 62rem) {
-  .sm-one {
-    display: grid; text-align: left; align-items: start;
-    grid-template-columns: minmax(0, 1fr) 21rem; grid-template-rows: auto 1fr;
-    column-gap: 3rem; max-width: 92rem; margin: 0 auto; padding-top: 2.5rem;
-  }
-  .sm-one-figure { grid-column: 1; grid-row: 1 / span 2; }
-  .sm-one-figure img { max-height: 82vh; }
-  .sm-one-kicker { grid-column: 2; grid-row: 1; }
-  .sm-one-words { grid-column: 2; grid-row: 2; margin: 0; max-width: none; }
-  .sm-one-prompt { font-size: 1.15rem; }
-  .sm-one-tags { justify-content: flex-start; }
+.sm-one-reveal { margin: 1.25rem 0 0; }
+.sm-one-reveal > summary {
+  display: inline-block; cursor: pointer; list-style: none;
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm);
+  color: var(--sm-ink-faint); text-decoration: underline; text-underline-offset: 0.2em;
 }
+.sm-one-reveal > summary::-webkit-details-marker { display: none; }
+.sm-one-reveal > summary:hover { color: var(--sm-accent); }
+.sm-one-hide, .sm-one-reveal[open] .sm-one-show { display: none; }
+.sm-one-reveal[open] .sm-one-hide { display: inline; }
+.sm-one-prompt {
+  margin: 1.25rem 0 0; font-size: 1.2rem; line-height: 1.5; color: var(--sm-ink);
+  overflow-wrap: anywhere;
+}
+.sm-one-tags {
+  list-style: none; margin: 1rem 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.1rem;
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); color: var(--sm-ink-soft);
+}
+/* His words about the pictures, under every one of them, with their own mark. */
+.sm-one-musing {
+  max-width: 36rem; margin: 3.5rem auto 0; padding-top: 2rem;
+  border-top: 1px solid var(--sm-rule-soft); text-align: left;
+}
+.sm-one-musing .sm-meta { margin: 1rem 0 0; }
 @media (max-width: 30rem) {
-  .sm-one { padding-top: 1rem; }
-  .sm-one-figure img { max-height: 70vh; }
-  .sm-one-prompt { font-size: 1.1rem; }
+  .sm-one { padding-top: 0.75rem; }
+  .sm-one-figure img { max-height: max(16rem, calc(100vh - 14rem)); }
+  .sm-one-prompt { font-size: 1.05rem; }
 }
 
 /* The gallery's provenance sentence, under the grid. Quiet, with a rule above

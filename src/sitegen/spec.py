@@ -101,6 +101,13 @@ REDIRECTS = (
 # the Worker reads them through its assets binding and refuses to serve them
 # by address, so no picture has a URL anyone can hold.
 GALLERY_OPEN = "/gallery/images/"
+# WHAT A VISITOR SEES IT CALLED. Not "Gallery": it is not a collection to
+# browse, it is a sample of what he was thinking about. The address stays
+# /gallery/, and the private curation grid is still titled Gallery.
+GALLERY_NAME = "Midjourney Musings"
+# The authored words shown with every picture: content/fragments/<this>.md.
+# Optional; absent means no words and no placeholder.
+GALLERY_FRAGMENT = "musings"
 GALLERY_PRIVATE = "/gallery/_one/"
 
 # ---------------------------------------------------------------- page kinds

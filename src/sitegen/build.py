@@ -48,7 +48,7 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
     if include_unpublished:
         _plan_curation_gallery(corpus, images, put, out)
     elif images:
-        _plan_public_gallery(images, put, out)
+        _plan_public_gallery(images, put, out, render.musings(corpus))
 
     for category in corpus.by_category():
         put("category", render.render_category_index(corpus, category),
@@ -95,7 +95,7 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
     return out
 
 
-def _plan_public_gallery(images, put, out):
+def _plan_public_gallery(images, put, out, words=""):
     """ONE PICTURE AT RANDOM. A finished page per published image, numbered
     densely so the Worker can pick one with a single random integer, the count
     it picks under, and the static page for wherever no Worker is choosing.
@@ -105,9 +105,9 @@ def _plan_public_gallery(images, put, out):
     by another route."""
     labels = gallery.theme_labels()
     order = gallery.one_order(images)
-    put("gallery", gallery.render_one(gallery.fixed_pick(images), labels))
+    put("gallery", gallery.render_one(gallery.fixed_pick(images), labels, words))
     for n, image in enumerate(order):
-        put("one", gallery.render_one(image, labels), n=n)
+        put("one", gallery.render_one(image, labels, words), n=n)
     out[spec.path_for("one_count")] = (
         json.dumps({"n": len(order)}) + "\n").encode("utf-8")
     for image in order:

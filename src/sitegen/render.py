@@ -46,6 +46,28 @@ def _fragment_html(corpus, name):
     return html_out
 
 
+def musings(corpus):
+    """The authored words shown under every picture, or "".
+
+    content/fragments/musings.md, in his voice. IT MUST DECLARE A MARK: it sits
+    on a page whose picture is marked AI-generated, and words with no mark
+    beside a generated picture would read as generated too. Absent file, no
+    words and no placeholder."""
+    frag = corpus.fragments.get(spec.GALLERY_FRAGMENT)
+    if frag is None or not frag.body.strip():
+        return ""
+    if not frag.meta.get("mark"):
+        raise content.ContentError(
+            f"content/fragments/{spec.GALLERY_FRAGMENT}.md: needs `mark:` (and "
+            "`disclosure:`). It is shown beside an AI-generated picture; "
+            "absent must never mean human.")
+    return ('<div class="sm-one-musing">'
+            f'<div class="sm-prose">{_fragment_html(corpus, spec.GALLERY_FRAGMENT)}</div>'
+            '<p class="sm-meta">'
+            + chrome.mark(frag.meta["mark"], frag.meta.get("disclosure", ()))
+            + '</p></div>')
+
+
 def shown_summary(entry):
     """An entry's summary, or "" if a model drafted it.
 
@@ -272,9 +294,9 @@ def _gallery_row(include_unpublished=False):
     if not gallery.load(include_unpublished):
         return ""
     return (f'<li class="sm-item">'
-            f'<h2><a href="{esc(spec.url_for("gallery"))}">Gallery</a></h2>'
+            f'<h2><a href="{esc(spec.url_for("gallery"))}">{esc(spec.GALLERY_NAME)}</a></h2>'
             f'<p class="sm-meta">{chrome.mark("ai-generated")}</p>'
-            f'<p>One picture at random, with the prompt that made it.</p></li>')
+            f'<p>One picture at random.</p></li>')
 
 
 def _entry_list(entries, extra=""):
@@ -423,7 +445,7 @@ def render_404(corpus):
     body = ('<h1 class="sm-title">Not found</h1>'
             '<p class="sm-lede">There is nothing at this address.</p>'
             f'<p><a href="{esc(spec.url_for("work"))}">All work</a> '
-            f'&middot; <a href="{esc(spec.url_for("gallery"))}">Gallery</a> '
+            f'&middot; <a href="{esc(spec.url_for("gallery"))}">{esc(spec.GALLERY_NAME)}</a> '
             f'&middot; <a href="{esc(spec.url_for("home"))}">Home</a></p>')
     return chrome.page(title="Not found", body=body, url=spec.url_for("notfound"),
                        noindex=True)
