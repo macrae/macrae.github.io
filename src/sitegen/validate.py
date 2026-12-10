@@ -63,9 +63,10 @@ def check_tree(root, corpus, report):
     # The script allowlist is derived FROM THE CORPUS, not from a second
     # hand-maintained list, so the two cannot drift apart.
     allowed = {}
-    # The gallery is a generated page with no front matter, so it declares its
-    # scripts in code instead. Read from there, so the page and the allowlist
-    # still cannot drift apart.
+    # The gallery GRID (preview only) is a generated page with no front matter,
+    # so it declares its scripts in code instead. Read from there, so the page
+    # and the allowlist cannot drift apart. The public one-image page carries
+    # no script; tests/test_gallery_one.py holds that.
     allowed[spec.path_for("gallery")] = set(gallery.SCRIPTS)
     # Series pages carry the lightbox too. The superset of runs (staged
     # included) is used so a preview tree validates with the same rule.

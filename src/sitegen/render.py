@@ -10,7 +10,7 @@ so regenerating a list can never overwrite an edited sentence. That is the
 whole of the authored/generated escape hatch.
 """
 
-from . import chrome, content, gallery, markdown, spec
+from . import _imgsize, activity, chrome, content, gallery, markdown, spec
 from .chrome import esc
 
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
@@ -262,24 +262,19 @@ def _entry_row(entry):
 
 
 def _gallery_row(include_unpublished=False):
-    """The gallery's line in the Work list, with its size COMPUTED.
+    """The gallery's line in the Work list.
 
     The gallery is generated, not authored, so it has no entry to make a row
-    from. The figure is the PUBLISHED count, deliberately, so the row and the
-    page it opens agree: the archive holds ~2,400 images, and a row promising
-    2,400 pictures would be a row that lies.
+    from. IT GIVES NO COUNT. The page it opens shows one picture and never
+    says how many there are; a row that did would be the first thing to tell
+    a visitor the size of what they are not being shown.
     """
-    images = gallery.load(include_unpublished)
-    if not images:
+    if not gallery.load(include_unpublished):
         return ""
-    prompts = len({gallery.series_of(i) for i in images})
-    count = f"{len(images)} {'image' if len(images) == 1 else 'images'}"
     return (f'<li class="sm-item">'
             f'<h2><a href="{esc(spec.url_for("gallery"))}">Gallery</a></h2>'
-            f'<p class="sm-meta">{esc(count)} &middot; '
-            f'{chrome.mark("ai-generated")}</p>'
-            f'<p>{prompts} prompts and what a model made of each, '
-            f'with the prompt beside every picture.</p></li>')
+            f'<p class="sm-meta">{chrome.mark("ai-generated")}</p>'
+            f'<p>One picture at random, with the prompt that made it.</p></li>')
 
 
 def _entry_list(entries, extra=""):
@@ -310,51 +305,29 @@ def featured(corpus):
     return picks
 
 
-STRIP_SIZE = 6
-
-
-def strip_pick(images, size=STRIP_SIZE):
-    """Six pictures for the landing page, chosen so the build stays the same.
-
-    One per theme, the biggest themes first, the newest picture of each. A
-    random pick would be more fun and would break the byte-identical rebuild
-    the moment CI ran it twice (`notes/PLAN.md` said as much); this rotates
-    only when the gallery itself changes, which is when it should.
-    """
-    by_theme = {}
-    for i in images:                       # images arrive newest first
-        t = i.get("theme")
-        if not t or t == "unsorted":
-            continue
-        by_theme.setdefault(t, []).append(i)
-    biggest = sorted(by_theme, key=lambda t: (-len(by_theme[t]), t))
-    return [by_theme[t][0] for t in biggest[:size]]
-
-
-def _strip(corpus, include_unpublished=False):
-    """The gallery, shown rather than counted: a row of pictures under the
-    doors, each a link to its own page."""
-    picks = strip_pick(gallery.load(include_unpublished))
-    if len(picks) < 3:
+def _portrait(home):
+    """The photograph, if fragments/home.md names one. Its dimensions are read
+    from the file so the page does not jump as it loads; it is the first thing
+    on the page, so it is NOT lazy."""
+    name = home.meta.get("portrait") if home is not None else None
+    if not name:
         return ""
-    labels = gallery.theme_labels()
-    tiles = "".join(
-        f'<a class="sm-strip-tile" href="{esc(spec.url_for("image", slug=gallery.slug_for(i)))}" '
-        f'title="{esc(gallery.theme_label(i["theme"], labels))}">'
-        f'<img src="{esc("/gallery/images/" + i["thumb"])}" '
-        f'alt="{esc(i.get("title") or gallery.clause(i.get("prompt") or "", 100))}" '
-        f'width="{i["width"]}" height="{i["height"]}" loading="lazy" decoding="async">'
-        f'</a>'
-        for i in picks)
-    return f'<div class="sm-strip" aria-label="From the gallery">{tiles}</div>'
+    size = _imgsize.size(content.ASSETS / name)
+    dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
+    return (f'<figure class="sm-portrait"><img src="{esc("/assets/" + name)}" '
+            f'alt="{esc(home.meta["portrait_alt"])}"{dims} decoding="async">'
+            f'</figure>')
 
 
 def render_home(corpus, include_unpublished=False):
-    """Whose site this is, in his words; what he chose to show first; and the
-    way to everything else. The portrait and the list of what is moving belong
-    here too and are not built yet."""
+    """TOP TO BOTTOM: the portrait, whose site this is in his words, what he
+    chose to show first, and what is moving. Then the way to everything else.
+
+    The first two are his and the page waits for them: with no `portrait:` in
+    fragments/home.md there is no figure and no placeholder."""
     home = corpus.fragments.get("home")
-    body = [f'<h1 class="sm-title sm-home-title">{esc(spec.AUTHOR)}</h1>']
+    body = [_portrait(home)]
+    body.append(f'<h1 class="sm-title sm-home-title">{esc(spec.AUTHOR)}</h1>')
     if home is not None:
         body.append(f'<div class="sm-prose sm-intro">{_fragment_html(corpus, "home")}</div>')
         # ONLY IF THE FRAGMENT DECLARES. A fragment with no front matter has
@@ -366,7 +339,9 @@ def render_home(corpus, include_unpublished=False):
     picks = featured(corpus)
     if picks:
         body.append(f'<div class="sm-featured">{_entry_list(picks)}</div>')
-    body.append(_strip(corpus, include_unpublished))
+    body.append(activity.render(
+        corpus, activity.load(), human_date,
+        gallery_live=bool(gallery.load(include_unpublished))))
     body.append(f'<p class="sm-meta sm-all-work">'
                 f'<a href="{esc(spec.url_for("work"))}">All work &rarr;</a></p>')
     return chrome.page(title=spec.TITLE, body="".join(body),

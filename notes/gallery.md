@@ -1,5 +1,13 @@
 # The gallery
 
+> **December 2026: the public gallery is one picture at random.** Everything
+> below describes the grid, the themes and the clustering, which are now the
+> PRIVATE curation tool (`make preview`, `tools/curate.py`) and are not
+> deployed. A visitor gets one image, its prompt, its theme and lexicon words
+> as plain text, and "Another". The build writes a page per published image
+> under `gallery/_one/`; the Worker picks one per request. The rules are in
+> `CLAUDE.md` ("The gallery") and the reasoning in `notes/decisions.md`.
+
 ~2,400 Midjourney images, their topics derived from the text of their own
 prompts. This is the record of how that was built, what was measured, and what
 was tried and reverted. Every number here came from a run, not an estimate.

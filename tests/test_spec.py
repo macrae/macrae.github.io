@@ -65,7 +65,7 @@ def test_page_kinds_have_unique_kinds_and_paths():
 
 def test_url_for_handles_every_kind():
     sample = {"slug": "a-slug", "category": "culture", "tag": "fractals",
-              "page": "a-page"}
+              "page": "a-page", "n": 0}
     checked = 0
     for kind, _, _ in spec.PAGE_KINDS:
         url = spec.url_for(kind, **sample)

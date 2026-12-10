@@ -12,7 +12,7 @@ PREVIEW_PORT ?= 8765
 
 .DEFAULT_GOAL := help
 .PHONY: help setup site validate test check serve preview preview-serve \
-        migrate clean deploy dev db thumbs themes themes-report
+        migrate clean deploy dev db thumbs themes themes-report activity
 
 help:  ## Show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -71,6 +71,9 @@ deploy: site validate  ## Ship to Cloudflare (needs `npx wrangler login`)
 # real docs/, locally. `make serve` is a plain file server and does none of it.
 dev: site  ## Render, then run the Cloudflare Worker locally on :8787
 	npx wrangler dev
+
+activity:  ## Refresh the landing page's "recently updated" data (hand-run; reads sibling repos)
+	$(PY) tools/activity.py
 
 db:  ## Apply the D1 schema (only /api uses it)
 	npx wrangler d1 execute seanmacrae --remote --file worker/schema.sql

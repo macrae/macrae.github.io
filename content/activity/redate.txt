@@ -1,0 +1,15 @@
+# Commits whose date is not the day the work was done.
+#
+#   <hash> skip          leave it out: a mechanical change across many files
+#   <hash> YYYY-MM-DD    count it on this day instead
+#
+# tools/activity.py reads this. Hashes are from THIS repository.
+
+# Two months of work committed in one lump on 2026-12-10. The files were last
+# written on 2026-10-19 (the gallery publish and the front-end audit).
+f5220e3 2026-10-19
+# The cutover files, written 2026-10-02 and committed with the lump.
+11ad524 2026-10-02
+# The portfolio restructure: moved every piece and added `mark:` to every
+# essay. Work on the site, not on any piece.
+3a1a6f1 skip

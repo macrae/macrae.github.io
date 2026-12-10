@@ -12,14 +12,10 @@ def render_sitemap(corpus):
     urls = [spec.url_for("home"), spec.url_for("work")]
     urls += [spec.url_for("category", category=c) for c in corpus.by_category()]
     urls += [spec.url_for("tag", tag=t) for t in corpus.by_tag()]
-    # THE GALLERY WAS MISSING FROM HERE ENTIRELY: 668 pages, every one with
-    # an OpenGraph image, and the sitemap said the site was 37 URLs.
-    images = gallery.load()
-    if images:
+    # THE GALLERY IS ONE ADDRESS. It shows one picture at random and no
+    # picture has a page of its own, so there is nothing below it to list.
+    if gallery.load():
         urls.append(spec.url_for("gallery"))
-        urls += [spec.url_for("series", slug=gallery.series_slug(k))
-                 for k in gallery.series_groups(images)]
-        urls += [spec.url_for("image", slug=gallery.slug_for(i)) for i in images]
     rows = []
     for u in urls:
         rows.append(f"<url><loc>{esc(spec.absolute(u))}</loc></url>")

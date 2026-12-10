@@ -24,9 +24,12 @@ journal     not built
 From Sean's requirements. Steps 1 and the structural half of 2 are done.
 
 1. Requirements. Done.
-2. Design skeleton. **Navigation, provenance marks and the freeform piece kind
-   are built.** Still open: the landing layout (portrait, featured, recently
-   updated), visual direction, and the decisions listed below.
+2. Design skeleton. **Navigation, provenance marks, the freeform piece kind
+   and the landing page's structure are built**: a portrait slot, the
+   paragraph, hand-set featured work, and a recently-updated list with
+   word-sized graphics (`make activity`). Still open: the portrait itself,
+   whether the paragraph sits over it, visual direction, and the decisions
+   listed below.
 3. Foundation: hosted private staging; the old posts sorted.
 4. Launch: landing page with portrait and paragraph; ManaMap as the lead piece.
 5. Journal: the post format and the capture pipeline.
@@ -37,9 +40,17 @@ From Sean's requirements. Steps 1 and the structural half of 2 are done.
 
 - **The landing paragraph** uses "card embeddings" and "latent space of
   diffusion models"; the requirements ask for no jargon there.
-- **Two rows for one gallery on Work.** "The Gallery" is the audit-drafted
-  write-up at `/work/midjourney-gallery/`; "Gallery" is the generated row that
-  opens the pictures. Rewrite, retitle or drop the write-up.
+- **"The Gallery" write-up (`/work/midjourney-gallery/`) now describes a
+  gallery visitors do not get.** It says each picture has a page, that re-run
+  prompts have a page of every version, and that pictures are grouped into
+  themes; its summary gives the 2,400 and 529 counts the gallery itself now
+  withholds. Only its link card was corrected. Rewrite it or unpublish it. It
+  is also still a second gallery row on Work.
+- **The Game Boy essay lost its "See all of these in the gallery" card.** The
+  card promised a filtered view that no longer exists.
+- **The gallery on the GitHub Pages mirror** shows one fixed picture and
+  leaves the numbered pages fetchable. Closing that means keeping the
+  gallery out of the mirror.
 - **The standing piece on how the site uses AI.** Write it as a piece, then set
   `spec.PROVENANCE_PIECE` to its slug.
 - **Eleven summaries.** Each essay's is hidden while it is flagged `summary`.
@@ -47,6 +58,10 @@ From Sean's requirements. Steps 1 and the structural half of 2 are done.
 - **Old posts: keep, rework or drop**, one by one. The topic vocabulary
   (categories and tags) is decided after that.
 - **`featured:`** in `content/fragments/home.md` is `[mana-map]`.
+- **The portrait.** Export it black and white, around 1,400px wide, as webp
+  into `content/assets/`, then add `portrait:` and `portrait_alt:` to
+  `content/fragments/home.md`. The layout has not been seen with a real
+  photograph; look at it before releasing.
 - Open in the requirements and untouched here: the portrait, family privacy on
   the custom cards, Wizards' fan content policy, AI crawlers (`robots.txt`
   allows everything), typewritten scans, journal storage.
@@ -97,7 +112,8 @@ left them staged. `--allow-low-res` publishes them as they are.
 
 ## Things to weigh before building more
 
-- **The gallery is feature-complete for its purpose.** The next change there
+- **The public gallery is one picture at random** (December 2026); the grid
+  is the private curation tool. The next change to either
   should be driven by using it, not by an idea about it. A stretch of ten
   consecutive gallery commits once had four fixing bugs introduced by the
   three before.

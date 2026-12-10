@@ -19,6 +19,7 @@ than promised.
 """
 
 import argparse
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -43,40 +44,11 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
     put("sitemap", sitemap.render_sitemap(corpus))
     put("robots", sitemap.render_robots(corpus))
 
-    put("gallery", gallery.render_gallery(corpus, include_unpublished))
     images = gallery.load(include_unpublished)
-    # One page per run of a prompt, and a back-link from each take to it.
-    runs = gallery.series_groups(images)
-    member_of = {}
-    for key, members in runs.items():
-        put("series", gallery.render_series(corpus, key, members),
-            slug=gallery.series_slug(key))
-        for pos, m in enumerate(members, 1):
-            member_of[m["id"]] = (key, len(members), pos)
-    for image in images:
-        if image["id"] in member_of:
-            image["_series"] = member_of[image["id"]]
-
-    # PREVIOUS AND NEXT WALK THE RUN FIRST. The images are newest-first, which
-    # interleaves the takes of one prompt with everything made the same day;
-    # stepping from take 1 of 7 landed on an unrelated picture and the page
-    # said "1 of 7" on every one of them. The walk below keeps a run's takes
-    # adjacent, in the order its series page shows them, and then moves on.
-    walk = gallery.walk_order(images)
-    for n, image in enumerate(walk):
-        put("image",
-            gallery.render_image(corpus, image,
-                                 (walk[n - 1] if n else None,
-                                  walk[n + 1] if n + 1 < len(walk) else None)),
-            slug=gallery.slug_for(image))
-
-    # Only the published images are copied, so an unpublished one is not
-    # sitting on the server for anyone who guesses its filename.
-    for image in images:
-        for key in ("file", "thumb"):
-            src = gallery.IMAGES / image[key]
-            if src.exists():
-                out[f"gallery/images/{image[key]}"] = src.read_bytes()
+    if include_unpublished:
+        _plan_curation_gallery(corpus, images, put, out)
+    elif images:
+        _plan_public_gallery(images, put, out)
 
     for category in corpus.by_category():
         put("category", render.render_category_index(corpus, category),
@@ -114,9 +86,71 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
     shared = ROOT / "content" / "assets"
     if shared.is_dir():
         for path in sorted(p for p in shared.rglob("*") if p.is_file()):
+            # The gallery's script drives the curation grid and nothing a
+            # visitor is given, so the release does not carry it.
+            if path.name in gallery.SCRIPTS and not include_unpublished:
+                continue
             out[str(Path("assets") / path.relative_to(shared))] = path.read_bytes()
-    refuse_shadowed(out)
+    refuse_shadowed(out, preview=include_unpublished)
     return out
+
+
+def _plan_public_gallery(images, put, out):
+    """ONE PICTURE AT RANDOM. A finished page per published image, numbered
+    densely so the Worker can pick one with a single random integer, the count
+    it picks under, and the static page for wherever no Worker is choosing.
+
+    ONLY THE FILE EACH PAGE SHOWS IS COPIED. No thumbnails: nothing public
+    shows a small picture any more, and a directory of them would be the grid
+    by another route."""
+    labels = gallery.theme_labels()
+    order = gallery.one_order(images)
+    put("gallery", gallery.render_one(gallery.fixed_pick(images), labels))
+    for n, image in enumerate(order):
+        put("one", gallery.render_one(image, labels), n=n)
+    out[spec.path_for("one_count")] = (
+        json.dumps({"n": len(order)}) + "\n").encode("utf-8")
+    for image in order:
+        name = gallery._best_file(image)
+        out[f"gallery/images/{name}"] = (gallery.IMAGES / name).read_bytes()
+
+
+def _plan_curation_gallery(corpus, images, put, out):
+    """THE GRID, for `make preview` only: every image that is not archived,
+    with filters, series pages and a page per image. Never deployed."""
+    put("gallery", gallery.render_gallery(corpus, True))
+    # One page per run of a prompt, and a back-link from each take to it.
+    runs = gallery.series_groups(images)
+    member_of = {}
+    for key, members in runs.items():
+        put("series", gallery.render_series(corpus, key, members),
+            slug=gallery.series_slug(key))
+        for pos, m in enumerate(members, 1):
+            member_of[m["id"]] = (key, len(members), pos)
+    for image in images:
+        if image["id"] in member_of:
+            image["_series"] = member_of[image["id"]]
+
+    # PREVIOUS AND NEXT WALK THE RUN FIRST. The images are newest-first, which
+    # interleaves the takes of one prompt with everything made the same day;
+    # stepping from take 1 of 7 landed on an unrelated picture and the page
+    # said "1 of 7" on every one of them. The walk below keeps a run's takes
+    # adjacent, in the order its series page shows them, and then moves on.
+    walk = gallery.walk_order(images)
+    for n, image in enumerate(walk):
+        put("image",
+            gallery.render_image(corpus, image,
+                                 (walk[n - 1] if n else None,
+                                  walk[n + 1] if n + 1 < len(walk) else None)),
+            slug=gallery.slug_for(image))
+
+    # Only the published images are copied, so an unpublished one is not
+    # sitting on the server for anyone who guesses its filename.
+    for image in images:
+        for key in ("file", "thumb"):
+            src = gallery.IMAGES / image[key]
+            if src.exists():
+                out[f"gallery/images/{image[key]}"] = src.read_bytes()
 
 
 ESSAY_ASSET_DIRS = ("fig", "js", "data", "media")
@@ -157,12 +191,26 @@ def entry_files(entry):
     return sorted(found)
 
 
-def refuse_shadowed(pages):
+def refuse_shadowed(pages, preview=False):
     """No page may be written underneath a redirect. The Worker answers a
     moved address before it looks for a file, so such a page would be built,
-    committed, deployed and unreachable."""
+    committed, deployed and unreachable.
+
+    THE GALLERY IS THE SAME RULE WITH TWO HOLES IN IT. Everything below
+    /gallery/ redirects to /gallery/ except the picture files (GALLERY_OPEN)
+    and the one-image pages (GALLERY_PRIVATE), which the Worker reads itself.
+    A per-image page written into a release would be unreachable on the domain
+    and, worse, an address for a picture on the mirror. The preview build has
+    no Worker in front of it and keeps the grid, so it is exempt."""
+    top = spec.url_for("gallery")
     for rel in sorted(pages):
         url = "/" + rel
+        if (not preview and url.startswith(top) and url != top + "index.html"
+                and not url.startswith((spec.GALLERY_OPEN, spec.GALLERY_PRIVATE))):
+            raise content.ContentError(
+                f"{rel}: the public gallery is one picture at {top} and "
+                "nothing else. The Worker redirects every other address under "
+                "it, so this page could not be reached.")
         for old, new, how in spec.REDIRECTS:
             hit = (url == old + "index.html" if how == "exact"
                    else url.startswith(old))

@@ -66,6 +66,10 @@ SCHEMA = {
     "order":     ("str",  None),
     # The landing page's hand-set slots. Legal ONLY in fragments/home.md.
     "featured":  ("list", None),
+    # The landing page's photograph: a file under content/assets/, and the
+    # words that stand in for it. Also legal only in fragments/home.md.
+    "portrait":     ("str", None),
+    "portrait_alt": ("str", None),
     "updated":   ("date", None),
     "permalink": ("str",  None),
     "aliases":   ("list", None),
@@ -336,10 +340,11 @@ def validate(data, where, kind="essay"):
         if layout not in LAYOUTS:
             raise FrontMatterError(
                 f"{where}: layout {layout!r} is not one of {', '.join(LAYOUTS)}")
-    if "featured" in data:
-        raise FrontMatterError(
-            f"{where}: `featured` is the landing page's and is legal only in "
-            "content/fragments/home.md.")
+    for key in ("featured", "portrait", "portrait_alt"):
+        if key in data:
+            raise FrontMatterError(
+                f"{where}: `{key}` is the landing page's and is legal only in "
+                "content/fragments/home.md.")
 
     if data.get("scripts") and not data.get("fallback"):
         raise FrontMatterError(

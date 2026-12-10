@@ -95,14 +95,16 @@ def test_work_never_lists_staged_work(corpus, released, site):
             assert f'href="{entry.url}"' not in html, f"{entry.slug} leaked"
 
 
-def test_the_gallery_row_agrees_with_the_gallery_page(corpus):
-    """A row promising more pictures than the page behind it holds is a row
-    that lies. The archive has ~2,400 images; this must report the PUBLISHED
-    count, which is what the gallery page shows."""
-    published = len(gallery.load())
+def test_the_gallery_row_gives_no_count(corpus):
+    """The page it opens shows one picture and never says how many there are.
+    A row that did would be the first thing to tell a visitor the size of what
+    they are not being shown."""
     row = render._gallery_row()
-    assert f"{published} image" in row
+    assert f'<a href="{spec.url_for("gallery")}">Gallery</a>' in row
     assert 'data-mark="ai-generated"' in row
+    import re
+    assert not re.search(r"\d", re.sub(r"<[^>]+>", " ", row)), (
+        "the Work row counts the gallery")
 
 
 def test_work_says_nothing_about_what_is_finished(site):
@@ -184,32 +186,13 @@ def test_the_landing_page_has_one_h1(corpus):
         assert trace not in html
 
 
-def test_the_landing_page_shows_six_pictures_that_resolve(corpus):
-    """Six pictures, one per theme, each a link to a page the build writes, and
-    the same six on every build."""
-    import re
-    from sitegen import build
-    pages = build.plan(corpus)
-    html = pages["index.html"].decode("utf-8")
-    hrefs = re.findall(r'<a class="sm-strip-tile" href="([^"]+)"', html)
-    assert len(hrefs) == render.STRIP_SIZE
-    themes = []
-    for href in hrefs:
-        assert href.strip("/") + "/index.html" in pages, f"{href} is not built"
-        slug = href.strip("/").split("/")[-1]
-        image = next(i for i in gallery.load() if gallery.slug_for(i) == slug)
-        themes.append(image["theme"])
-    assert len(set(themes)) == len(themes), "two strip pictures share a theme"
-    assert render.strip_pick(gallery.load()) == render.strip_pick(gallery.load())
-
-
-def test_strip_pick_is_one_newest_per_biggest_theme():
-    imgs = [{"theme": t, "date": d, "file": f"{n}.webp"} for n, (t, d) in enumerate([
-        ("a", "2024-03-03"), ("b", "2024-03-02"), ("a", "2024-03-01"),
-        ("c", "2024-02-01"), ("b", "2024-01-01"), ("unsorted", "2024-05-01"),
-        ("a", "2023-01-01")])]
-    picks = render.strip_pick(imgs, size=2)
-    assert [(i["theme"], i["date"]) for i in picks] == [("a", "2024-03-03"), ("b", "2024-03-02")]
+def test_the_landing_page_shows_no_gallery_pictures(released, site):
+    """There was a strip of six thumbnails here. Six pictures in a row is a
+    small grid, and the gallery is one picture at a time."""
+    html = site["index.html"].decode("utf-8")
+    assert "/gallery/images/" not in html
+    assert "sm-strip" not in html
+    assert "sm-strip" not in site["site.css"].decode("utf-8")
 
 
 def test_the_nav_is_one_link_and_never_a_departure(site):
@@ -228,3 +211,61 @@ def test_the_404_page_offers_work_and_the_gallery(corpus):
     html = render.render_404(corpus)
     assert f'<a href="{spec.url_for("work")}">All work</a>' in html
     assert f'<a href="{spec.url_for("gallery")}">Gallery</a>' in html
+
+
+# ------------------------------------------------------------------ the portrait
+
+def _home_with(corpus, **meta):
+    home = corpus.fragments["home"]
+    return dataclasses.replace(corpus, fragments={
+        **corpus.fragments,
+        "home": dataclasses.replace(home, meta={**home.meta, **meta})})
+
+
+def test_no_portrait_means_no_figure_and_no_placeholder(corpus):
+    """The page waits for the photograph. Until fragments/home.md names one
+    there is nothing where it will go."""
+    bare = _home_with(corpus)
+    bare.fragments["home"].meta.pop("portrait", None)
+    html = render.render_home(bare)
+    assert "sm-portrait" not in html
+
+
+def test_the_portrait_leads_the_page_with_its_size_and_its_words(corpus):
+    """First thing on the page, above the name; dimensions read from the file
+    so the text does not jump as it loads; never lazy, because it is the first
+    screen. Any committed image stands in for the photograph here."""
+    from sitegen import _imgsize, chrome
+    name = "share-default.png"
+    w, h = _imgsize.size(content.ASSETS / name)
+    html = render.render_home(_home_with(
+        corpus, portrait=name, portrait_alt="Sean, in black & white."))
+    main = html.split("<main")[1]
+    assert main.index('class="sm-portrait"') < main.index("<h1 ")
+    tag = main.split('class="sm-portrait">')[1].split(">")[0]
+    assert f'src="/assets/{name}"' in tag
+    assert f'width="{w}" height="{h}"' in tag
+    assert f'alt="{chrome.esc("Sean, in black & white.")}"' in tag
+    assert "loading=" not in tag, "the first image on the page is lazy"
+
+
+def test_a_portrait_must_exist_and_must_be_described(tmp_path):
+    def frag(text):
+        path = tmp_path / "home.md"
+        path.write_text(text, encoding="utf-8")
+        return content._fragment(path)
+
+    with pytest.raises(content.ContentError, match="not a file under"):
+        frag("---\nportrait: no-such-photo.webp\nportrait_alt: x\n---\nhi\n")
+    with pytest.raises(content.ContentError, match="needs `portrait_alt`"):
+        frag("---\nportrait: share-default.png\n---\nhi\n")
+    with pytest.raises(content.ContentError, match="with no `portrait`"):
+        frag("---\nportrait_alt: words\n---\nhi\n")
+    ok = frag("---\nportrait: share-default.png\nportrait_alt: words\n---\nhi\n")
+    assert ok.meta["portrait"] == "share-default.png"
+
+    other = tmp_path / "work.md"
+    other.write_text("---\nportrait: share-default.png\nportrait_alt: w\n---\nhi\n",
+                     encoding="utf-8")
+    with pytest.raises(content.ContentError, match="legal only in home.md"):
+        content._fragment(other)

@@ -300,3 +300,31 @@ not ship a staged page's files.
 **Not done, deliberately:** the journal (no nav link until it has a post), the
 landing page's portrait and recently-updated list, hosted private staging, and
 the topic vocabulary.
+
+### The gallery became one picture at random
+
+Sean, 10 December 2026: a grid of every image "feels like AI slop"; nobody
+wants to browse another person's Midjourney portfolio. The gallery is an
+amuse-bouche instead: one image fills the page with its prompt and its tags,
+the visitor can ask for another, and they can never see the whole collection,
+search it, or choose where they go.
+
+What that decided:
+
+- **The server picks.** `make site` cannot be random and stay byte-identical,
+  and a script choosing from a list would ship the list. The build writes a
+  finished page per published image; the Worker returns one per request.
+- **No addresses.** The URL is always `/gallery/`. About 700 per-image and
+  series pages were removed and their addresses 301 to it. A picture cannot be
+  linked, bookmarked or stepped from.
+- **No count anywhere**, including the Work row. The size of the collection is
+  part of what is withheld.
+- **The landing strip of six thumbnails was removed**: six in a row is a small
+  grid.
+- **The grid was kept, privately.** Curation is clicking X on tiles in
+  `make preview`; the themes and facets still feed the words under each
+  picture.
+
+What it does not do: hide anything from someone who reads the public
+repository or the GitHub Pages mirror. The withholding is an editorial choice
+about what the page offers, not access control.

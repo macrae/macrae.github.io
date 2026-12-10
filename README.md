@@ -1,7 +1,7 @@
 # seanmacrae.com
 
-A hand-built portfolio: freeform pieces, essays, and a gallery of ~2,400
-Midjourney images that cluster themselves from the text of their own prompts. No
+A hand-built portfolio: freeform pieces, essays, and a gallery that shows one
+Midjourney image at random, with the prompt that made it. No
 framework, no CMS. `content/` is the source, `docs/` is the rendered site and is
 committed, and pushing to `main` deploys it to Cloudflare.
 
@@ -24,7 +24,9 @@ selectable — and **rescued 15 images that existed nowhere else** from the
 Wayback Machine. 119 media files, 11 MB, all dimension-checked.
 `migrate/MIGRATION.md` is the record.
 
-**A gallery** of Midjourney work. Its topics are not hand-tagged: the ~220
+**A gallery** of Midjourney work, shown one picture at a time: a visitor gets
+an image and its prompt, can ask for another, and never sees the collection.
+Behind it is a private curation grid whose topics are not hand-tagged: the ~220
 distinct prompts are embedded with a sentence transformer, clustered, and named
 only from words their members demonstrably share.
 

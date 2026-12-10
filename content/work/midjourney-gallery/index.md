@@ -25,7 +25,7 @@ The curation was by hand: 1,872 images were archived out, one click at a time.
 
 <a class="sm-depart-card" href="/gallery/">
 <strong>Open the gallery &#8594;</strong>
-<span>529 pictures, filtered by theme, year, subject, style and more.</span>
+<span>One picture at random, with the prompt that made it.</span>
 </a>
 
 The pipeline is open source, in the same repository as this site.

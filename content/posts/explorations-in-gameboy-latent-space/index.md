@@ -21,11 +21,6 @@ As a parent, finding a few moments of solitude can be challenging. But in these 
 
 I enjoy taking something familiar and well-known and casting it in a new light, and these Stable Diffusion models can transport me to new and unfamiliar contexts and perspectives with a single prompt. That’s why in this series, I have also included descriptions – written by myself – as an art critic examining each one on its visual merits and my emotional response to the piece.
 
-<a class="sm-depart-card" href="/gallery/#tag=gameboy">
-<strong>See all of these in the gallery &#8599;</strong>
-Every variant full size, with its prompt — filter by collection or tag, or run them as a slideshow.
-</a>
-
 ## Gameboy by IKEA
 
 This piece makes me feel excitement and anxiety, like staring down the barrel of a daunting – yet ultimately rewarding task. You know the kind, right? The “this-was-only-supposed-to-take-an-hour” three-hours later vibe? The level of detail is fantastic, with delicate lines and dense blocks of text and arrows creating a sense of narrative. This feels like a luxury brand because it has crafted a story within a single image, elevating beyond the assembly diagram into art.

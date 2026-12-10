@@ -59,15 +59,13 @@ def test_every_page_starts_with_a_skip_link_to_main(tree):
     assert checked >= 30
 
 
-def test_the_sitemap_lists_the_gallery(tree):
-    """668 gallery pages, each with an OpenGraph image, and the sitemap said
-    the site had 37 URLs."""
+def test_the_sitemap_lists_the_gallery_and_nothing_below_it(tree):
+    """One address. No picture has a page, so nothing under /gallery/ may be
+    listed: a sitemap of per-image URLs would be the collection, enumerated."""
     xml = (tree / "sitemap.xml").read_text(encoding="utf-8")
-    images = gallery.load()
-    assert images
-    assert spec.absolute(spec.url_for("gallery")) in xml
-    locs = set(re.findall(r"<loc>([^<]+)</loc>", xml))
-    for image in images:
-        assert spec.absolute(spec.url_for("image", slug=gallery.slug_for(image))) in locs
-    for key in gallery.series_groups(images):
-        assert spec.absolute(spec.url_for("series", slug=gallery.series_slug(key))) in locs
+    assert gallery.load()
+    top = spec.absolute(spec.url_for("gallery"))
+    locs = re.findall(r"<loc>([^<]+)</loc>", xml)
+    assert locs.count(top) == 1
+    assert [u for u in locs if u.startswith(top) and u != top] == []
+

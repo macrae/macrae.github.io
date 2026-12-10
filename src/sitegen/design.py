@@ -367,6 +367,43 @@ _CARDS = """
 }
 .sm-featured .sm-item:last-child { border-bottom: 0; }
 .sm-all-work { margin: 0 0 1rem; }
+
+/* The portrait leads the landing page, at the full reading measure. */
+.sm-portrait { margin: 0 0 2.5rem; }
+.sm-portrait img { display: block; width: 100%; height: auto; }
+
+/* RECENTLY UPDATED. A small table: what, a word-sized graphic of the last
+   twelve weeks, how many days, and when last. The graphic is twelve bars on
+   one fixed scale (a day is the same height in every row), drawn in the text
+   colour with no axis: the number beside it is the label. */
+.sm-recent { width: 100%; border-collapse: collapse; margin: 0; }
+.sm-recent caption {
+  caption-side: top; text-align: left; padding: 0.7rem 0 0.9rem;
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); color: var(--sm-ink-faint);
+}
+.sm-recent th, .sm-recent td {
+  padding: 0.55rem 0; border-bottom: 1px solid var(--sm-rule-soft);
+  vertical-align: baseline; text-align: left; font-weight: 400;
+}
+.sm-recent tr:last-child th, .sm-recent tr:last-child td { border-bottom: 0; }
+.sm-recent th { font-weight: 600; padding-right: 1rem; }
+.sm-recent th a { color: var(--sm-ink); text-decoration: none; }
+.sm-recent th a:hover { color: var(--sm-accent); text-decoration: underline; }
+.sm-recent td {
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); color: var(--sm-ink-soft);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.sm-recent td.sm-recent-spark { width: 1%; padding-right: 0.8rem; }
+.sm-recent td.sm-recent-n { width: 1%; text-align: right; padding-right: 1.2rem; }
+.sm-recent td.sm-recent-when { width: 1%; text-align: right; color: var(--sm-ink-faint); }
+.sm-spark { display: inline-block; vertical-align: baseline; overflow: visible; }
+.sm-spark rect { fill: var(--sm-ink-soft); }
+.sm-spark-base { stroke: var(--sm-rule); stroke-width: 1; }
+@media (max-width: 30rem) {
+  /* The date is the first thing to go on a phone: the bars already say when. */
+  .sm-recent td.sm-recent-when { display: none; }
+  .sm-recent td.sm-recent-n { padding-right: 0; }
+}
 .sm-all-work a { color: var(--sm-ink-soft); }
 .sm-essays { margin-top: 1.6rem; }
 /* A list directly under a page title, with no dateline between them to make
@@ -383,20 +420,60 @@ _CARDS = """
 .sm-piece-wide > *, .sm-piece-full > * { max-width: var(--sm-measure); }
 .sm-piece-wide > .sm-bleed, .sm-piece-full > .sm-bleed { max-width: none; }
 
-/* THE GALLERY, SHOWN. Six pictures under the featured work, one per theme, each a
-   link to its page. Square crops so the row is a row; the pictures' own
-   shapes are a click away. */
-.sm-strip {
-  display: grid; gap: 0.5rem; margin: 2.5rem 0 1.5rem;
-  grid-template-columns: repeat(6, 1fr);
+/* ONE AT RANDOM. The whole public gallery: a picture as large as the window
+   allows, the prompt that made it, a few words, and a way to ask for another.
+   The picture is sized against the VIEWPORT, not the column, so a tall one
+   is seen whole without scrolling; the words sit under it at reading width. */
+.sm-one { padding: 1.5rem 0 3rem; text-align: center; }
+.sm-one-kicker {
+  margin: 0 0 1.25rem; font-family: var(--sm-sans); font-size: var(--sm-text-sm);
+  font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--sm-ink-faint);
 }
-.sm-strip-tile { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 2px;
-                 background: var(--sm-paper-sunk); }
-.sm-strip-tile img { width: 100%; height: 100%; object-fit: cover; display: block;
-                     transition: opacity 0.18s ease-in-out; }
-.sm-strip-tile:hover img { opacity: 0.86; }
-@media (max-width: 40rem) {
-  .sm-strip { grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+.sm-one-figure { margin: 0; }
+.sm-one-figure img {
+  display: block; margin: 0 auto; width: auto; height: auto;
+  max-width: 100%; max-height: 78vh; border-radius: 2px;
+}
+.sm-one-words { max-width: 40rem; margin: 2rem auto 0; }
+.sm-one-prompt {
+  margin: 0; font-size: 1.3rem; line-height: 1.5; color: var(--sm-ink);
+  overflow-wrap: anywhere;
+}
+.sm-one-tags {
+  list-style: none; margin: 1.25rem 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.1rem;
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); color: var(--sm-ink-soft);
+}
+.sm-one-meta { margin: 1.25rem 0 0; }
+.sm-one-nav { margin: 2rem 0 0; font-family: var(--sm-sans); }
+.sm-one-again {
+  display: inline-block; padding: 0.6rem 1.4rem; border: 1px solid var(--sm-rule);
+  border-radius: 2px; color: var(--sm-ink); text-decoration: none;
+  letter-spacing: 0.04em;
+}
+.sm-one-again:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
+/* ON A WIDE WINDOW THE WORDS SIT BESIDE THE PICTURE, level with its top, so
+   the picture and its prompt are read together without scrolling. Two
+   columns and exactly three children: the figure spans both rows of the
+   first, the kicker and the words stack in the second. */
+@media (min-width: 62rem) {
+  .sm-one {
+    display: grid; text-align: left; align-items: start;
+    grid-template-columns: minmax(0, 1fr) 21rem; grid-template-rows: auto 1fr;
+    column-gap: 3rem; max-width: 92rem; margin: 0 auto; padding-top: 2.5rem;
+  }
+  .sm-one-figure { grid-column: 1; grid-row: 1 / span 2; }
+  .sm-one-figure img { max-height: 82vh; }
+  .sm-one-kicker { grid-column: 2; grid-row: 1; }
+  .sm-one-words { grid-column: 2; grid-row: 2; margin: 0; max-width: none; }
+  .sm-one-prompt { font-size: 1.15rem; }
+  .sm-one-tags { justify-content: flex-start; }
+}
+@media (max-width: 30rem) {
+  .sm-one { padding-top: 1rem; }
+  .sm-one-figure img { max-height: 70vh; }
+  .sm-one-prompt { font-size: 1.1rem; }
 }
 
 /* The gallery's provenance sentence, under the grid. Quiet, with a rule above
@@ -793,7 +870,7 @@ _PRINT = """
     --sm-rule: #bbb; --sm-rule-soft: #ddd; --sm-accent: #000; --sm-depart: #000;
   }
   body { font-size: 11pt; }
-  .sm-head, .sm-foot, .sm-nav, .sm-anchor, .sm-skip, .sm-strip,
+  .sm-head, .sm-foot, .sm-nav, .sm-anchor, .sm-skip, .sm-one-nav,
   .sm-read-next, .sm-pills, .sm-depart-card, .sm-all-work { display: none; }
   .sm-trim, .sm-wide, .sm-full { max-width: none; padding: 0; }
   a { color: inherit; text-decoration: none; }

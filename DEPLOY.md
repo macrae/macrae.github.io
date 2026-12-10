@@ -95,8 +95,7 @@ Both are optional, and the site works without them.
 Cloudflare's dashboard has per-path request analytics for any proxied domain,
 with **no client-side code**. That is what this uses. Cloudflare Web Analytics
 (referrers, Core Web Vitals) needs a beacon script on every page, which the
-site does not otherwise have — the only script is the gallery's, on gallery
-pages, with a `<noscript>` fallback. If you want it, add it deliberately in
+site does not otherwise have — no deployed page carries a script at all. If you want it, add it deliberately in
 `chrome.py`, not by pasting a snippet.
 
 ---

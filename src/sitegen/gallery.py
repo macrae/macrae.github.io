@@ -1,4 +1,17 @@
-"""The gallery: a few hundred images, filtered in the browser.
+"""The gallery.
+
+TWO GALLERIES COME OUT OF THIS FILE, and a visitor only ever meets the first.
+
+  PUBLIC   one picture at random: `render_one`. No grid, no filters, no
+           script, no address per picture. The build writes a page per
+           published image and the Worker hands out one per visit.
+  PREVIEW  the grid, the filters, the series and per-image pages, described
+           below. `make preview` only, never deployed: it is how the archive
+           is curated (tools/curate.py), and curation needs to see everything.
+
+The grid used to be the public page. A wall of five hundred generated pictures
+reads as slop however well it filters; one picture and its prompt reads as a
+choice. What follows describes the preview grid.
 
 A STATIC JSON INDEX, NOT THE DATABASE. Filtering happens instantly with no
 round trip, it works offline, and there is nothing running to break. D1 stays
@@ -14,6 +27,7 @@ real per-image pages, not an apology. With JavaScript off you can still browse
 every image, read every prompt, and follow every tag.
 """
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -397,6 +411,89 @@ def _collection_mark(images):
     if images and all(_mark(i) for i in images):
         return f'<p class="sm-meta sm-gallery-mark">{chrome.mark("ai-generated")}</p>'
     return ""
+
+
+# ------------------------------------------------------------ one at random
+
+# Which facet groups are worth a word under the picture. The rest (year,
+# shape, model version, aspect ratio) are how a grid is FILTERED, and there is
+# no grid: under one picture they are noise.
+ONE_TAG_GROUPS = ("tag", "subject", "material", "condition", "light", "style")
+
+
+def one_order(images):
+    """The published images in the order their pages are numbered: by id.
+
+    NOT BY DATE. The number is an address the Worker picks at random and
+    nobody else ever sees, so the only thing asked of the order is that it
+    does not depend on how the list arrived."""
+    return sorted(images, key=lambda i: i["id"])
+
+
+def fixed_pick(images):
+    """The one image the STATIC /gallery/ page shows: what a visitor gets where
+    there is no Worker to choose (the GitHub Pages mirror), or when it fails.
+
+    The lowest hash of the id, so it is arbitrary, the same on every build,
+    and does not move when an unrelated image is published or archived."""
+    if not images:
+        return None
+    return min(images, key=lambda i: (
+        hashlib.sha256(i["id"].encode("utf-8")).hexdigest(), i["id"]))
+
+
+def one_tags(image, labels=None):
+    """The words under the picture: its theme, then its hand tags and what the
+    lexicon found in its prompt. Plain words, in a fixed order, no duplicates."""
+    out = []
+    theme = image.get("theme")
+    if theme and theme != "unsorted":
+        out.append(theme_label(theme, labels))
+    found = facets.for_image(image)
+    for group in ONE_TAG_GROUPS:
+        for value in found.get(group, ()):
+            if value.lower() not in {o.lower() for o in out}:
+                out.append(value)
+    return out
+
+
+def render_one(image, labels=None):
+    """THE WHOLE PUBLIC GALLERY: one picture, its prompt, its tags, its mark,
+    and a way to ask for another.
+
+    NOTHING HERE LEADS ANYWHERE BUT BACK TO /gallery/. The tags are words and
+    not links, there is no previous or next, no count and no address for the
+    picture: the visitor gets a slice, never the collection. There is no
+    script either. "Another" is a plain link to the same address and the
+    Worker answers it with a different page.
+    """
+    prompt = image.get("prompt") or ""
+    alt = image.get("title") or clause(prompt, 120)
+    img = (f'<img src="{esc("/gallery/images/" + _best_file(image))}" '
+           f'alt="{esc(alt)}" width="{image["width"]}" height="{image["height"]}" '
+           f'decoding="async">')
+    tags = "".join(f"<li>{esc(t)}</li>" for t in one_tags(image, labels))
+    meta = []
+    if _mark(image):
+        meta.append(_mark(image))
+        meta.append(esc(_label(image["collection"])))
+    again = (f'<a class="sm-one-again" href="{esc(spec.url_for("gallery"))}">'
+             f'Another &rarr;</a>')
+    body = (
+        '<article class="sm-one">'
+        '<h1 class="sm-one-kicker">One at random</h1>'
+        f'<figure class="sm-one-figure">{img}</figure>'
+        '<div class="sm-one-words">'
+        + (f'<p class="sm-one-prompt">{esc(prompt)}</p>' if prompt else "")
+        + (f'<ul class="sm-one-tags">{tags}</ul>' if tags else "")
+        + (f'<p class="sm-meta sm-one-meta">{" &middot; ".join(meta)}</p>'
+           if meta else "")
+        + f'<p class="sm-one-nav">{again}</p>'
+        '</div></article>')
+    # The canonical address is /gallery/ on every one of these, and none of
+    # them names its picture in the head: no description, no share image.
+    return chrome.page(title="Gallery", body=body, current="gallery",
+                       url=spec.url_for("gallery"), wide="full")
 
 
 def render_gallery(corpus, include_unpublished=False):

@@ -271,7 +271,9 @@ def load(include_unpublished=False):
 
 # What a fragment may declare: its provenance, and (for the landing page) the
 # hand-set featured slots.
-FRAGMENT_KEYS = frozenset({"disclosure", "mark", "featured"})
+FRAGMENT_KEYS = frozenset({"disclosure", "mark", "featured",
+                           "portrait", "portrait_alt"})
+ASSETS = CONTENT / "assets"
 
 
 def _fragment(path):
@@ -293,8 +295,21 @@ def _fragment(path):
         raise ContentError(
             f"{path}: mark {meta['mark']!r} is not one an authored block may "
             f"carry ({', '.join(spec.AUTHORED_MARKS)})")
-    if "featured" in meta and path.stem != "home":
-        raise ContentError(f"{path}: `featured` is legal only in home.md")
+    for key in ("featured", "portrait", "portrait_alt"):
+        if key in meta and path.stem != "home":
+            raise ContentError(f"{path}: `{key}` is legal only in home.md")
+    if "portrait" in meta:
+        # A committed, pre-optimised file. The build resizes nothing.
+        if not (ASSETS / meta["portrait"]).is_file():
+            raise ContentError(
+                f"{path}: portrait names {meta['portrait']!r}, which is not a "
+                "file under content/assets/")
+        if not meta.get("portrait_alt", "").strip():
+            raise ContentError(
+                f"{path}: a portrait needs `portrait_alt`. It is the one "
+                "picture on the page that is not decoration.")
+    elif "portrait_alt" in meta:
+        raise ContentError(f"{path}: `portrait_alt` with no `portrait`")
     return Fragment(meta=meta, body=body)
 
 

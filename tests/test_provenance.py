@@ -273,20 +273,20 @@ def test_the_gallery_states_its_provenance_from_the_records(corpus):
 
 def test_the_gallery_page_carries_its_mark_beside_the_title(site):
     html = site["gallery/index.html"].decode("utf-8")
-    head = html.split('class="sm-grid"')[0]
-    assert "<h1" in head and 'data-mark="ai-generated"' in head
+    main = html.split("<main")[1].split("</main>")[0]
+    assert "<h1" in main and 'data-mark="ai-generated"' in main
 
 
 def test_a_generated_picture_shows_its_mark_its_tool_and_its_prompt(corpus):
     """What `AI-generated` promises: the prompt is shown and the tool is named.
-    Held on the picture's own page, for every published picture."""
+    Held on the page a visitor is given, for every published picture."""
     images = gallery.load()
     checked = 0
     for image in images:
         if image.get("collection") not in gallery.GENERATED_COLLECTIONS:
             continue
-        html = render.gallery.render_image(corpus, image, (None, None))
-        top = html.split("<figure")[0]
+        html = render.gallery.render_one(image)
+        top = html.split("<main")[1].split("</main>")[0]
         assert 'data-mark="ai-generated"' in top, image["id"]
         assert gallery._label(image["collection"]) in top, image["id"]
         assert image.get("prompt"), f"{image['id']} is marked generated with no prompt"
@@ -295,7 +295,8 @@ def test_a_generated_picture_shows_its_mark_its_tool_and_its_prompt(corpus):
     assert checked >= 1
 
     photo = dict(images[0], collection="photographs")
-    assert "data-mark" not in render.gallery.render_image(corpus, photo, (None, None))
+    assert "data-mark" not in render.gallery.render_one(photo)
+    assert "sm-one-meta" not in render.gallery.render_one(photo), "an empty mark line"
 
 
 # ------------------------------------------------- the landing page's own claim
@@ -306,7 +307,7 @@ def test_the_landing_page_marks_its_introduction(corpus):
     html = render.render_home(corpus)
     intro = html.index('class="sm-prose sm-intro"')
     mark = html.index(f'data-mark="{home.meta["mark"]}"')
-    after = html.index('class="sm-strip"')
+    after = html.index("</main>")
     assert intro < mark < after, "the mark is not with the introduction"
 
 
@@ -323,7 +324,7 @@ def test_a_fragment_may_declare_only_its_provenance_and_its_slots():
     """A fragment is a block inside a generated page, not a page. Letting it set
     `title` or `noindex` would make it pretend otherwise."""
     keys = content.FRAGMENT_KEYS
-    assert keys == {"disclosure", "mark", "featured"}
+    assert keys == {"disclosure", "mark", "featured", "portrait", "portrait_alt"}
     with pytest.raises(frontmatter.FrontMatterError, match="may only declare"):
         frontmatter.parse_keys("---\ntitle: Nope\n---\nbody\n", "f", keys)
     meta, body = frontmatter.parse_keys(

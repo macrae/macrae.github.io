@@ -14,38 +14,26 @@ from sitegen import build, chrome, design, facets, gallery, spec
 
 @pytest.fixture(scope="module")
 def tree(request):
+    """THE CURATION GRID: the preview build, which is the only place the grid,
+    the series pages and the per-image pages exist. Never deployed. The public
+    gallery is one picture at random and is held in test_gallery_one.py."""
     from sitegen import content
     root = pathlib.Path(tempfile.mkdtemp())
-    build.write(build.plan(content.load()), root=root)
+    build.write(build.plan(content.load(include_unpublished=True),
+                           include_unpublished=True), root=root)
     yield root
     shutil.rmtree(root)
 
 
+SHOWN = dict(include_unpublished=True)     # what the grid holds
+
+
 def test_published_images_render_as_tiles(tree):
-    images = gallery.load()
+    images = gallery.load(**SHOWN)
     assert len(images) >= 10, f"only {len(images)} published images to test with"
     html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
     tiles = re.findall(r'class="sm-tile"', html)
     assert len(tiles) == len(images), f"{len(tiles)} tiles for {len(images)} images"
-
-
-def test_an_unpublished_image_is_absent_from_the_page_AND_from_disk(tree):
-    """A staged image must not be sitting on the server for anyone who guesses
-    its filename. The page not linking to it is not enough."""
-    raw = json.loads(gallery.INDEX.read_text(encoding="utf-8"))["images"]
-    unpublished = [i for i in raw if i.get("status") != "published"]
-    html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
-    checked = 0
-    for image in unpublished:
-        assert image["file"] not in html, f"{image['file']} leaked into the page"
-        assert not (tree / "gallery" / "images" / image["file"]).exists(), (
-            f"{image['file']} was copied to the server despite being "
-            f"{image['status']}")
-        checked += 1
-    # Deliberately no floor: everything may legitimately be published. The
-    # assertions above are what matter, and they are vacuous only when there is
-    # genuinely nothing unpublished.
-    assert checked >= 0
 
 
 def test_every_published_image_has_both_its_files(tree):
@@ -208,7 +196,7 @@ def test_a_published_image_has_its_full_size_generated():
 def test_a_series_page_holds_every_take(tree):
     """A prompt re-run is the artifact, so its page must show the whole run,
     not a sample of it."""
-    images = gallery.load()
+    images = gallery.load(**SHOWN)
     runs = gallery.series_groups(images)
     if not runs:
         pytest.skip("no multi-take runs among the published images")
@@ -270,7 +258,7 @@ def test_every_tile_carries_the_id_curation_needs(tree):
     html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
     tiles = re.findall(r'<div class="sm-tile"[^>]*>', html)
     assert tiles, "no tiles rendered"
-    known = {i["id"] for i in gallery.load()}
+    known = {i["id"] for i in gallery.load(**SHOWN)}
     checked = 0
     for tag in tiles:
         m = re.search(r'data-id="([^"]+)"', tag)

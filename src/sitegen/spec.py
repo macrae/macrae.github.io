@@ -88,6 +88,14 @@ REDIRECTS = (
     ("/about/",    "/",      "all"),
 )
 
+# THE GALLERY'S ADDRESSES. Everything below /gallery/ redirects to /gallery/
+# except the picture files; the Worker carries a copy of both prefixes and a
+# test holds it to these. GALLERY_PRIVATE is where the one-image pages live:
+# the Worker reads them through its assets binding and refuses to serve them
+# by address, so no picture has a URL anyone can hold.
+GALLERY_OPEN = "/gallery/images/"
+GALLERY_PRIVATE = "/gallery/_one/"
+
 # ---------------------------------------------------------------- page kinds
 
 # (kind, output path template, source)
@@ -116,7 +124,20 @@ PAGE_KINDS = (
     # prompt, job id) and never touches the curated half (status, title,
     # tags, collection). Same split as everywhere else, one file rather than
     # two, because an image's facts and its curation are one row.
+    #
+    # THE PUBLIC GALLERY IS ONE PICTURE AT RANDOM. A visitor is shown a
+    # single image with its prompt and can ask for another; they are never
+    # shown the collection, cannot search it and cannot choose where they go.
+    # The build writes one finished page per published image under
+    # GALLERY_PRIVATE and the Worker answers /gallery/ with one of them, picked
+    # per request. `gallery` itself is the same page for one fixed image: what
+    # the GitHub Pages mirror shows, and what the Worker falls back to.
     ("gallery",    "gallery/index.html",               "generated"),
+    ("one",        "gallery/_one/{n}.html",            "generated"),
+    ("one_count",  "gallery/_one/count.json",          "generated"),
+    # PREVIEW ONLY from here down. The grid, the per-image pages and the
+    # series pages are how the archive is curated (`make preview`,
+    # tools/curate.py); the release build writes none of them.
     ("image",      "gallery/{slug}/index.html",        "generated"),
     # A SERIES IS THE ARTIFACT. This archive was made by re-running one
     # prompt to see what the model does differently, so the interesting
