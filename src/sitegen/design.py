@@ -118,6 +118,8 @@ body {
 
 .sm-trim { max-width: var(--sm-measure); margin: 0 auto; padding: 0 1.5rem; }
 .sm-wide { max-width: var(--sm-wide);    margin: 0 auto; padding: 0 1.5rem; }
+/* A piece that asked for the whole window. No maximum: it lays itself out. */
+.sm-full { margin: 0 auto; padding: 0 1.5rem; }
 
 a { color: var(--sm-accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 a:hover { color: var(--sm-accent-soft); }
@@ -214,6 +216,14 @@ _PROSE = """
 }
 .sm-dateline a { color: var(--sm-ink-soft); text-decoration: none; }
 .sm-dateline a:hover { color: var(--sm-accent); }
+
+/* THE PROVENANCE MARK. It rides in the dateline and in list rows, in their
+   small capitals, one step darker than the date beside it: it is a statement
+   about the piece and should be findable, and it is not a badge. No box, no
+   colour, no icon. */
+.sm-mark { color: var(--sm-ink-soft); white-space: nowrap; }
+.sm-mark a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--sm-rule); }
+.sm-mark a:hover { color: var(--sm-accent); border-color: var(--sm-accent); }
 
 .sm-lede { font-size: 1.24rem; line-height: 1.5; color: var(--sm-ink-soft); margin: 0 0 2.5rem; }
 
@@ -319,21 +329,17 @@ _CARDS = """
 }
 .sm-pills a:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
 
-/* The hand-off card for Mana Map. It is a departure to another site and
-   another visual world, so it is drawn as a card you leave through. */
+/* A hand-off card: a link out of the page it is on, drawn as a card you
+   leave through. Authored pages use it (the gallery piece, the Game Boy
+   essay). */
 .sm-depart-card {
   display: block; border: 1px solid var(--sm-rule); border-left: 3px solid var(--sm-depart);
   padding: 1.2rem 1.4rem; margin: 2rem 0; text-decoration: none; color: inherit;
   background: var(--sm-paper-sunk);
 }
-/* WHAT AN ESSAY HANDS A STRANGER. Both sit OUTSIDE the <article>, after the
-   colophon, because neither is part of the piece: they exist because someone
-   arriving from a search result finished the essay and found only the exit. */
-.sm-byline {
-  border-top: 1px solid var(--sm-rule); margin-top: 3rem; padding-top: 1.2rem;
-  font-family: var(--sm-sans); font-size: var(--sm-text-md); color: var(--sm-ink-soft);
-  max-width: var(--sm-measure);
-}
+/* WHAT AN ESSAY HANDS A STRANGER. It sits OUTSIDE the <article> because it is
+   not part of the piece: it exists because someone arriving from a search
+   result finished the essay and found only the exit. */
 .sm-read-next { margin-top: 2.5rem; max-width: var(--sm-measure); }
 .sm-read-next ul { list-style: none; padding: 0; margin: 0; }
 .sm-read-next li {
@@ -348,47 +354,40 @@ _CARDS = """
   margin-top: 0.15rem;
 }
 
-/* THE THREE DOORS on the landing page. A grid rather than a list because the
-   three sections are peers -- a list makes the first one the default, which is
-   how Writing came to outrank a gallery that was not linked from here at all.
-   `minmax(min(220px, 100%), 1fr)` and not a bare minimum: a bare one cannot
-   shrink below its floor, and the cards then hang off a narrow screen. */
-.sm-doors {
-  display: grid; gap: 1px; margin: 2.5rem 0 3.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  background: var(--sm-rule); border: 1px solid var(--sm-rule);
-}
-.sm-door {
-  display: block; padding: 1.25rem 1.3rem 1.4rem; text-decoration: none;
-  background: var(--sm-paper); color: inherit;
-}
-.sm-door:hover { background: var(--sm-paper-sunk); }
-.sm-door strong {
-  display: block; font-size: var(--sm-text-lg); color: var(--sm-ink);
-  letter-spacing: 0.02em;
-}
-.sm-door-count {
-  display: block; font-family: var(--sm-sans); font-size: var(--sm-text-xs);
-  text-transform: uppercase; letter-spacing: var(--sm-track-label);
-  color: var(--sm-accent); margin: 0.15rem 0 0.5rem;
-}
-.sm-door-blurb {
-  display: block; font-family: var(--sm-sans); font-size: var(--sm-text-sm);
-  line-height: 1.5; color: var(--sm-ink-soft);
-}
-
 /* The landing page's opening statement. Wider measure than body prose and a
    touch larger: it is a masthead, not a paragraph of an essay. */
 .sm-intro { font-size: var(--sm-text-lg); }
 .sm-intro p:first-child { margin-top: 0; }
-.sm-home-title { margin-bottom: 0.3rem; }
-.sm-standfirst { margin-bottom: 2rem; }
+.sm-home-title { margin-bottom: 1.6rem; }
+.sm-intro-mark { margin: 1.2rem 0 0; }
+/* The hand-set slots. Rows like the Work list, set off by rules above and
+   below so they read as chosen. */
+.sm-featured {
+  margin: 3rem 0 0; padding: 1.6rem 0 0; border-top: 1px solid var(--sm-rule);
+}
+.sm-featured .sm-item:last-child { border-bottom: 0; }
+.sm-all-work { margin: 0 0 1rem; }
+.sm-all-work a { color: var(--sm-ink-soft); }
+.sm-essays { margin-top: 1.6rem; }
+/* A list directly under a page title, with no dateline between them to make
+   the gap. */
+.sm-title + .sm-list { margin-top: 2rem; }
+/* A piece's pages, listed on the piece: chapters, sections of a report. */
+.sm-contents { margin: 3rem 0 0; padding: 1.2rem 0 0 1.4rem; border-top: 1px solid var(--sm-rule); }
+.sm-contents li + li { margin-top: 0.5em; }
+.sm-contents a { text-decoration: none; }
+.sm-contents a:hover { text-decoration: underline; }
+.sm-page-nav { margin: 3rem 0 0; padding-top: 1rem; border-top: 1px solid var(--sm-rule); }
+/* A piece wider than the reading measure keeps its title and its prose at the
+   measure; only what the piece itself makes wide goes wide. */
+.sm-piece-wide > *, .sm-piece-full > * { max-width: var(--sm-measure); }
+.sm-piece-wide > .sm-bleed, .sm-piece-full > .sm-bleed { max-width: none; }
 
-/* THE GALLERY, SHOWN. Six pictures under the doors, one per theme, each a
+/* THE GALLERY, SHOWN. Six pictures under the featured work, one per theme, each a
    link to its page. Square crops so the row is a row; the pictures' own
    shapes are a click away. */
 .sm-strip {
-  display: grid; gap: 0.5rem; margin: -2rem 0 3.5rem;
+  display: grid; gap: 0.5rem; margin: 2.5rem 0 1.5rem;
   grid-template-columns: repeat(6, 1fr);
 }
 .sm-strip-tile { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 2px;
@@ -400,9 +399,9 @@ _CARDS = """
   .sm-strip { grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
 }
 
-/* The provenance note that closes an article. Quiet, but a rule above it so it
-   reads as a separate statement about the page rather than a last paragraph of
-   it -- a disclosure folded into the prose is a disclosure nobody sees. */
+/* The gallery's provenance sentence, under the grid. Quiet, with a rule above
+   it so it reads as a statement about the page. (Authored pages carry their
+   mark beside the title instead: see .sm-mark.) */
 .sm-disclosure {
   border-top: 1px solid var(--sm-rule); margin-top: 3rem; padding-top: 1rem;
   font-family: var(--sm-sans); font-size: var(--sm-text-sm); color: var(--sm-ink-faint);
@@ -795,8 +794,8 @@ _PRINT = """
   }
   body { font-size: 11pt; }
   .sm-head, .sm-foot, .sm-nav, .sm-anchor, .sm-skip, .sm-strip,
-  .sm-read-next, .sm-byline, .sm-pills, .sm-depart-card, .sm-doors { display: none; }
-  .sm-trim, .sm-wide { max-width: none; padding: 0; }
+  .sm-read-next, .sm-pills, .sm-depart-card, .sm-all-work { display: none; }
+  .sm-trim, .sm-wide, .sm-full { max-width: none; padding: 0; }
   a { color: inherit; text-decoration: none; }
   /* A printed page cannot be clicked, so an external link must say where it
      went. Internal ones resolve against the site and are left alone. */

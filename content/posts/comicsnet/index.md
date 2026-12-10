@@ -13,6 +13,7 @@ summary: "Why teach a neural network to reason about comic books at all. The fas
 category: machine-learning
 tags: [comics, fast-ai]
 disclosure: [summary]
+mark: no-ai
 ---
 
 ## Motivation

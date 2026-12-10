@@ -7,6 +7,7 @@ summary: "Four years of Midjourney prompts, curated down from 2,400 images to 52
 category: machine-learning
 tags: [generative, latent-space]
 disclosure: [prose]
+mark: ai-assisted
 ---
 
 The gallery is an archive of text-to-image experiments, run between 2022 and

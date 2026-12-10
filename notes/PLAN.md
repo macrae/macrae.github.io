@@ -1,30 +1,55 @@
 # Where things stand
 
-Read this second, after `CLAUDE.md`. Numbers measured 2026-10-02.
+Read this second, after `CLAUDE.md`. Updated 2026-12-10.
 
 ## State
 
 ```
 site        built, validated, tests green
-            serves at macrae.github.io (GitHub Pages, from main /docs)
-            seanmacrae.com STILL SERVES WORDPRESS from Bluehost
-            Worker + wrangler.toml ready; cutover not started
+            seanmacrae.com serves it from Cloudflare (hosting and registrar)
+            macrae.github.io is a mirror
 
-mana-map    manamap.seanmacrae.com  -- DOWN: GitHub redirects to it, and the
-            name has no DNS record yet. DEPLOY.md phase 0, step 1.
+shape       a portfolio since December 2026: home, Work, and nothing else
+            in the nav. See "The portfolio turn" in notes/decisions.md.
 
-essays      12 migrated, permalinks intact, 102 equations recovered as LaTeX
-projects     1 (mana-map)
-landing     three doors, content/fragments/home.md written
-
-gallery     2,431 records
-             529 published   <- what the live site shows (since 2026-10-19)
-              30 staged      <- the 256px grid quadrants, under the publish floor
-           1,872 archived    <- curated out by hand
-            25 themes, every one labelled; the names are PROPOSED, see below
-            fit on 220 prompts / 566 kept images, k=30
-projects     3 (mana-map, comics-classifier, midjourney-gallery)
+pieces       3 under /work/  (mana-map, comics-classifier, midjourney-gallery)
+essays      11 published, permalinks intact; summaries hidden until rewritten
+gallery     2,431 records; 529 published, 30 staged, 1,872 archived
+            25 themes, labelled; the names are PROPOSED, see below
+journal     not built
 ```
+
+## The portfolio roadmap
+
+From Sean's requirements. Steps 1 and the structural half of 2 are done.
+
+1. Requirements. Done.
+2. Design skeleton. **Navigation, provenance marks and the freeform piece kind
+   are built.** Still open: the landing layout (portrait, featured, recently
+   updated), visual direction, and the decisions listed below.
+3. Foundation: hosted private staging; the old posts sorted.
+4. Launch: landing page with portrait and paragraph; ManaMap as the lead piece.
+5. Journal: the post format and the capture pipeline.
+6. The Vampire of Cabo San Jose, in parts (pages of a piece are ready for it).
+7. Self-hosted model.
+
+### Waiting on Sean
+
+- **The landing paragraph** uses "card embeddings" and "latent space of
+  diffusion models"; the requirements ask for no jargon there.
+- **Two rows for one gallery on Work.** "The Gallery" is the audit-drafted
+  write-up at `/work/midjourney-gallery/`; "Gallery" is the generated row that
+  opens the pictures. Rewrite, retitle or drop the write-up.
+- **The standing piece on how the site uses AI.** Write it as a piece, then set
+  `spec.PROVENANCE_PIECE` to its slug.
+- **Eleven summaries.** Each essay's is hidden while it is flagged `summary`.
+  Write one, remove the flag, it appears. Or leave them hidden.
+- **Old posts: keep, rework or drop**, one by one. The topic vocabulary
+  (categories and tags) is decided after that.
+- **`featured:`** in `content/fragments/home.md` is `[mana-map]`.
+- Open in the requirements and untouched here: the portrait, family privacy on
+  the custom cards, Wizards' fan content policy, AI crawlers (`robots.txt`
+  allows everything), typewritten scans, journal storage.
 
 ## Done in the October 2026 audit
 
@@ -38,43 +63,20 @@ the last section of `notes/decisions.md`. Still waiting on Sean:
   `--rename-only` if a slug changes, `make site`.
 - **Forty images with no alt text**, listed in `notes/alt-text-review.md`.
   Screenshots of training output that need the author's eye.
-- **Two project pages and a standfirst drafted by the audit**, each declared
-  `disclosure: [prose]`: `content/projects/comics-classifier/`,
-  `content/projects/midjourney-gallery/`, and `standfirst:` in the About
-  front matter. Rewrite in your own words and flip the declaration.
-- **The About page's own disclosure.** The page that carries the honesty
-  manifesto declares its prose machine-edited. Rewrite by hand and declare
-  `[]`, or leave it; the audit only flagged it.
+- **Two pieces drafted by the audit**, each `mark: ai-assisted`:
+  `content/work/comics-classifier/` and `content/work/midjourney-gallery/`.
+  Rewrite in your own words and change the mark and `disclosure` together.
 
-## Next, in the order it costs you
+## Carried over from before
 
-### 1. The cutover — `DEPLOY.md`
-
-Four phases after the prep, and the runbook is there in full. The parts that need your
-logins, in order:
-
-```
-0  Bluehost DNS: add CNAME manamap -> macrae.github.io  (Mana Map comes back)
-   wp-admin: take the WXR export                        (unrecoverable later)
-1  Cloudflare: add the domain, delete the mail records (nobody uses
-   @seanmacrae.com); Bluehost: switch nameservers
-2  wrangler login, delete the old A/www records, make deploy, add CI secrets
-3  Cloudflare Registrar: transfer the domain (unlock + EPP code at Bluehost)
-4  only then: cancel Bluehost
-```
-
-Everything on the repo side is done: the Worker serves `docs/` with
-directory indexes, a real 404, and 301s for `www`, WordPress's `/feed/` and
-`/mana-map`; CI deploys on push once the secrets exist.
-
-### 2. Confirm the theme names
+### Confirm the theme names
 
 Done as a proposal: all 25 themes carry a label (see above). The remaining
 decision is whether the names are right, which only the person who wrote the
 prompts can say. `make themes-report` scores the six the tool named; the
 other nineteen are labels, not claims.
 
-### 3. Publish the thirty 256px images, or not
+### Publish the thirty 256px images, or not
 
 They are under the 512px floor and `tools/gallery_publish.py --skip-low-res`
 left them staged. `--allow-low-res` publishes them as they are.

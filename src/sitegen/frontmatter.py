@@ -53,22 +53,24 @@ SCHEMA = {
     # tags, which index writing only. An empty list is a real answer and the
     # strongest claim the site makes; absence is not an answer at all.
     "disclosure": ("list", "published"),
+    # THE PROVENANCE MARK, one of spec.MARKS. Required to publish on every
+    # authored kind for the same reason: a page nobody decided about must not
+    # be published as though somebody had.
+    "mark":       ("str",  "published"),
 
     # optional
-    # ONE LINE ABOUT THE AUTHOR, and only the About page carries it. It renders
-    # in the footer of every essay, so it lives in exactly one file: a bio
-    # copy-pasted into a template is a bio that gets updated in one place and
-    # not the other. A test holds the rendered essays to it.
-    "bio":       ("str",  None),
-    # The landing page's one-line answer to "who is this", under the h1. Same
-    # rule as `bio`: the About page carries it, so it exists once.
-    "standfirst": ("str", None),
+    # How much of the screen a PIECE takes: prose (the reading measure), wide,
+    # or full. A piece is freeform and a visualization may want the window.
+    "layout":    ("str",  None),
+    # Where a PAGE OF A PIECE falls among its siblings: a whole number.
+    "order":     ("str",  None),
+    # The landing page's hand-set slots. Legal ONLY in fragments/home.md.
+    "featured":  ("list", None),
     "updated":   ("date", None),
     "permalink": ("str",  None),
     "aliases":   ("list", None),
     "hero":      ("str",  None),
     "hero_alt":  ("str",  None),
-    "feed":      ("bool", None),
     "noindex":   ("bool", None),
 
     # the interactive opt-in. `fallback` is not optional in the presence of
@@ -92,7 +94,18 @@ SCHEMA = {
     "captured":      ("str",  None),
 }
 
-DEFAULTS = {"feed": True, "noindex": False}
+DEFAULTS = {"noindex": False}
+LAYOUTS = ("prose", "wide", "full")
+
+# THE WRITING TAXONOMY IS REQUIRED OF ESSAYS AND OF NOTHING ELSE. A piece is
+# freeform: it may be three paragraphs and some links, and demanding a summary,
+# a category and tags of it is demanding a template. A piece that DOES carry
+# tags has them held to the same closed vocabulary, because by_tag() indexes
+# every entry.
+CURATED_KINDS = ("essay",)
+# Keys that are required to publish whatever the kind.
+EVERY_KIND = ("disclosure", "mark")
+
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -231,16 +244,10 @@ def validate(data, where, kind="essay"):
     for key, (_, required) in SCHEMA.items():
         if required == "always" and key not in data:
             raise FrontMatterError(f"{where}: missing required key {key!r}")
-        # THE CURATION KEYS ARE THE WRITING TAXONOMY, and a standalone page is
-        # not in it. Demanding a `category` on the About page would mean filing
-        # it under Machine Learning or Practice to satisfy a check -- an inert
-        # lie in front matter, which is exactly what a closed vocabulary is for
-        # preventing. Essays and projects are unchanged: both carry tags, and
-        # by_tag() indexes both.
-        # `disclosure` is required on every authored kind; the curation keys
-        # are not. See the note in spec.DISCLOSURES.
-        if (required == "published" and key != "disclosure"
-                and kind not in ("essay", "project")):
+        # See CURATED_KINDS. `disclosure` and `mark` are required on every
+        # authored kind; the curation keys are required of essays only.
+        if (required == "published" and key not in EVERY_KIND
+                and kind not in CURATED_KINDS):
             continue
         if required == "published" and status == "published" and key not in data:
             raise FrontMatterError(
@@ -248,13 +255,11 @@ def validate(data, where, kind="essay"):
                 "without it; a published one may not — that is what makes "
                 "curation a decision rather than an omission.")
 
-    # Scoped for the same reason as the loop above: the category and tag
-    # vocabularies index WRITING. A standalone page carries neither, and there
-    # is nowhere for either to appear -- by_category() reads essays, by_tag()
-    # reads all_entries, and About is in neither.
-    if status == "published" and kind in ("essay", "project"):
+    # Required of an essay; checked on anything that carries one. A piece may
+    # go without a category, but may not invent one.
+    if status == "published":
         cat = data.get("category")
-        if cat not in spec.CATEGORIES:
+        if (cat is not None or kind in CURATED_KINDS) and cat not in spec.CATEGORIES:
             raise FrontMatterError(
                 f"{where}: category {cat!r} is not in the closed vocabulary "
                 f"({', '.join(spec.CATEGORIES)}). Add it to spec.CATEGORIES "
@@ -281,6 +286,60 @@ def validate(data, where, kind="essay"):
                     "so a typo cannot quietly weaken a disclosure.")
         if len(set(declared)) != len(declared):
             raise FrontMatterError(f"{where}: `disclosure` repeats a value")
+
+        mark = data.get("mark")
+        if mark not in spec.MARKS:
+            raise FrontMatterError(
+                f"{where}: mark {mark!r} is not in spec.MARKS "
+                f"({', '.join(spec.MARKS)}).")
+        if mark not in spec.AUTHORED_MARKS:
+            raise FrontMatterError(
+                f"{where}: an authored page cannot be marked {mark!r}. That "
+                "mark promises the prompt is shown and the tool named, and "
+                "front matter has nowhere to hold either. See "
+                "spec.AUTHORED_MARKS.")
+        # THE MARK IS THE CLAIM AND `disclosure` IS THE EVIDENCE, and the two
+        # are refused when they disagree -- in both directions, so a page
+        # cannot claim more than its record nor confess less.
+        assisted = "prose" in declared
+        if assisted and mark != "ai-assisted":
+            raise FrontMatterError(
+                f"{where}: mark is {mark!r} but `disclosure` lists `prose`. "
+                "Prose a model drafted or edited is `mark: ai-assisted`.")
+        if mark == "ai-assisted" and not assisted:
+            raise FrontMatterError(
+                f"{where}: mark is 'ai-assisted' but `disclosure` does not "
+                "list `prose`. Say which, in both places.")
+
+    # A PAGE OF A PIECE is placed by `order` and by nothing else. It is not in
+    # by_tag() or by_category(), so a tag on it would link into a void.
+    if kind == "piece_page":
+        if not re.fullmatch(r"\d+", str(data.get("order", ""))):
+            raise FrontMatterError(
+                f"{where}: a page of a piece needs `order`, a whole number "
+                "that places it among the piece's other pages.")
+        for key in ("category", "tags"):
+            if key in data:
+                raise FrontMatterError(
+                    f"{where}: a page of a piece carries no `{key}`; put it "
+                    "on the piece.")
+    elif "order" in data:
+        raise FrontMatterError(
+            f"{where}: `order` belongs to a page of a piece.")
+
+    layout = data.get("layout")
+    if layout is not None:
+        if kind not in ("piece", "piece_page"):
+            raise FrontMatterError(
+                f"{where}: `layout` belongs to a piece; an {kind} is set at the "
+                "reading measure.")
+        if layout not in LAYOUTS:
+            raise FrontMatterError(
+                f"{where}: layout {layout!r} is not one of {', '.join(LAYOUTS)}")
+    if "featured" in data:
+        raise FrontMatterError(
+            f"{where}: `featured` is the landing page's and is legal only in "
+            "content/fragments/home.md.")
 
     if data.get("scripts") and not data.get("fallback"):
         raise FrontMatterError(

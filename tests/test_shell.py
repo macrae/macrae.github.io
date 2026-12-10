@@ -71,20 +71,3 @@ def test_the_sitemap_lists_the_gallery(tree):
         assert spec.absolute(spec.url_for("image", slug=gallery.slug_for(image))) in locs
     for key in gallery.series_groups(images):
         assert spec.absolute(spec.url_for("series", slug=gallery.series_slug(key))) in locs
-
-
-def test_feed_entries_carry_no_relative_urls(tree):
-    """56 images in the feed were `src="media/..."`: the migrated essays keep
-    their galleries as raw HTML, which the Markdown asset hook never saw. A
-    feed reader resolves those against nothing."""
-    xml = (tree / "feed.xml").read_text(encoding="utf-8")
-    import html as _html
-    bodies = re.findall(r'<content type="html">(.*?)</content>', xml, re.S)
-    assert len(bodies) >= 5
-    checked = 0
-    for body in bodies:
-        for attr, url in re.findall(r'\b(src|href)="([^"]*)"', _html.unescape(body)):
-            assert url.startswith(("https://", "http://", "mailto:", "#", "data:")), (
-                f"relative {attr}={url!r} in the feed")
-            checked += 1
-    assert checked >= 50

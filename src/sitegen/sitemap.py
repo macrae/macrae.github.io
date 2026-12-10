@@ -9,8 +9,7 @@ from .chrome import esc
 
 
 def render_sitemap(corpus):
-    urls = [spec.url_for("home"), spec.url_for("writing"),
-            spec.url_for("projects"), spec.url_for("about")]
+    urls = [spec.url_for("home"), spec.url_for("work")]
     urls += [spec.url_for("category", category=c) for c in corpus.by_category()]
     urls += [spec.url_for("tag", tag=t) for t in corpus.by_tag()]
     # THE GALLERY WAS MISSING FROM HERE ENTIRELY: 668 pages, every one with
@@ -24,7 +23,7 @@ def render_sitemap(corpus):
     rows = []
     for u in urls:
         rows.append(f"<url><loc>{esc(spec.absolute(u))}</loc></url>")
-    for e in corpus.all_entries:
+    for e in corpus.every_page():
         if e.meta.get("noindex"):
             continue
         mod = e.meta.get("updated")

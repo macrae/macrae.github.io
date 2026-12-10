@@ -362,6 +362,15 @@ def _label(key):
     return COLLECTION_LABELS.get(key, key)
 
 
+def _mark(image):
+    """The mark for one picture: AI-generated when its collection is a
+    generative one, nothing otherwise. Its prompt is on the page beside it and
+    its collection names the tool, which is what the mark promises."""
+    if image.get("collection") in GENERATED_COLLECTIONS:
+        return chrome.mark("ai-generated")
+    return ""
+
+
 def _provenance(images):
     """The gallery's disclosure, computed from the records it is rendering."""
     present = {i.get("collection") for i in images if i.get("collection")}
@@ -377,9 +386,17 @@ def _provenance(images):
                 f"the prompt shown beside them; the rest were not.")
     else:
         text = "Nothing here was machine-generated."
-    return (f'<p class="sm-disclosure">{esc(text)} '
-            f'<a href="{esc(spec.url_for("about"))}#{spec.DISCLOSURE_ANCHOR}">'
-            f'Why this is here</a>.</p>')
+    # The mark leads only when it is TRUE OF EVERYTHING here. A mixed
+    # collection gets the sentence alone, which says which part is which.
+    lead = (chrome.mark("ai-generated") + " " if generated and not human else "")
+    return f'<p class="sm-disclosure">{lead}{esc(text)}</p>'
+
+
+def _collection_mark(images):
+    """The gallery header's mark, shown only when it is true of every picture."""
+    if images and all(_mark(i) for i in images):
+        return f'<p class="sm-meta sm-gallery-mark">{chrome.mark("ai-generated")}</p>'
+    return ""
 
 
 def render_gallery(corpus, include_unpublished=False):
@@ -485,6 +502,9 @@ def render_gallery(corpus, include_unpublished=False):
         '<h1 class="sm-title">Gallery</h1>'
         f'<p class="sm-dateline" id="sm-count" aria-live="polite">'
         f'{len(images)} images</p>'
+        # WITH THE TITLE, not only at the foot of 500 pictures. Its own
+        # element: the script rewrites #sm-count as filters change.
+        + _collection_mark(images) +
         f'<div class="sm-panel-head">'
         f'<button class="sm-clear" type="button" hidden>Clear filters</button>'
         f'<button class="sm-play" type="button" hidden>Slideshow</button>'
@@ -581,6 +601,8 @@ def render_series(corpus, key, images):
     theme = _theme_link(first, labels)
     if theme:
         meta.append(theme)
+    if _mark(first):
+        meta.append(_mark(first))
     meta.append(f'<a href="{esc(spec.url_for("gallery"))}">all images</a>')
 
     params = ""
@@ -641,6 +663,8 @@ def render_image(corpus, image, neighbours):
     if image.get("collection"):
         meta.append(f'<a href="{esc(spec.url_for("gallery"))}#collection='
                     f'{esc(image["collection"])}">{esc(_label(image["collection"]))}</a>')
+    if _mark(image):
+        meta.append(_mark(image))
 
     facts = [("Size", f'{image["width"]}&times;{image["height"]}')]
     params = _params_text(image)

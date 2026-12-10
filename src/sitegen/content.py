@@ -25,19 +25,19 @@ from . import frontmatter, spec
 ROOT = Path(__file__).resolve().parent.parent.parent
 CONTENT = ROOT / "content"
 POSTS = CONTENT / "posts"
-PROJECTS = CONTENT / "projects"
-PAGES = CONTENT / "pages"
+WORK = CONTENT / "work"
 FRAGMENTS = CONTENT / "fragments"
 
 
 @dataclass(frozen=True)
 class Entry:
-    """One authored thing: an essay, a project page, or a standalone page."""
+    """One authored thing: an essay or a piece."""
     slug: str
-    kind: str                 # "essay" | "project" | "about"
+    kind: str                 # "essay" | "piece" | "piece_page"
     meta: dict
     body: str
     directory: Path
+    parent: str = ""          # a piece_page's piece; "" for everything else
 
     @property
     def title(self):
@@ -68,26 +68,48 @@ class Entry:
         return bool(self.meta.get("scripts"))
 
     @property
+    def _where(self):
+        if self.kind == "piece_page":
+            return {"slug": self.parent, "page": self.slug}
+        return {"slug": self.slug}
+
+    @property
     def url(self):
-        return spec.url_for(self.kind, slug=self.slug)
+        return spec.url_for(self.kind, **self._where)
 
     @property
     def output_path(self):
-        return spec.path_for(self.kind, slug=self.slug)
+        return spec.path_for(self.kind, **self._where)
 
 
 @dataclass(frozen=True)
 class Corpus:
     essays: tuple = ()
-    projects: tuple = ()
+    pieces: tuple = ()
     fragments: dict = field(default_factory=dict)
     all_entries: tuple = ()
+    # {piece slug: (its released pages, in order)}. NOT in `all_entries`: a
+    # chapter is reached through its piece, not listed on Work beside it, and
+    # carries no tags for by_tag() to index.
+    subpages: dict = field(default_factory=dict)
 
-    # NOT IN `all_entries`, deliberately. That tuple drives by_tag() and the
-    # sitemap's per-entry loop, and About belongs in neither: it carries no
-    # tags, and the sitemap already lists /about/ among its fixed pages. Adding
-    # it there would publish the URL twice.
-    about: object = None
+    def pages_of(self, piece):
+        return self.subpages.get(piece.slug, ())
+
+    def every_page(self):
+        """Every authored page the build writes: entries, then pieces' pages."""
+        out = list(self.all_entries)
+        for slug in sorted(self.subpages):
+            out.extend(self.subpages[slug])
+        return tuple(out)
+
+    def find(self, slug):
+        """The entry with this slug, or None. Slugs are unique across essays
+        and pieces; `load` refuses a collision."""
+        for e in self.all_entries:
+            if e.slug == slug:
+                return e
+        return None
 
     def by_category(self):
         out = {}
@@ -98,7 +120,7 @@ class Corpus:
 
     def by_tag(self):
         # ALL entries, not just essays: a tag page at /tags/<tag>/ indexes
-        # anything carrying that tag, and a project whose tag had no page
+        # anything carrying that tag, and a piece whose tag had no page
         # would link into a void. Categories deliberately do NOT work this
         # way -- they live under /writing/ and index writing only.
         out = {}
@@ -106,13 +128,6 @@ class Corpus:
             for t in e.tags:
                 out.setdefault(t, []).append(e)
         return {k: tuple(v) for k, v in sorted(out.items())}
-
-    def latest_date(self):
-        """The newest date in the corpus. The feed's <updated> uses this and
-        never the clock — a feed stamped with 'now' changes on every build and
-        destroys the byte-identical rebuild."""
-        dates = [e.date for e in self.essays] or ["1970-01-01"]
-        return max(dates)
 
 
 class ContentError(ValueError):
@@ -125,18 +140,49 @@ class Fragment:
 
     It carries optional front matter so it can declare its own provenance: the
     landing page's intro is authored prose living inside a page nothing else
-    authors, and `disclosure` is the only key it may set. Everything else about a
-    fragment is decided by the page that embeds it.
+    authors. FRAGMENT_KEYS is all it may set; everything else about a fragment
+    is decided by the page that embeds it.
     """
     meta: dict
     body: str
 
 
-def _load_dir(base, kind, include_unpublished):
+def subpage_dirs(directory):
+    """A piece's pages: its immediate subdirectories that hold an index.md.
+    Sorted. Any other subdirectory is just the piece's own files."""
+    return sorted(p for p in directory.iterdir()
+                  if p.is_dir() and (p / "index.md").exists())
+
+
+def _load_subpages(piece, include_unpublished):
+    """The pages of one piece, in `order`.
+
+    EACH DECLARES ITS OWN MARK AND ITS OWN STATUS. Status is the point: three
+    chapters released and the rest staged. The mark is not inherited from the
+    piece, for the reason no mark is ever a default -- a chapter nobody decided
+    about must not be published as though somebody had.
+    """
+    pages = _load_dir(piece.directory, "piece_page", include_unpublished,
+                      parent=piece.slug, only=subpage_dirs(piece.directory))
+    orders = {}
+    for page in pages:
+        n = int(page.meta["order"])
+        if n in orders:
+            raise ContentError(
+                f"{page.directory}: order {n} is already taken by "
+                f"{orders[n]!r}. Two pages at one position would sort by slug, "
+                "which is nobody's intention.")
+        orders[n] = page.slug
+    return tuple(sorted(pages, key=lambda p: int(p.meta["order"])))
+
+
+def _load_dir(base, kind, include_unpublished, parent="", only=None):
     entries = []
     if not base.exists():
         return entries
-    for directory in sorted(p for p in base.iterdir() if p.is_dir()):
+    directories = only if only is not None else sorted(
+        p for p in base.iterdir() if p.is_dir())
+    for directory in directories:
         index = directory / "index.md"
         if not index.exists():
             raise ContentError(
@@ -149,6 +195,8 @@ def _load_dir(base, kind, include_unpublished):
             raise ContentError(
                 f"{index}: slug is {meta['slug']!r} but the directory is "
                 f"{directory.name!r}. The directory name is the URL; they must agree.")
+        # Essays only: they live at the top level. A piece lives under
+        # /work/, where nothing generated competes for its name.
         if kind == "essay" and meta["slug"] in spec.RESERVED_SLUGS:
             raise ContentError(
                 f"{index}: slug {meta['slug']!r} is reserved. "
@@ -172,7 +220,7 @@ def _load_dir(base, kind, include_unpublished):
                 raise ContentError(f"{index}: declares {rel!r}, which does not exist")
 
         entry = Entry(slug=meta["slug"], kind=kind, meta=meta, body=body,
-                      directory=directory)
+                      directory=directory, parent=parent)
         if entry.published or include_unpublished:
             entries.append(entry)
     return entries
@@ -186,23 +234,10 @@ def load(include_unpublished=False):
     flag is a renderer nobody is testing.
     """
     essays = _load_dir(POSTS, "essay", include_unpublished)
-    projects = _load_dir(PROJECTS, "project", include_unpublished)
-
-    # Standalone pages. There is exactly one kind of these today and its output
-    # path is already a PAGE_KIND, so the directory name IS the kind. About used
-    # to have no home at all: `render_about` hunted `all_entries` for a slug,
-    # which meant the only way to write one was to file it under content/
-    # projects/ and have build.py skip emitting /projects/about/ -- a page that
-    # would still have appeared in the Projects index, linking nowhere.
-    pages = {e.slug: e for e in _load_dir(PAGES, "about", include_unpublished)}
-    for slug in pages:
-        if slug != "about":
-            raise ContentError(
-                f"content/pages/{slug}/: the only standalone page this build "
-                f"knows how to place is 'about'. Add a PAGE_KIND first.")
+    pieces = _load_dir(WORK, "piece", include_unpublished)
 
     seen = {}
-    for e in essays + projects:
+    for e in essays + pieces:
         if e.slug in seen:
             raise ContentError(f"two entries claim the slug {e.slug!r}")
         seen[e.slug] = e
@@ -214,33 +249,52 @@ def load(include_unpublished=False):
     # Newest first, slug breaking ties so two posts on one day cannot reorder
     # between machines.
     essays.sort(key=lambda e: (e.date, e.slug), reverse=True)
-    projects.sort(key=lambda e: (e.date, e.slug), reverse=True)
+    pieces.sort(key=lambda e: (e.date, e.slug), reverse=True)
 
     fragments = {}
     if FRAGMENTS.exists():
         for path in sorted(FRAGMENTS.glob("*.md")):
             fragments[path.stem] = _fragment(path)
 
-    return Corpus(essays=tuple(essays), projects=tuple(projects),
-                  fragments=fragments, all_entries=tuple(essays + projects),
-                  about=pages.get("about"))
+    # Only a RELEASED piece's pages load: `pieces` is already filtered, so a
+    # published chapter of a staged book stays where the book is.
+    subpages = {}
+    for piece in pieces:
+        pages = _load_subpages(piece, include_unpublished)
+        if pages:
+            subpages[piece.slug] = pages
+
+    return Corpus(essays=tuple(essays), pieces=tuple(pieces),
+                  fragments=fragments, all_entries=tuple(essays + pieces),
+                  subpages=subpages)
+
+
+# What a fragment may declare: its provenance, and (for the landing page) the
+# hand-set featured slots.
+FRAGMENT_KEYS = frozenset({"disclosure", "mark", "featured"})
 
 
 def _fragment(path):
-    """A fragment's optional front matter, which may declare ONLY `disclosure`.
+    """A fragment's optional front matter, which may declare ONLY FRAGMENT_KEYS.
 
     The full entry validator is wrong here -- a fragment has no title, slug, date
     or status, and demanding them would make the landing page's intro pretend to
-    be a page. So the block is parsed and exactly one key is allowed, which keeps
-    a typo from silently becoming a claim.
+    be a page. So the block is parsed and a short list of keys is allowed, which
+    keeps a typo from silently becoming a claim.
     """
     meta, body = frontmatter.parse_keys(
-        path.read_text(encoding="utf-8"), str(path), allowed={"disclosure"})
+        path.read_text(encoding="utf-8"), str(path), allowed=FRAGMENT_KEYS)
     for item in meta.get("disclosure", []):
         if item not in spec.DISCLOSURES:
             raise ContentError(
                 f"{path}: disclosure {item!r} is not in spec.DISCLOSURES "
                 f"({', '.join(spec.DISCLOSURES)})")
+    if "mark" in meta and meta["mark"] not in spec.AUTHORED_MARKS:
+        raise ContentError(
+            f"{path}: mark {meta['mark']!r} is not one an authored block may "
+            f"carry ({', '.join(spec.AUTHORED_MARKS)})")
+    if "featured" in meta and path.stem != "home":
+        raise ContentError(f"{path}: `featured` is legal only in home.md")
     return Fragment(meta=meta, body=body)
 
 

@@ -251,3 +251,52 @@ What it changed, and why, in the order it was done:
   per theme so the build stays byte-identical.
 - **Projects has three entries.** ComicsNet and the gallery were projects in
   substance and filed as essays and a nav item respectively.
+
+## The portfolio turn (December 2026)
+
+The site stopped being a blog with a gallery and became a portfolio. Sean's
+requirements (9 December 2026) rest on five principles, restated at the top of
+`CLAUDE.md`. Three structural changes followed from them.
+
+**One nav link.** Writing / Projects / Gallery / About became Work, which lists
+every released piece, the gallery and the essays. `/writing/` and `/projects/`
+redirect to it; `/projects/<slug>/` redirects to `/work/<slug>/`. Essays stay
+at `/<slug>/` because those are WordPress permalinks with real inbound links.
+The category pages still live at `/writing/<category>/` and the tags are
+untouched: the taxonomy waits until the old posts have been sorted into keep,
+rework and drop, since re-tagging a post that is about to go is wasted work.
+
+**No About page, no byline.** The About page was written in Sean's own words
+and was true; it also said where he lives, where he grew up and where he
+studied, and its one-line bio printed under every essay. Principle 1 removes
+all of it. `/about/` redirects home. The text is in git history, and its
+section on AI is raw material for the standing piece `PROVENANCE_PIECE` waits
+for. (The repository is public, so "removed from the site" is all this is.)
+
+**No feed, no email link.** Visitors read and leave. `/feed/` used to redirect
+for WordPress's subscribers; it is a 404 now, on purpose.
+
+**A mark and its evidence are two fields.** `mark` is the one claim a reader
+sees. `disclosure` already existed, already named which part of a page was
+generated, and two tests already held it to the repository; replacing it with
+the mark would have thrown away the only checks that do not rest on intent.
+So the mark is new, `disclosure` stays underneath it, and the parser refuses a
+pair that disagree.
+
+**Summaries a model drafted are hidden, not deleted and not confessed.** The
+alternatives were a qualifier on eleven essays ("Written without AI, summary
+drafted with a model"), which reads as a mark arguing with itself, or marking
+pre-LLM essays AI-assisted, which is false. Hiding costs the list rows and the
+meta descriptions their sentence until Sean writes his own; the validator
+notes each missing description.
+
+**A piece is a directory, and that is the whole template.** Markdown already
+passed raw HTML through, so "freeform" needed no new renderer: it needed the
+essay's required keys lifted, a width option, and every file beside
+`index.md` to ship. Pages of a piece exist for the novel and for reports
+released in part; each has its own status and its own mark, and a piece does
+not ship a staged page's files.
+
+**Not done, deliberately:** the journal (no nav link until it has a post), the
+landing page's portrait and recently-updated list, hosted private staging, and
+the topic vocabulary.

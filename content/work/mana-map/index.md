@@ -7,6 +7,7 @@ summary: "A workbench for designing and measuring Magic: The Gathering Commander
 category: machine-learning
 tags: [latent-space]
 disclosure: [prose]
+mark: ai-assisted
 ---
 
 Mana Map is a workbench for crafting, experimenting on, and analysing Commander

@@ -1,7 +1,7 @@
 """The shell every page goes through.
 
 One funnel, so that `lang`, the viewport, the canonical URL, the OpenGraph
-block, the hashed stylesheet link and the feed's <link rel="alternate"> cannot
+block and the hashed stylesheet link cannot
 be forgotten on one page out of thirty. A page that skips the funnel is a page
 where one of those is missing and nobody notices for a year.
 
@@ -73,8 +73,6 @@ def head(*, title, description="", url="/", kind="website", image=None,
         # The content hash IS the cache-buster; there is no integer to forget.
         f'<link rel="stylesheet" href="{esc(spec.url_for("stylesheet"))}'
         f'?v={design.stylesheet_version()}">',
-        f'<link rel="alternate" type="application/atom+xml" '
-        f'title="{esc(spec.TITLE)}" href="{esc(spec.url_for("feed"))}">',
         f'<link rel="icon" href="{esc(FAVICON_SVG)}" type="image/svg+xml">',
         f'<link rel="apple-touch-icon" href="{esc(TOUCH_ICON)}">',
         # Without these, a dark-scheme reader gets light scrollbars and form
@@ -118,6 +116,26 @@ def head(*, title, description="", url="/", kind="website", image=None,
 MAIN_ID = "main"
 
 
+def mark(name, disclosure=()):
+    """A provenance mark, as it is shown beside a title.
+
+    ONE FUNCTION, so an essay, a piece, a list row, the landing page and the
+    gallery cannot each grow their own wording for the same four claims. The
+    label comes from spec.MARK_LABELS; `disclosure` adds a qualifier for the
+    parts a reader can see (generated images, assisted code).
+
+    It links to the standing piece on how the site uses AI once that exists
+    (spec.PROVENANCE_PIECE), and is plain text until then.
+    """
+    label = esc(spec.MARK_LABELS[name])
+    if spec.PROVENANCE_PIECE:
+        href = spec.url_for("piece", slug=spec.PROVENANCE_PIECE)
+        label = f'<a href="{esc(href)}">{label}</a>'
+    extra = [spec.DISCLOSURE_QUALIFIERS[d] for d in spec.DISCLOSURES
+             if d in disclosure and d in spec.DISCLOSURE_QUALIFIERS]
+    tail = "".join(f", {esc(q)}" for q in extra)
+    return f'<span class="sm-mark" data-mark="{esc(name)}">{label}{tail}</span>'
+
 def nav(current=None):
     items = []
     for key, label, kind, target in spec.NAV:
@@ -151,17 +169,20 @@ def footer():
             # opposite of the repository's LICENSE.
             f'<a href="{esc(spec.LICENSE_URL)}" rel="license noopener">'
             f'CC BY 4.0</a>'
-            f'<a href="{esc(spec.url_for("feed"))}">Feed</a>'
+            # LOOK AND LEAVE. There was a Feed link and an Email link here;
+            # a visitor to this site reads and explores, and cannot subscribe
+            # or write in. A test refuses a `mailto:` anywhere in the tree.
             f'<a href="https://github.com/macrae" rel="noopener">GitHub</a>'
-            f'<a href="mailto:s.mac925@gmail.com">Email</a>'
             f'</div></footer>')
 
 
 def page(*, title, body, description="", url="/", current=None, kind="website",
          image=None, noindex=False, wide=False, styles=(), scripts=()):
-    # `wide` is False for prose, True for a wide page, or "gallery" for the
-    # widest -- a grid of pictures wants the screen, prose does not.
+    # `wide` is False for prose, True for a wide page, "gallery" for the
+    # widest -- a grid of pictures wants the screen, prose does not -- or
+    # "full" for a piece that takes the whole window and lays itself out.
     trim = ("sm-wide sm-gallery-wide" if wide == "gallery"
+            else "sm-full" if wide == "full"
             else "sm-wide" if wide else "sm-trim")
     return (
         "<!DOCTYPE html>\n"

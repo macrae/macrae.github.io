@@ -2,6 +2,8 @@
 
 import pathlib
 
+import pytest
+
 from sitegen import spec
 
 
@@ -24,22 +26,21 @@ def test_every_migrated_post_keeps_its_wordpress_permalink(corpus):
 
 def test_no_ESSAY_claims_a_reserved_path(corpus):
     """Scoped to essays on purpose. RESERVED_SLUGS protects the TOP-LEVEL
-    namespace, because essays live at /<slug>/. A project lives at
-    /projects/<slug>/ and cannot collide with it -- which is why there is a
-    project legitimately called mana-map sitting at /projects/mana-map/ while
+    namespace, because essays live at /<slug>/. A piece lives at
+    /work/<slug>/ and cannot collide with it -- which is why there is a
+    piece legitimately called mana-map sitting at /work/mana-map/ while
     the top-level /mana-map/ stays reserved.
 
     The first version of this test asserted over every entry and failed on
-    exactly that project: a check firing on correct data."""
+    exactly that piece: a check firing on correct data."""
     checked = 0
     for entry in corpus.essays:
         assert entry.slug not in spec.RESERVED_SLUGS, f"{entry.slug} is reserved"
         checked += 1
-    assert checked >= 12
+    assert checked == len(corpus.essays) >= 1
 
-    for entry in corpus.projects:
-        path = spec.path_for("project", slug=entry.slug)
-        assert path.startswith("projects/"), f"{entry.slug} escaped /projects/"
+    for entry in corpus.pieces:
+        assert entry.output_path.startswith("work/"), f"{entry.slug} escaped /work/"
 
 
 def test_mana_map_is_never_emitted_by_this_renderer(corpus):
@@ -54,19 +55,19 @@ def test_mana_map_is_never_emitted_by_this_renderer(corpus):
             f"this renderer emitted {path}, colliding with the other repository")
 
 
-def test_the_project_page_link_matches_spec():
-    """The project page's hand-off is RAW HTML inside markdown, so it bypasses
+def test_the_piece_page_link_matches_spec():
+    """The Mana Map piece's hand-off is RAW HTML inside markdown, so it bypasses
     the renderer's link handling entirely — nothing rewrites it, nothing checks
     it, and it cannot read spec.MANAMAP_URL. Two copies of one URL is how a
-    subdomain change fixes the nav and leaves the project page pointing at the
-    old address.
+    subdomain change fixes one and leaves the piece pointing at the old
+    address.
 
     Prove it by re-introducing the bug: change either copy alone."""
     page = (pathlib.Path(__file__).resolve().parent.parent
-            / "content" / "projects" / "mana-map" / "index.md")
+            / "content" / "work" / "mana-map" / "index.md")
     body = page.read_text(encoding="utf-8")
     assert f'href="{spec.MANAMAP_URL}"' in body, (
-        f"the project page does not link to {spec.MANAMAP_URL}")
+        f"the piece does not link to {spec.MANAMAP_URL}")
     assert "/mana-map/\"" not in body.replace(spec.MANAMAP_URL, ""), (
         "a root-relative /mana-map/ link survives; it resolves nowhere now")
 
@@ -83,39 +84,104 @@ def test_the_worker_redirect_matches_spec():
         f"worker/src/index.js does not redirect to {spec.MANAMAP_URL}")
 
 
-# ---------------------------------------------------------------- the About page
+# ------------------------------------------------------- addresses that moved
 
-def test_about_is_a_page_and_not_a_project(corpus):
-    """About used to have no home. `render_about` hunted `all_entries` for the
-    slug, so the only way to write one was to file it under content/projects/
-    and have build.py skip emitting /projects/about/ -- which left it in the
-    Projects INDEX and on the home page, linking at a page that was never
-    written. It lives in content/pages/ now and is reachable only as
-    `corpus.about`."""
-    assert corpus.about is not None, "content/pages/about/index.md is missing"
-    assert corpus.about.kind == "about"
-    assert "about" not in {e.slug for e in corpus.all_entries}, (
-        "About is in all_entries, which drives by_tag() and the sitemap's "
-        "per-entry loop -- it belongs in neither")
-    assert "about" not in {p.slug for p in corpus.projects}
+WORKER = (pathlib.Path(__file__).resolve().parent.parent
+          / "worker" / "src" / "index.js")
 
 
-def test_about_is_emitted_once_and_never_under_projects(corpus):
-    from sitegen import build
-    pages = build.plan(corpus)
-    assert "about/index.html" in pages
-    assert "projects/about/index.html" not in pages
+def test_the_worker_moved_table_matches_spec():
+    """The Worker is JavaScript, so it holds a copy of spec.REDIRECTS. A row
+    added to one and not the other is either a page that 404s at the address
+    people hold, or a redirect over a page that still exists.
+
+    Prove it by re-introducing the bug: change one row in index.js alone."""
+    import re
+    source = WORKER.read_text(encoding="utf-8")
+    table = source.split("const MOVED = [")[1].split("];")[0]
+    rows = re.findall(r'\["([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\]', table)
+    assert rows == [tuple(r) for r in spec.REDIRECTS], (
+        "worker/src/index.js MOVED and spec.REDIRECTS disagree")
+    assert len(rows) >= 1
 
 
-def test_the_about_page_says_something(corpus):
-    """The placeholder shipped for the life of the site: the one page a
-    portfolio exists to have read rendered 'Not written yet.' A build that can
-    silently fall back to it is a build that can lose the page again."""
-    from sitegen import render
-    html = render.render_about(corpus)
-    assert "Not written yet" not in html
-    assert len(html) > 2000, f"the About page is {len(html)} bytes; that is a stub"
-    assert corpus.about.meta.get("summary"), (
-        "no summary -- the meta description falls back to 'About Sean MacRae.', "
-        "which is what every search result and social card showed")
-    assert corpus.about.meta["summary"] in html
+def test_every_moved_address_lands_on_a_page_that_exists(released, site):
+    checked = 0
+    for old, new, how in spec.REDIRECTS:
+        assert how in ("exact", "prefix", "all"), how
+        assert old.startswith("/") and old.endswith("/"), old
+        assert (new.lstrip("/") + "index.html") in site, (
+            f"{old} redirects to {new}, which the build does not write")
+        checked += 1
+    assert checked == len(spec.REDIRECTS) >= 1
+    # A piece that used to be a project: its old address must carry over.
+    prefixes = [(o, n) for o, n, how in spec.REDIRECTS if how == "prefix"]
+    assert ("/projects/", "/work/") in prefixes
+    for piece in released.pieces:
+        assert piece.url == "/work/" + piece.slug + "/"
+
+
+def test_no_redirect_shadows_another():
+    olds = [o for o, _, _ in spec.REDIRECTS]
+    for a in olds:
+        for b in olds:
+            assert a == b or not a.startswith(b), f"{b} shadows {a}"
+
+
+@pytest.mark.parametrize("path, refused", [
+    ("writing/index.html", True),            # exact: the index moved
+    ("writing/mathematics/index.html", False),   # ...the category pages did not
+    ("projects/index.html", True),
+    ("projects/mana-map/index.html", True),
+    ("projects/mana-map/media/a.png", True),
+    ("about/index.html", True),
+    ("work/mana-map/index.html", False),
+    ("about-time/index.html", False),        # a prefix of the NAME, not the path
+])
+def test_the_build_refuses_a_page_under_a_redirect(path, refused):
+    """The Worker answers a moved address before it looks for a file, so such a
+    page would be built, deployed and unreachable."""
+    from sitegen import build, content
+    if refused:
+        with pytest.raises(content.ContentError, match="redirects"):
+            build.refuse_shadowed({path: b""})
+    else:
+        build.refuse_shadowed({path: b""})
+
+
+def test_essays_cannot_take_a_redirected_name():
+    for old, _, _ in spec.REDIRECTS:
+        assert old.strip("/") in spec.RESERVED_SLUGS, old
+
+
+# ----------------------------------------------- look and leave, and no biography
+
+def test_there_is_no_about_page_and_no_feed(site):
+    for gone in ("about/index.html", "feed.xml", "projects/index.html",
+                 "writing/index.html"):
+        assert gone not in site, f"{gone} is still built"
+    for kind in ("about", "feed", "writing", "projects", "project"):
+        assert kind not in spec.KIND_PATHS, f"page kind {kind!r} still exists"
+
+
+def test_no_page_offers_a_way_to_write_in_or_subscribe(site):
+    """Visitors read and explore. No mailto:, no feed link, no form."""
+    checked = 0
+    for path, blob in site.items():
+        if not path.endswith(".html"):
+            continue
+        html = blob.decode("utf-8")
+        for trace in ("mailto:", "application/atom+xml", "application/rss+xml",
+                      "<form", "feed.xml"):
+            assert trace not in html, f"{path} contains {trace!r}"
+        checked += 1
+    assert checked >= len(spec.PAGE_KINDS)
+
+
+def test_the_plan_itself_is_checked_against_the_redirects(released, monkeypatch):
+    """`refuse_shadowed` only matters if the build calls it. Move /work/ and
+    the real plan must refuse to be made."""
+    from sitegen import build, content
+    monkeypatch.setattr(spec, "REDIRECTS", spec.REDIRECTS + (("/work/", "/", "all"),))
+    with pytest.raises(content.ContentError, match="work/"):
+        build.plan(released)

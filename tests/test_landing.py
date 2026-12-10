@@ -1,9 +1,8 @@
-"""The landing page's doors, and what an essay hands a stranger.
+"""The landing page, the Work list, and what an essay hands a stranger.
 
-Both exist because of measured gaps: the home page opened on a bare "Recent
-writing" heading with the gallery not linked from it at all, and an essay ended
-with tag pills, a provenance note and the exit -- eleven published essays, eleven
-dead ends for anyone arriving from a search result or a shared link.
+The landing page says whose site this is and shows what he chose to show
+first. Work lists every released piece. An essay ends with more reading rather
+than the exit -- and with nothing about its author.
 """
 
 import dataclasses
@@ -21,13 +20,51 @@ def _entry(slug, date, category=None, tags=(), kind="essay"):
               "disclosure": []})
 
 
-# --------------------------------------------------------------------- doors
+# ------------------------------------------------------------------ featured
 
-def test_there_are_three_doors_and_each_resolves(corpus):
-    html = render._doors(corpus)
-    for kind in ("writing", "projects", "gallery"):
-        assert f'href="{spec.url_for(kind)}"' in html, f"no door to {kind}"
-    assert html.count('class="sm-door"') == 3
+def _with_featured(corpus, slugs):
+    home = corpus.fragments["home"]
+    return dataclasses.replace(corpus, fragments={
+        **corpus.fragments,
+        "home": dataclasses.replace(home, meta={**home.meta, "featured": slugs})})
+
+
+def test_the_featured_slots_are_the_ones_set_by_hand(released, site):
+    """`featured:` in fragments/home.md, in that order, each a page the build
+    writes."""
+    want = released.fragments["home"].meta.get("featured", [])
+    assert want, "nothing is featured; the landing page leads with nothing"
+    picks = render.featured(released)
+    assert [e.slug for e in picks] == want
+    html = site["index.html"].decode("utf-8")
+    block = html.split('class="sm-featured"')[1].split("</ul>")[0]
+    last = -1
+    for entry in picks:
+        assert entry.output_path in site, f"{entry.slug} is featured and not built"
+        at = block.find(f'href="{entry.url}"')
+        assert at > last, f"{entry.slug} is missing from the slots or out of order"
+        last = at
+
+
+def test_a_featured_slug_that_is_not_released_fails_the_build(released):
+    """The slot is set by hand, so a renamed or withdrawn piece would otherwise
+    leave the landing page quietly featuring nothing."""
+    with pytest.raises(content.ContentError, match="no-such-piece"):
+        render.render_home(_with_featured(released, ["no-such-piece"]))
+    # A real essay is a legal choice, and so is choosing nothing.
+    essay = released.essays[0]
+    assert f'href="{essay.url}"' in render.render_home(
+        _with_featured(released, [essay.slug]))
+    assert "sm-featured" not in render.render_home(_with_featured(released, []))
+
+
+def test_a_staged_piece_cannot_be_featured(corpus, released):
+    """`corpus` holds staged work too; the deployed site must refuse it."""
+    hidden = [e for e in corpus.all_entries if not e.published]
+    if not hidden:
+        pytest.skip("nothing is staged or archived right now")
+    with pytest.raises(content.ContentError):
+        render.render_home(_with_featured(released, [hidden[0].slug]))
 
 
 def test_the_gallery_is_reachable_from_the_landing_page(corpus):
@@ -37,34 +74,43 @@ def test_the_gallery_is_reachable_from_the_landing_page(corpus):
     assert spec.url_for("gallery") in html
 
 
-def test_the_door_counts_are_computed_not_written(corpus):
-    """A hand-written "11 essays" goes stale the first time one is published,
-    and nothing else on the site renders that number to contradict it."""
-    html = render._doors(corpus)
-    assert f"{len(corpus.essays)} essays" in html
+# ---------------------------------------------------------------------- work
 
-    fewer = dataclasses.replace(corpus, essays=corpus.essays[:3])
-    assert "3 essays" in render._doors(fewer)
+def test_work_lists_every_released_entry_and_the_gallery(released, site):
+    """S5: Work lists every released piece. Completeness against the corpus,
+    not a floor -- the count changes every time something is released."""
+    html = site["work/index.html"].decode("utf-8")
+    checked = 0
+    for entry in released.all_entries:
+        assert f'<a href="{entry.url}">' in html, f"{entry.slug} is not on Work"
+        checked += 1
+    assert checked == len(released.all_entries) >= 1
+    assert f'<a href="{spec.url_for("gallery")}">Gallery</a>' in html
 
-    one = dataclasses.replace(corpus, projects=corpus.projects[:1])
-    assert "1 project" in render._doors(one)
-    assert "1 projects" not in render._doors(one), "no naive pluralisation"
+
+def test_work_never_lists_staged_work(corpus, released, site):
+    html = site["work/index.html"].decode("utf-8")
+    for entry in corpus.all_entries:
+        if not entry.published:
+            assert f'href="{entry.url}"' not in html, f"{entry.slug} leaked"
 
 
-def test_the_gallery_door_agrees_with_the_gallery_page(corpus):
-    """A door promising more pictures than the page behind it holds is a door
+def test_the_gallery_row_agrees_with_the_gallery_page(corpus):
+    """A row promising more pictures than the page behind it holds is a row
     that lies. The archive has ~2,400 images; this must report the PUBLISHED
     count, which is what the gallery page shows."""
     published = len(gallery.load())
-    assert f"{published} image" in render._doors(corpus)
+    row = render._gallery_row()
+    assert f"{published} image" in row
+    assert 'data-mark="ai-generated"' in row
 
 
-def test_the_writing_door_names_at_most_three_categories(corpus):
-    """All five is every category in the vocabulary, which describes nothing."""
-    html = render._doors(corpus)
-    named = sum(1 for c in spec.CATEGORY_LABELS.values()
-                if c.lower() in html.split("Things built")[0])
-    assert 1 <= named <= 3, f"{named} categories named"
+def test_work_says_nothing_about_what_is_finished(site):
+    """P6: finished and unfinished pieces sit side by side with no label."""
+    html = site["work/index.html"].decode("utf-8").lower()
+    main = html.split("<main")[1].split("</main>")[0]
+    for word in ("in progress", "work in progress", "finished", "draft", "status"):
+        assert word not in main, f"Work labels something {word!r}"
 
 
 # ----------------------------------------------------------------- read next
@@ -113,52 +159,36 @@ def test_read_next_degrades_when_there_is_nothing_to_offer():
     assert html.count("<li>") == 1, "asked for 3, offered 1, must render 1"
 
 
-# -------------------------------------------------------------------- byline
+# -------------------------------------------------- nothing about the author
 
-def test_the_byline_comes_from_the_about_page(corpus):
-    """One bio, in one file. A bio pasted into a template is a bio that gets
-    updated in one place and not the other."""
-    bio = corpus.about.meta.get("bio")
-    assert bio, "the About page carries no `bio`"
-    html = render.render_essay(corpus, corpus.essays[0])
-    assert bio in html
-
-    changed = dataclasses.replace(
-        corpus, about=dataclasses.replace(
-            corpus.about, meta={**corpus.about.meta, "bio": "Someone else."}))
-    assert "Someone else." in render.render_essay(changed, changed.essays[0])
+BIOGRAPHY = ("sm-byline", "More about me", "sm-standfirst")
 
 
-def test_no_bio_means_no_byline(corpus):
-    """Absent is absent: an empty bordered box is worse than nothing."""
-    meta = {k: v for k, v in corpus.about.meta.items() if k != "bio"}
-    stripped = dataclasses.replace(
-        corpus, about=dataclasses.replace(corpus.about, meta=meta))
-    assert render._byline(stripped) == ""
-    assert render._byline(dataclasses.replace(corpus, about=None)) == ""
+def test_an_essay_ends_without_a_byline(released):
+    """It printed one line about the author under every essay, home town
+    included, read off an About page. Neither exists now."""
+    checked = 0
+    for entry in released.essays:
+        html = render.render_essay(released, entry)
+        for trace in BIOGRAPHY:
+            assert trace not in html, f"{entry.slug} still carries {trace!r}"
+        checked += 1
+    assert checked == len(released.essays) >= 1
 
 
-# ------------------------------------------------------ the audit's fixes
-
-
-def test_the_landing_page_has_one_h1_and_says_what_he_does(corpus):
-    """It had no h1, and the first screen never said what Sean does."""
-    from sitegen import render, spec
+def test_the_landing_page_has_one_h1(corpus):
     html = render.render_home(corpus)
     assert html.count("<h1 ") == 1
     assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in html
-    standfirst = corpus.about.meta.get("standfirst")
-    assert standfirst, "the About page carries no standfirst"
-    assert f'<p class="sm-dateline sm-standfirst">{standfirst}</p>' in html
-    # And it comes before the introduction, not after it.
-    assert html.index("sm-standfirst") < html.index("sm-intro")
+    for trace in BIOGRAPHY:
+        assert trace not in html
 
 
 def test_the_landing_page_shows_six_pictures_that_resolve(corpus):
-    """The gallery door was a count. Six pictures, one per theme, each a link
-    to a page the build writes, and the same six on every build."""
+    """Six pictures, one per theme, each a link to a page the build writes, and
+    the same six on every build."""
     import re
-    from sitegen import build, gallery, render
+    from sitegen import build
     pages = build.plan(corpus)
     html = pages["index.html"].decode("utf-8")
     hrefs = re.findall(r'<a class="sm-strip-tile" href="([^"]+)"', html)
@@ -174,7 +204,6 @@ def test_the_landing_page_shows_six_pictures_that_resolve(corpus):
 
 
 def test_strip_pick_is_one_newest_per_biggest_theme():
-    from sitegen import render
     imgs = [{"theme": t, "date": d, "file": f"{n}.webp"} for n, (t, d) in enumerate([
         ("a", "2024-03-03"), ("b", "2024-03-02"), ("a", "2024-03-01"),
         ("c", "2024-02-01"), ("b", "2024-01-01"), ("unsorted", "2024-05-01"),
@@ -183,13 +212,19 @@ def test_strip_pick_is_one_newest_per_biggest_theme():
     assert [(i["theme"], i["date"]) for i in picks] == [("a", "2024-03-03"), ("b", "2024-03-02")]
 
 
-def test_mana_map_is_reachable_without_being_in_the_nav(corpus):
-    from sitegen import render, spec
-    home = render.render_home(corpus)
-    assert f'href="{spec.MANAMAP_URL}"' in home
-    assert "sm-depart" not in render.chrome.nav("home")
+def test_the_nav_is_one_link_and_never_a_departure(site):
+    """Home is the wordmark; Work is everything else. No link in the site's
+    navigation leaves the site."""
+    html = render.chrome.nav("work")
+    nav = html.split('<nav class="sm-nav"')[1].split("</nav>")[0]
+    assert nav.count("<a ") == len(spec.NAV) == 1
+    assert f'href="{spec.url_for("work")}" aria-current="page"' in nav
+    assert "sm-depart" not in nav
+    for _, _, kind, target in spec.NAV:
+        assert spec.path_for(target) in site, f"the nav links to {target}, unbuilt"
 
 
-def test_the_404_page_offers_the_gallery(corpus):
-    from sitegen import render, spec
-    assert f'<a href="{spec.url_for("gallery")}">Gallery</a>' in render.render_404(corpus)
+def test_the_404_page_offers_work_and_the_gallery(corpus):
+    html = render.render_404(corpus)
+    assert f'<a href="{spec.url_for("work")}">All work</a>' in html
+    assert f'<a href="{spec.url_for("gallery")}">Gallery</a>' in html

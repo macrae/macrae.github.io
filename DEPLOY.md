@@ -8,7 +8,7 @@ runbook for leaving Bluehost, and is deleted from this file once it is done.
 ```
 seanmacrae.com, www  ──►  Cloudflare Worker  (wrangler.toml, worker/src/)
                             ├─ www.*            301 → seanmacrae.com
-                            ├─ /feed, /feed/*   301 → /feed.xml
+                            ├─ moved pages      301 (MOVED; mirrors spec.REDIRECTS)
                             ├─ /mana-map*       301 → manamap.seanmacrae.com
                             ├─ /api/*           D1, read-only (nothing calls it yet)
                             ├─ /admin*          GitHub Contents API, behind Cloudflare Access
@@ -180,8 +180,8 @@ To undo: put Bluehost's nameservers back.
 
    ```bash
    curl -sI https://seanmacrae.com/ | head -1                    # 200
-   curl -sI https://www.seanmacrae.com/about/ | grep -i location # https://seanmacrae.com/about/
-   curl -sI https://seanmacrae.com/feed/ | grep -i location      # https://seanmacrae.com/feed.xml
+   curl -sI https://www.seanmacrae.com/work/ | grep -i location  # https://seanmacrae.com/work/
+   curl -sI https://seanmacrae.com/projects/ | grep -i location  # https://seanmacrae.com/work/
    curl -sI https://seanmacrae.com/kochs-snowflake/ | head -1    # 200 — a WordPress permalink
    curl -s  https://seanmacrae.com/ | grep -c wp-content          # 0
    ```

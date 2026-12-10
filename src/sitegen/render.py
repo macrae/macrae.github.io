@@ -46,13 +46,44 @@ def _fragment_html(corpus, name):
     return html_out
 
 
+def shown_summary(entry):
+    """An entry's summary, or "" if a model drafted it.
+
+    THE ONLY WAY A SUMMARY REACHES A PAGE. The migrated essays are their
+    author's words, but their one-sentence summaries were drafted by a model
+    (`disclosure: [summary]`). Rendering one as the lede under a "Written
+    without AI" mark would make the mark false on its first line, so a flagged
+    summary is shown nowhere: not as the lede, not in a list, not in a
+    <meta> tag. It appears the day its author writes one and removes the flag.
+    """
+    if "summary" in entry.meta.get("disclosure", ()):
+        return ""
+    return entry.meta.get("summary") or ""
+
+
+def _mark(entry):
+    """The entry's provenance mark, or "" if it declares none (a staged entry
+    in a preview may not have decided yet; a published one cannot get here
+    without one)."""
+    mark = entry.meta.get("mark")
+    if not mark:
+        return ""
+    return chrome.mark(mark, entry.meta.get("disclosure", ()))
+
+
 def _dateline(entry, link_category=True):
+    """Date, category, and THE MARK -- directly under the title, which is where
+    the mark has to be. It used to be a note at the foot of the article, after
+    the tags, where a reader who had already formed a view of the piece might
+    or might not find it."""
     bits = [f'<time datetime="{esc(entry.date)}">{esc(human_date(entry.date))}</time>']
     if entry.category and link_category:
         bits.append(f'<a href="{esc(spec.url_for("category", category=entry.category))}">'
                     f'{esc(spec.CATEGORY_LABELS[entry.category])}</a>')
     if entry.meta.get("updated"):
         bits.append(f"revised {esc(month_year(entry.meta['updated']))}")
+    if _mark(entry):
+        bits.append(_mark(entry))
     return f'<p class="sm-dateline">{" &middot; ".join(bits)}</p>'
 
 
@@ -78,26 +109,6 @@ def _noscript_fallback(entry):
 
 
 # ------------------------------------------------------------------ entries
-
-def _disclosure(entry, scope="page"):
-    """The provenance note. Rendered at the END of the article, in the position
-    a colophon goes -- it is a signature on the piece, not a warning label.
-
-    A page with an empty `disclosure` gets the STRONGEST sentence on the site,
-    which is the point of requiring the field: the claim is made deliberately by
-    a person, once, in a file, and a reader can check it against the repository.
-    """
-    declared = [d for d in spec.DISCLOSURES if d in entry.meta.get("disclosure", [])]
-    if declared:
-        text = " ".join(spec.DISCLOSURE_NOTES[d] for d in declared)
-    elif scope == "intro":
-        text = spec.DISCLOSURE_NONE_INTRO
-    else:
-        text = spec.DISCLOSURE_NONE
-    return (f'<p class="sm-disclosure">{esc(text)} '
-            f'<a href="{esc(spec.url_for("about"))}#{spec.DISCLOSURE_ANCHOR}">'
-            f'Why this is here</a>.</p>')
-
 
 def _read_next(corpus, entry, limit=3):
     """Related essays, scored and DETERMINISTIC.
@@ -135,55 +146,102 @@ def _neg_date(date):
     return tuple(-int(part) for part in date.split("-"))
 
 
-def _byline(corpus):
-    """The one-line bio, read off the About page so it exists once."""
-    bio = (corpus.about.meta.get("bio") if corpus.about else None)
-    if not bio:
-        return ""
-    return (f'<p class="sm-byline">{esc(bio)} '
-            f'<a href="{esc(spec.url_for("about"))}">More about me</a>.</p>')
-
-
 def render_essay(corpus, entry, check_internal=None):
+    summary = shown_summary(entry)
     body = (f'<article class="sm-prose">'
             f'<h1 class="sm-title">{esc(entry.title)}</h1>'
             + _dateline(entry)
-            + (f'<p class="sm-lede">{esc(entry.meta["summary"])}</p>'
-               if entry.meta.get("summary") else "")
+            + (f'<p class="sm-lede">{esc(summary)}</p>' if summary else "")
             + _noscript_fallback(entry)
             + _body_html(entry, check_internal)
             + _tag_pills(entry)
-            + _disclosure(entry)
             + "</article>"
             # OUTSIDE the <article>. A stranger arriving from a search result or
-            # a shared link used to finish the piece and find tags, a provenance
-            # note and the exit -- eleven published essays, eleven dead ends.
-            # This is not part of the essay, so it sits after it.
-            + _byline(corpus)
+            # a shared link used to finish the piece and find tags and the
+            # exit -- eleven published essays, eleven dead ends. This is not
+            # part of the essay, so it sits after it.
+            #
+            # THERE IS NO BYLINE HERE ANY MORE. It printed one line about the
+            # author under every essay, read off an About page; the site now
+            # says nothing about its author that the work does not.
             + _read_next(corpus, entry))
     return chrome.page(
-        title=entry.title, body=body, description=entry.meta.get("summary", ""),
-        url=entry.url, current="writing", kind="article",
+        title=entry.title, body=body, description=summary,
+        url=entry.url, current="work", kind="article",
         image=entry.meta.get("hero"), noindex=entry.meta.get("noindex", False),
         styles=entry.meta.get("styles", ()), scripts=entry.meta.get("scripts", ()))
 
 
-def render_project(corpus, entry, check_internal=None):
-    body = (f'<article class="sm-prose">'
+# `layout:` in a piece's front matter -> chrome.page's `wide` argument.
+PIECE_LAYOUTS = {"prose": False, "wide": True, "full": "full"}
+
+
+def render_piece(corpus, entry, check_internal=None):
+    """A piece. THE SITE ADDS A TITLE, THE MARK AND THE SHELL, AND NOTHING ELSE.
+
+    No required sections: the summary is optional, there is no category link,
+    no byline and no "read next". The body is the piece's own markdown or
+    hand-written HTML, at the width it asks for, with the styles and scripts it
+    declares. An interactive piece still owes a <noscript> fallback -- the
+    front-matter gate refuses `scripts` without one.
+    """
+    summary = shown_summary(entry)
+    layout = entry.meta.get("layout", "prose")
+    body = (f'<article class="sm-prose sm-piece sm-piece-{esc(layout)}">'
             f'<h1 class="sm-title">{esc(entry.title)}</h1>'
-            # No category link: categories are a WRITING taxonomy living under
-            # /writing/, and a project does not belong in one.
             + _dateline(entry, link_category=False)
-            + (f'<p class="sm-lede">{esc(entry.meta["summary"])}</p>'
-               if entry.meta.get("summary") else "")
+            + (f'<p class="sm-lede">{esc(summary)}</p>' if summary else "")
+            + _noscript_fallback(entry)
             + _body_html(entry, check_internal)
             + _tag_pills(entry)
-            + _disclosure(entry)
+            + _contents(corpus, entry)
             + "</article>")
     return chrome.page(
-        title=entry.title, body=body, description=entry.meta.get("summary", ""),
-        url=entry.url, current="projects", kind="article",
+        title=entry.title, body=body, description=summary,
+        url=entry.url, current="work", kind="article",
+        image=entry.meta.get("hero"), noindex=entry.meta.get("noindex", False),
+        wide=PIECE_LAYOUTS[layout],
         styles=entry.meta.get("styles", ()), scripts=entry.meta.get("scripts", ()))
+
+
+def _contents(corpus, piece):
+    """The piece's released pages, in order. Absent when there are none: a
+    piece with every chapter still staged shows no empty list, and says
+    nothing about how many are to come."""
+    pages = corpus.pages_of(piece)
+    if not pages:
+        return ""
+    items = "".join(f'<li><a href="{esc(p.url)}">{esc(p.title)}</a></li>'
+                    for p in pages)
+    return f'<ol class="sm-contents">{items}</ol>'
+
+
+def render_piece_page(corpus, piece, page, neighbours, check_internal=None):
+    """One page of a piece: a chapter, a section. Its own title and its own
+    mark; previous, next and the way back up to the piece."""
+    prev_page, next_page = neighbours
+    summary = shown_summary(page)
+    layout = page.meta.get("layout", "prose")
+    nav = []
+    if prev_page:
+        nav.append(f'<a href="{esc(prev_page.url)}">&larr; {esc(prev_page.title)}</a>')
+    nav.append(f'<a href="{esc(piece.url)}">{esc(piece.title)}</a>')
+    if next_page:
+        nav.append(f'<a href="{esc(next_page.url)}">{esc(next_page.title)} &rarr;</a>')
+    body = (f'<article class="sm-prose sm-piece sm-piece-{esc(layout)}">'
+            f'<h1 class="sm-title">{esc(page.title)}</h1>'
+            + _dateline(page, link_category=False)
+            + (f'<p class="sm-lede">{esc(summary)}</p>' if summary else "")
+            + _noscript_fallback(page)
+            + _body_html(page, check_internal)
+            + f'<p class="sm-dateline sm-page-nav">{" &middot; ".join(nav)}</p>'
+            + "</article>")
+    return chrome.page(
+        title=f"{page.title} — {piece.title}", body=body, description=summary,
+        url=page.url, current="work", kind="article",
+        image=page.meta.get("hero"), noindex=page.meta.get("noindex", False),
+        wide=PIECE_LAYOUTS[layout],
+        styles=page.meta.get("styles", ()), scripts=page.meta.get("scripts", ()))
 
 
 # ------------------------------------------------------------------ indexes
@@ -193,7 +251,9 @@ def _entry_row(entry):
     if entry.category and entry.kind == "essay":
         meta.append(f'<a href="{esc(spec.url_for("category", category=entry.category))}">'
                     f'{esc(spec.CATEGORY_LABELS[entry.category])}</a>')
-    summary = entry.meta.get("summary") or ""
+    if _mark(entry):
+        meta.append(_mark(entry))
+    summary = shown_summary(entry)
     return (f'<li class="sm-item">'
             f'<h2><a href="{esc(entry.url)}">{esc(entry.title)}</a></h2>'
             f'<p class="sm-meta">{" &middot; ".join(meta)}</p>'
@@ -201,54 +261,53 @@ def _entry_row(entry):
             + "</li>")
 
 
-def _entry_list(entries):
-    if not entries:
-        return '<p class="sm-meta">Nothing here yet.</p>'
-    return f'<ul class="sm-list">{"".join(_entry_row(e) for e in entries)}</ul>'
+def _gallery_row(include_unpublished=False):
+    """The gallery's line in the Work list, with its size COMPUTED.
 
-
-def _doors(corpus, include_unpublished=False):
-    """The three entrances, with their sizes COMPUTED.
-
-    A hand-written "11 essays" goes stale the first time one is published and
-    nobody notices, because nothing renders a number twice. Every count here is
-    read off the corpus.
-
-    The gallery's figure is the PUBLISHED count, deliberately, so the door and
-    the page it opens agree. The archive holds ~2,400 images; the site shows
-    what has been published, and a door promising 2,400 pictures would be a door
-    that lies.
+    The gallery is generated, not authored, so it has no entry to make a row
+    from. The figure is the PUBLISHED count, deliberately, so the row and the
+    page it opens agree: the archive holds ~2,400 images, and a row promising
+    2,400 pictures would be a row that lies.
     """
     images = gallery.load(include_unpublished)
+    if not images:
+        return ""
     prompts = len({gallery.series_of(i) for i in images})
-    # The three he writes MOST, not all five alphabetically -- "culture, data
-    # science, machine learning, mathematics and practice" is every category in
-    # the vocabulary and so describes nothing. Ties break on the label, so the
-    # order cannot depend on dict insertion.
-    by_cat = corpus.by_category()
-    top = sorted(by_cat, key=lambda c: (-len(by_cat[c]), spec.CATEGORY_LABELS[c]))[:3]
-    cats = [spec.CATEGORY_LABELS[c].lower() for c in top]
+    count = f"{len(images)} {'image' if len(images) == 1 else 'images'}"
+    return (f'<li class="sm-item">'
+            f'<h2><a href="{esc(spec.url_for("gallery"))}">Gallery</a></h2>'
+            f'<p class="sm-meta">{esc(count)} &middot; '
+            f'{chrome.mark("ai-generated")}</p>'
+            f'<p>{prompts} prompts and what a model made of each, '
+            f'with the prompt beside every picture.</p></li>')
 
-    doors = [
-        ("writing", "Writing",
-         f"{len(corpus.essays)} "
-         f"{'essay' if len(corpus.essays) == 1 else 'essays'}",
-         "Worked problems and arguments — " + _commas(cats) + "."),
-        ("projects", "Projects",
-         f"{len(corpus.projects)} "
-         f"{'project' if len(corpus.projects) == 1 else 'projects'}",
-         "Things built far enough to be used rather than described."),
-        ("gallery", "Gallery",
-         f"{len(images)} {'image' if len(images) == 1 else 'images'}",
-         f"{prompts} pictures with their variations, grouped by theme."),
-    ]
-    cards = "".join(
-        f'<a class="sm-door" href="{esc(spec.url_for(kind))}">'
-        f'<strong>{esc(label)}</strong>'
-        f'<span class="sm-door-count">{esc(count)}</span>'
-        f'<span class="sm-door-blurb">{esc(blurb)}</span></a>'
-        for kind, label, count, blurb in doors)
-    return f'<nav class="sm-doors" aria-label="Sections">{cards}</nav>'
+
+def _entry_list(entries, extra=""):
+    """A list of entries. `extra` is further <li> rows appended after them."""
+    rows = "".join(_entry_row(e) for e in entries) + extra
+    if not rows:
+        return '<p class="sm-meta">Nothing here yet.</p>'
+    return f'<ul class="sm-list">{rows}</ul>'
+
+
+def featured(corpus):
+    """The landing page's hand-set slots, resolved to entries.
+
+    `featured: [slug, ...]` in fragments/home.md. A SLUG THAT IS NOT A RELEASED
+    ENTRY FAILS THE BUILD: the slot is set by hand, so the day a featured piece
+    is renamed or pulled back into staging, the landing page would otherwise
+    quietly feature nothing.
+    """
+    home = corpus.fragments.get("home")
+    picks = []
+    for slug in (home.meta.get("featured", ()) if home is not None else ()):
+        entry = corpus.find(slug)
+        if entry is None:
+            raise content.ContentError(
+                f"fragments/home.md: featured names {slug!r}, which is not a "
+                "released essay or piece")
+        picks.append(entry)
+    return picks
 
 
 STRIP_SIZE = 6
@@ -290,80 +349,52 @@ def _strip(corpus, include_unpublished=False):
     return f'<div class="sm-strip" aria-label="From the gallery">{tiles}</div>'
 
 
-def _commas(items):
-    """"a, b and c". Oxford comma deliberately absent; the site's prose does not
-    use one."""
-    items = list(items)
-    if len(items) <= 1:
-        return "".join(items)
-    return ", ".join(items[:-1]) + " and " + items[-1]
-
-
 def render_home(corpus, include_unpublished=False):
-    # THE ORDER IS THE ARGUMENT. This page used to open on a bare "Recent
-    # writing" heading with no statement of whose site it is, which made Writing
-    # the default section and left the Gallery reachable only through the nav.
-    # Now: who this is, then three equal doors, then what is newest.
-    intro = _fragment_html(corpus, "home") if "home" in corpus.fragments else ""
-    # THE PAGE HAS A NAME AND A ONE-LINE ANSWER. It had no h1 at all, and the
-    # first screen never said what Sean does: that sentence lived in the byline
-    # under every essay and nowhere a visitor lands. The standfirst is read off
-    # the About page, like the byline, so it exists once.
-    standfirst = (corpus.about.meta.get("standfirst") if corpus.about else None)
-    body = [f'<h1 class="sm-title sm-home-title">{esc(spec.AUTHOR)}</h1>']
-    if standfirst:
-        body.append(f'<p class="sm-dateline sm-standfirst">{esc(standfirst)}</p>')
-    body.append(f'<div class="sm-prose sm-intro">{intro}</div>' if intro else "")
-    body.append(_doors(corpus, include_unpublished))
-    body.append(_strip(corpus, include_unpublished))
-
-    # ONLY IF THE FRAGMENT DECLARES. `_disclosure` renders the strongest claim
-    # on the site when it finds nothing, which is right for a page that must
-    # declare and wrong here: a fragment with no front matter has said nothing,
-    # and silence must not be promoted into "written by hand".
+    """Whose site this is, in his words; what he chose to show first; and the
+    way to everything else. The portrait and the list of what is moving belong
+    here too and are not built yet."""
     home = corpus.fragments.get("home")
-    # scope="intro": this page is a COMPOSITE. The claim covers the authored
-    # introduction, not the essay summaries rendered in Latest below it.
-    note = (_disclosure(home, scope="intro") if home is not None
-            and "disclosure" in home.meta else "")
-
-    recent = corpus.essays[:4]
-    body.append('<h2 class="sm-section-head">Latest</h2>')
-    body.append(_entry_list(recent))
-    if len(corpus.essays) > len(recent):
-        body.append(f'<p class="sm-meta" style="margin-top:1rem">'
-                    f'<a href="{esc(spec.url_for("writing"))}">All writing '
-                    f'&rarr;</a></p>')
-    if note:
-        body.append(note)
-    # The hand-off to the other site, drawn as a departure. The URL comes from
-    # spec so this and the nav entry cannot drift apart.
-    body.append(
-        f'<a class="sm-depart-card" href="{esc(spec.MANAMAP_URL)}" rel="noopener">'
-        '<strong>Mana Map &#8599;</strong>'
-        '<span>A workbench for designing and measuring Commander decks: a '
-        '34,900-card atlas, a seeded simulator, and every claim carrying the '
-        'experiment behind it.</span></a>')
+    body = [f'<h1 class="sm-title sm-home-title">{esc(spec.AUTHOR)}</h1>']
+    if home is not None:
+        body.append(f'<div class="sm-prose sm-intro">{_fragment_html(corpus, "home")}</div>')
+        # ONLY IF THE FRAGMENT DECLARES. A fragment with no front matter has
+        # said nothing, and silence must not be promoted into a claim.
+        if home.meta.get("mark"):
+            body.append('<p class="sm-meta sm-intro-mark">'
+                        + chrome.mark(home.meta["mark"], home.meta.get("disclosure", ()))
+                        + '</p>')
+    picks = featured(corpus)
+    if picks:
+        body.append(f'<div class="sm-featured">{_entry_list(picks)}</div>')
+    body.append(_strip(corpus, include_unpublished))
+    body.append(f'<p class="sm-meta sm-all-work">'
+                f'<a href="{esc(spec.url_for("work"))}">All work &rarr;</a></p>')
     return chrome.page(title=spec.TITLE, body="".join(body),
                        description=spec.TAGLINE, url=spec.url_for("home"))
 
 
-def render_writing_index(corpus):
-    intro = (f'<div class="sm-prose">{_fragment_html(corpus, "writing")}</div>'
-             if "writing" in corpus.fragments else "")
+def render_work(corpus, include_unpublished=False):
+    """EVERY RELEASED PIECE, ON ONE PAGE. Pieces and the gallery first, then
+    the essays. Finished and unfinished work sit side by side and nothing here
+    says which is which."""
+    intro = (f'<div class="sm-prose">{_fragment_html(corpus, "work")}</div>'
+             if "work" in corpus.fragments else "")
     cats = corpus.by_category()
     pills = "".join(
         f'<li><a href="{esc(spec.url_for("category", category=c))}">'
         f'{esc(spec.CATEGORY_LABELS[c])} ({len(v)})</a></li>'
         for c, v in cats.items())
-    body = (f'<h1 class="sm-title">Writing</h1>'
+    body = (f'<h1 class="sm-title">Work</h1>'
             + intro
-            + (f'<ul class="sm-pills">{pills}</ul>' if pills else "")
-            + '<h2 class="sm-section-head">All posts</h2>'
-            + _entry_list(corpus.essays))
-    return chrome.page(title="Writing", body=body, current="writing",
-                       description="Essays on data science, mathematics and culture.",
-                       url=spec.url_for("writing"))
+            + _entry_list(corpus.pieces, extra=_gallery_row(include_unpublished)))
+    if corpus.essays:
+        body += ('<h2 class="sm-section-head" id="essays">Essays</h2>'
+                 + (f'<ul class="sm-pills">{pills}</ul>' if pills else "")
+                 + f'<div class="sm-essays">{_entry_list(corpus.essays)}</div>')
+    return chrome.page(title="Work", body=body, current="work",
+                       description="Everything released here: things built, "
+                                   "pictures, and essays.",
+                       url=spec.url_for("work"))
 
 
 def render_category_index(corpus, category):
@@ -372,9 +403,9 @@ def render_category_index(corpus, category):
     body = (f'<h1 class="sm-title">{esc(label)}</h1>'
             f'<p class="sm-dateline">{len(entries)} '
             f'{"post" if len(entries) == 1 else "posts"} &middot; '
-            f'<a href="{esc(spec.url_for("writing"))}">all writing</a></p>'
+            f'<a href="{esc(spec.url_for("work"))}">all work</a></p>'
             + _entry_list(entries))
-    return chrome.page(title=label, body=body, current="writing",
+    return chrome.page(title=label, body=body, current="work",
                        description=f"Posts about {label.lower()}.",
                        url=spec.url_for("category", category=category))
 
@@ -388,9 +419,9 @@ def render_tag_index(corpus, tag):
             f'<p class="sm-dateline">{len(entries)} '
             f'{"post" if len(entries) == 1 else "posts"} &middot; '
             f'<a href="{esc(spec.url_for("tags"))}">all tags</a> &middot; '
-            f'<a href="{esc(spec.url_for("writing"))}">all writing</a></p>'
+            f'<a href="{esc(spec.url_for("work"))}">all work</a></p>'
             + _entry_list(entries))
-    return chrome.page(title=title, body=body, current="writing",
+    return chrome.page(title=title, body=body, current="work",
                        description=f"Posts tagged {tag}.",
                        url=spec.url_for("tag", tag=tag))
 
@@ -405,45 +436,18 @@ def render_tags_index(corpus):
         for t, v in sorted(tags.items(), key=lambda kv: (-len(kv[1]), kv[0])))
     body = (f'<h1 class="sm-title">Tags</h1>'
             f'<p class="sm-dateline">{len(tags)} tags &middot; '
-            f'<a href="{esc(spec.url_for("writing"))}">all writing</a></p>'
+            f'<a href="{esc(spec.url_for("work"))}">all work</a></p>'
             + (f'<ul class="sm-pills">{pills}</ul>' if pills else
                '<p class="sm-meta">Nothing tagged yet.</p>'))
-    return chrome.page(title="Tags", body=body, current="writing",
+    return chrome.page(title="Tags", body=body, current="work",
                        description="Every tag on the site, with its posts.",
                        url=spec.url_for("tags"))
-
-
-def render_projects(corpus):
-    intro = (f'<div class="sm-prose">{_fragment_html(corpus, "projects")}</div>'
-             if "projects" in corpus.fragments else "")
-    body = (f'<h1 class="sm-title">Projects</h1>' + intro
-            + _entry_list(corpus.projects))
-    return chrome.page(title="Projects", body=body, current="projects",
-                       description="Things built, and what they were for.",
-                       url=spec.url_for("projects"))
-
-
-def render_about(corpus):
-    about = corpus.about
-    if about is None:
-        body = ('<h1 class="sm-title">About</h1>'
-                '<p class="sm-meta">Not written yet.</p>')
-    else:
-        body = (f'<article class="sm-prose"><h1 class="sm-title">'
-                f'{esc(about.title)}</h1>{_body_html(about)}'
-                f'{_disclosure(about)}</article>')
-    # The authored summary if there is one. "About Sean MacRae." is what a
-    # search result and every social card showed while a real page existed.
-    description = (about.meta.get("summary") if about else None) or f"About {spec.AUTHOR}."
-    return chrome.page(title="About", body=body, current="about",
-                       description=description,
-                       url=spec.url_for("about"))
 
 
 def render_404(corpus):
     body = ('<h1 class="sm-title">Not found</h1>'
             '<p class="sm-lede">There is nothing at this address.</p>'
-            f'<p><a href="{esc(spec.url_for("writing"))}">All writing</a> '
+            f'<p><a href="{esc(spec.url_for("work"))}">All work</a> '
             f'&middot; <a href="{esc(spec.url_for("gallery"))}">Gallery</a> '
             f'&middot; <a href="{esc(spec.url_for("home"))}">Home</a></p>')
     return chrome.page(title="Not found", body=body, url=spec.url_for("notfound"),

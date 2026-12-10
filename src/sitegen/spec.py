@@ -36,7 +36,6 @@ COPYRIGHT_TO = 2026
 # comic-book scans are not Sean's to license) are part of the answer.
 LICENSE_URL = "https://github.com/macrae/macrae.github.io/blob/main/LICENSE"
 
-FEED_LIMIT = 20
 MEASURE = "46rem"
 
 # ---------------------------------------------------------------- navigation
@@ -58,13 +57,35 @@ MANAMAP_URL = "https://manamap.seanmacrae.com/"
 # navigation. The nav carries none at present: Mana Map sat here for a year
 # as the only coloured item in the row, so the loudest thing in the site's
 # navigation was the way out of it, and on a phone it wrapped onto a second
-# line alone. It is reached from the Projects page and the card on the
-# landing page, which is enough routes to a different site.
+# line alone. It is reached from its piece under Work.
+#
+# ONE LINK. The wordmark is home, and Work lists every released piece: the
+# essays, the gallery and whatever is built next. Writing, Projects, Gallery
+# and About were four doors into a blog; a portfolio has one room. JOURNAL
+# JOINS THIS ROW WHEN ITS FIRST POST EXISTS, and not before -- a nav link to
+# "Nothing here yet" is a page published to fill space.
 NAV = (
-    ("writing",  "Writing",  "internal", "writing"),
-    ("projects", "Projects", "internal", "projects"),
-    ("gallery",  "Gallery",  "internal", "gallery"),
-    ("about",    "About",    "internal", "about"),
+    ("work", "Work", "internal", "work"),
+)
+
+# ADDRESSES THAT MOVED, and where each went. The Worker answers these with a
+# 301 (worker/src/index.js carries a copy; a test holds it to this tuple), and
+# the build refuses to write a page underneath one, because the redirect would
+# shadow it.
+#
+#   (old path, new path, match)
+#     "exact"  -- that path and nothing below it. /writing/ moved; the category
+#                 pages under it did not.
+#     "prefix" -- the path and everything below it, the remainder carried over.
+#     "all"    -- the path and everything below it, all to one address.
+#
+# ORDER MATTERS ONLY IN THAT NO ROW MAY SHADOW ANOTHER; a test checks that.
+REDIRECTS = (
+    ("/writing/",  "/work/", "exact"),
+    ("/projects/", "/work/", "prefix"),
+    # There is no About page. The work speaks for itself, and the page that
+    # used to be here said where its author lives.
+    ("/about/",    "/",      "all"),
 )
 
 # ---------------------------------------------------------------- page kinds
@@ -75,13 +96,21 @@ NAV = (
 PAGE_KINDS = (
     ("home",       "index.html",                       "generated"),
     ("essay",      "{slug}/index.html",                "authored"),
-    ("writing",    "writing/index.html",               "generated"),
+    # EVERY RELEASED PIECE, on one page. It replaced /writing/ and /projects/.
+    ("work",       "work/index.html",                  "generated"),
+    # A PIECE IS FREEFORM: a directory under content/work/ whose index.md is
+    # markdown, hand-written HTML or both, with its own files beside it. The
+    # site adds the header, the type and the provenance mark, and nothing else.
+    ("piece",      "work/{slug}/index.html",           "authored"),
+    # A PAGE OF A PIECE: a chapter, a section of a report. A directory with
+    # its own index.md inside the piece's, and ITS OWN STATUS -- which is how a
+    # piece is released in part while the rest stays staged.
+    ("piece_page", "work/{slug}/{page}/index.html",    "authored"),
     ("category",   "writing/{category}/index.html",    "generated"),
     ("tag",        "tags/{tag}/index.html",            "generated"),
     # /tags/ had no page: the Worker answered 404 one level above fifteen
     # pages that existed, and nothing anywhere listed the tags.
     ("tags",       "tags/index.html",                  "generated"),
-    ("projects",   "projects/index.html",              "generated"),
     # The gallery is GENERATED from content/gallery/index.json, which is
     # itself half authored: the ingest tool fills in facts (dimensions,
     # prompt, job id) and never touches the curated half (status, title,
@@ -93,10 +122,7 @@ PAGE_KINDS = (
     # prompt to see what the model does differently, so the interesting
     # object is often the whole run rather than any frame of it.
     ("series",     "gallery/series/{slug}/index.html", "generated"),
-    ("project",    "projects/{slug}/index.html",       "authored"),
-    ("about",      "about/index.html",                 "authored"),
     ("notfound",   "404.html",                         "generated"),
-    ("feed",       "feed.xml",                         "generated"),
     ("sitemap",    "sitemap.xml",                      "generated"),
     ("robots",     "robots.txt",                       "generated"),
     ("stylesheet", "site.css",                         "generated"),
@@ -158,67 +184,66 @@ TAGS = (
 
 STATUSES = ("published", "staged", "archived")
 
-# ------------------------------------------------------------- AI disclosure
+# ---------------------------------------------------------------- provenance
 
-# WHAT IN A PAGE WAS MACHINE-GENERATED. The About page makes a promise -- the
-# essays are typed by hand, the generated work is labelled -- and a promise kept
-# only in prose is a promise a reader has to take on trust. This makes it a
-# field, so the claim is checkable and a page cannot be published without
-# somebody having decided.
+# HOW AN ITEM WAS MADE, in one mark shown with its title. Required to publish
+# on every authored kind.
 #
-# ABSENT MUST NEVER MEAN "ALL HUMAN". That is the whole design: `disclosure` is
-# required to publish, and declaring nothing generated is written `disclosure:
-# []` -- an explicit empty list. If omission defaulted to "written by hand",
-# every page anybody forgot to think about would silently carry the strongest
-# claim on the site.
-# The values name WHICH PART of the page, so a precise claim is possible. The
-# distinction between `summary` and `prose` is load-bearing and was earned: the
-# twelve migrated essays are the author's own words, typed by hand, but their
-# one-sentence summaries were drafted in an earlier session and render as the
-# lede. Collapsing those into one value would make eleven pages either overclaim
-# ("no part of this page was machine-generated") or underclaim ("some of the
-# prose here was drafted by a model") -- and the second is how a reader stops
-# believing any of it.
-DISCLOSURES = ("summary", "prose", "images", "code")
+# ABSENT MUST NEVER MEAN "ALL HUMAN". If omission defaulted to "written without
+# AI", every page nobody thought about would silently carry the strongest claim
+# on the site. So the field is required and the claim is made by a person, once,
+# in a file.
+#
+#   typewritten   on a typewriter: no spell-check, no AI, no editing tools
+#   no-ai         written by Sean with no language model involved
+#   ai-assisted   the content is his; a model helped draft or organise it, and
+#                 he read and edited every word
+#   ai-generated  made by a model from his prompt, and the prompt is shown
+MARKS = ("typewritten", "no-ai", "ai-assisted", "ai-generated")
 
-# The sentence each value renders as. Deliberately generic about WHICH tool: a
-# page that wants to name one says so in its own prose, where it can be precise
-# and stay true when the tool changes.
-DISCLOSURE_NOTES = {
-    "summary": "The one-sentence summary above was drafted with a language "
-               "model; the essay itself was typed by hand.",
-    "prose":  "Some of the prose on this page was drafted or edited with a "
-              "language model.",
-    "images": "The images on this page were generated with a text-to-image "
-              "model.",
-    "code":   "Some of the code on this page was written with an AI coding "
-              "assistant.",
+MARK_LABELS = {
+    "typewritten":  "Typewritten",
+    "no-ai":        "Written without AI",
+    "ai-assisted":  "AI-assisted",
+    "ai-generated": "AI-generated",
 }
 
-# What a page with an empty `disclosure` says. This is the CLAIM, and it is the
-# reason the field exists at all.
-DISCLOSURE_NONE = ("Written by hand. No part of this page was machine-generated.")
+# AN AUTHORED PAGE CANNOT BE `ai-generated` YET. That mark promises the prompt
+# is shown and the tool named, and nothing in an authored page's front matter
+# can hold either. The gallery can (every record carries both), so the gallery
+# is the one place the mark appears until a kind exists that keeps the promise.
+AUTHORED_MARKS = ("typewritten", "no-ai", "ai-assisted")
 
-# THE LANDING PAGE NEEDS ITS OWN SENTENCE, and finding out why was instructive:
-# the first version reused DISCLOSURE_NONE and so claimed that no part of the home
-# page was machine-generated -- while the Latest list below it renders four essay
-# SUMMARIES, which are the very machine-drafted text that `summary` exists to
-# disclose. The claim was false one step after shipping the field meant to prevent
-# exactly that.
+# The slug of the standing piece that explains how this site uses AI. Every
+# mark links to it once it exists. None until Sean has written it: a mark that
+# links to a page drafted by a model to explain the marks would be its own
+# counter-example. A test holds a non-None value to a published piece.
+PROVENANCE_PIECE = None
+
+# WHAT IN A PAGE WAS MACHINE-GENERATED, part by part. This is the EVIDENCE
+# record under the mark, and two tests hold it to the repository (the gallery's
+# `source` field and Midjourney's download filenames). The mark is the claim a
+# reader sees; this is what the claim is checked against, and frontmatter
+# refuses a pair that disagree: `prose` here means the mark is `ai-assisted`,
+# and the other way round.
 #
-# The fix is scope, not a longer list. A landing page is a composite: an authored
-# introduction, plus a rendering of other pages that each carry their own note. So
-# it claims the introduction and says where the rest is answered.
-DISCLOSURE_NONE_INTRO = ("This introduction was written by hand. Each piece "
-                         "listed on this page carries its own note.")
+# `disclosure: []` is still written out. Absence is not an answer here either.
+#
+# `summary` IS SEPARATE FROM `prose` AND THAT IS LOAD-BEARING. The twelve
+# migrated essays are the author's own words, but their one-sentence summaries
+# were drafted by a model. So a summary flagged here IS NOT RENDERED ANYWHERE
+# (render.shown_summary): not as the lede, not in a list, not in a meta tag.
+# The essay keeps its `no-ai` mark honestly, and the summary appears the day
+# its author writes one and takes the flag off.
+DISCLOSURES = ("summary", "prose", "images", "code")
 
-# The section on the About page every disclosure note links to. It is a heading
-# SLUG, so renaming that heading silently breaks the link on every page -- and a
-# cross-page fragment is not something the link checker can verify, because the
-# gallery's `#theme=...` fragments are JavaScript filter keys rather than
-# element ids and a blanket rule would fire on all of them. A test holds this to
-# the rendered About page instead.
-DISCLOSURE_ANCHOR = "this-site-and-what-in-it-is-ai"
+# The qualifier each value adds AFTER the mark, for the two that describe
+# something a reader can see on the page. `summary` is hidden and `prose` is
+# the mark itself, so neither needs a sentence.
+DISCLOSURE_QUALIFIERS = {
+    "images": "images AI-generated",
+    "code":   "code AI-assisted",
+}
 
 # ------------------------------------------------------------ reserved slugs
 
@@ -237,12 +262,14 @@ DISCLOSURE_ANCHOR = "this-site-and-what-in-it-is-ai"
 # old one and still not worth having.
 RESERVED_SLUGS = frozenset({
     "mana-map",          # would shadow MANAMAP_URL; see the note above
-    "writing", "tags", "projects", "gallery", "about", "assets", "index", "404",
+    "work", "tags", "gallery", "assets", "index", "404",
     "index.html", "404.html",
-    "feed.xml", "sitemap.xml", "robots.txt", "site.css", "CNAME", ".nojekyll",
-    # The Worker redirects /feed/ (WordPress's feed URL, which subscribers
-    # still poll) to /feed.xml, so an essay here would be unreachable.
-    "feed",
+    "sitemap.xml", "robots.txt", "site.css", "CNAME", ".nojekyll",
+    # Redirected by the Worker (REDIRECTS above), so an essay at any of these
+    # would be unreachable. `writing` also still holds the category pages.
+    "writing", "projects", "about",
+    # The journal's, when it is built.
+    "journal",
 })
 
 
@@ -261,7 +288,7 @@ def slugify(text):
 
 
 def path_for(kind, **kw):
-    """The output path under the publish root, e.g. 'writing/index.html'."""
+    """The output path under the publish root, e.g. 'work/index.html'."""
     if kind not in KIND_PATHS:
         raise KeyError(
             f"unknown page kind {kind!r}. Add it to PAGE_KINDS — this registry "
@@ -276,9 +303,9 @@ def path_for(kind, **kw):
 def url_for(kind, **kw):
     """The site-absolute URL for a page. THE ONLY URL CONSTRUCTOR.
 
-    Directory-index pages return a trailing-slash URL ('/writing/'), which is
+    Directory-index pages return a trailing-slash URL ('/work/'), which is
     what WordPress served and therefore what every existing inbound link and
-    search result expects. Root files return their own name ('/feed.xml').
+    search result expects. Root files return their own name ('/sitemap.xml').
     """
     path = path_for(kind, **kw)
     if path.endswith("/index.html"):
@@ -289,7 +316,7 @@ def url_for(kind, **kw):
 
 
 def absolute(url):
-    """Site-absolute path -> fully-qualified URL. For the feed and OpenGraph."""
+    """Site-absolute path -> fully-qualified URL. For the sitemap and OpenGraph."""
     if url.startswith(("http://", "https://")):
         return url
     return SITE_URL.rstrip("/") + url

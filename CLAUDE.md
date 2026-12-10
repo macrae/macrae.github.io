@@ -1,27 +1,43 @@
 # CLAUDE.md — seanmacrae.com
 
-**A hand-built static site replacing a WordPress install**, plus a gallery of
-~2,400 Midjourney images with embedding-clustered themes. Python 3.12, no
-framework. `content/` is the source; `docs/` is the rendered output and is
-**committed** — pushing to `main` is deploying, to Cloudflare (the domain) and
-GitHub Pages (`macrae.github.io`, a mirror). A small Worker in `worker/` sits in
-front of the static files. Mana Map is a separate repo at its own subdomain;
-this site only links to it. Open source: MIT code, CC BY 4.0 content
-(`LICENSE`).
+**Sean's portfolio: a hand-built static site**, with freeform pieces, twelve
+essays migrated from WordPress, and a gallery of ~2,400 Midjourney images with
+embedding-clustered themes. Python 3.12, no framework. `content/` is the
+source; `docs/` is the rendered output and is **committed** — pushing to `main`
+is deploying, to Cloudflare (the domain) and GitHub Pages (`macrae.github.io`,
+a mirror). A small Worker in `worker/` sits in front of the static files. Mana
+Map is a separate repo at its own subdomain; this site only links to it. Open
+source: MIT code, CC BY 4.0 content (`LICENSE`).
 
-The domain is the point: `seanmacrae.com` stays, Bluehost goes.
-**Until the cutover in `DEPLOY.md` is done, the domain STILL SERVES
-WORDPRESS** — this site is reachable only at `macrae.github.io`. Check with
-`dig +short NS seanmacrae.com` before assuming either way.
+**The domain is on Cloudflare and serves this site.** Hosting and the
+registration both moved there from Bluehost in late 2026; nothing serves
+WordPress any more.
+
+## What the site is for
+
+Five principles, from Sean's requirements of December 2026. They decide
+arguments about what to build:
+
+1. **The work speaks for itself.** No About page, biography, byline, résumé.
+   Nothing on the site says where he lives, his age, schools or employers.
+2. **No slop.** Nothing is published to fill space: no empty index, no
+   placeholder page, no nav link to "Nothing here yet".
+3. **Say how it was made.** Every item carries one provenance mark, with its
+   title.
+4. **Flexible, not templated.** A piece takes the shape that suits it. No
+   required sections, no status labels.
+5. **Look and leave.** No comments, contact form, `mailto:`, feed or
+   newsletter. A test refuses them.
 
 ## Layout
 
 ```
 content/              THE SOURCE. Authored markdown + the gallery's data.
   posts/<slug>/index.md + media/     12 essays migrated from WordPress
-  projects/<slug>/index.md
-  pages/about/index.md
-  fragments/home.md   the landing page's own words (see spec.py on fragments)
+  work/<slug>/index.md + anything    PIECES. Freeform; every file beside
+                                     index.md ships with the page
+  work/<slug>/<page>/index.md        a page of a piece (chapter), own status
+  fragments/home.md   the landing page's words, its mark, and `featured:`
   assets/gallery.js   the only client-side JavaScript on the site
   gallery/
     index.json        EVERY image: id, file, thumb, w/h, prompt, job_id,
@@ -32,8 +48,8 @@ content/              THE SOURCE. Authored markdown + the gallery's data.
     images/           webp thumbnails (720px wide) + published full sizes
 docs/                 THE RENDERED SITE, committed. `make site` writes it.
 src/sitegen/          the renderer (~3,700 lines, stdlib + markdown-it-py)
-  spec.py             ALL constants: URLs, nav, page kinds, categories, tags,
-                      statuses, disclosures, reserved slugs, LICENSE_URL
+  spec.py             ALL constants: URLs, nav, page kinds, REDIRECTS, marks,
+                      categories, tags, statuses, reserved slugs, LICENSE_URL
   build.py            plan -> write -> prune. The prune step is the gate.
   content.py          load authored markdown into a corpus
   frontmatter.py      hand-written parser (no PyYAML)
@@ -41,7 +57,7 @@ src/sitegen/          the renderer (~3,700 lines, stdlib + markdown-it-py)
   render.py, chrome.py, design.py    page shell, the whole stylesheet
   gallery.py          the gallery page, series pages, per-image pages
   facets.py           field / derived / lexicon facets
-  validate.py, feed.py, sitemap.py
+  validate.py, sitemap.py
 tools/                HAND-RUN. None of these are part of `make site`.
   gallery_ingest.py   Midjourney export -> index.json + thumbnails
   gallery_embed.py    THE ONLY FILE NEEDING TORCH. Re-execs into mana-map's venv
@@ -51,7 +67,7 @@ tools/                HAND-RUN. None of these are part of `make site`.
   gallery_publish.py  bulk status changes by facet
   curate.py           local server: the X button that archives an image
 worker/               the Cloudflare Worker in front of docs/ (JavaScript)
-  src/index.js        routing, directory indexes, 404 status, the few 301s
+  src/index.js        routing, directory indexes, 404 status, the 301s (MOVED)
   src/admin.js, access.js   /admin: browser edits -> GitHub API, behind Access
   src/api.js, ../schema.sql /api: read-only D1. Nothing calls it yet.
 wrangler.toml         Cloudflare config: custom domains, assets = docs/, D1
@@ -123,7 +139,12 @@ Each of these cost something. The full record is in `notes/`.
 - **Mana Map's DNS record is DNS-only (grey cloud).** It is a pass-through to
   GitHub Pages, which needs to issue its own certificate.
 - **`spec.MANAMAP_URL` has a copy in `worker/src/index.js`** (the `/mana-map`
-  redirect) and one in the project page. Tests hold both to the constant.
+  redirect) and one in the Mana Map piece. Tests hold both to the constant.
+- **A moved address is a row in `spec.REDIRECTS` AND in the Worker's `MOVED`
+  table.** A test holds the two together, and `build.refuse_shadowed` fails the
+  build on any page written under a redirected path: the Worker answers the
+  redirect before it looks for a file, so that page would be unreachable.
+  `/writing/` is `exact` because the category pages still live beneath it.
 - **`make serve` is not what production does.** It is a plain file server; the
   Worker adds redirects and the 404 status. `make dev` runs the Worker.
 
@@ -192,23 +213,57 @@ Each of these cost something. The full record is in `notes/`.
   screenshot.
 
 
-### Every published page must declare what in it was generated
+### Every published item carries a provenance mark
 
-`disclosure` is a closed vocabulary (`spec.DISCLOSURES`: summary / prose / images
-/ code), **required to publish on every authored kind**. Declaring nothing
-generated is `disclosure: []` — an explicit empty list, because **absent must
-never mean "all human"**; omission would hand the site's strongest claim to every
-page nobody thought about.
+`mark` is a closed vocabulary (`spec.MARKS`), **required to publish on every
+authored kind**, and rendered directly under the title by `chrome.mark()`:
 
-Two tests hold declarations to EVIDENCE rather than to intent, and they see
-different things: `content/gallery/index.json`'s `source` field names the essay
-each image was ingested from, and Midjourney's `<user>_<prompt>_<uuid>` download
-filenames are evidence on their own — `forecazol` is not in the gallery and only
-the second channel catches it. Adding generated work to a page without declaring
-it fails the suite.
+| `mark` | shows as | means |
+|---|---|---|
+| `typewritten` | Typewritten | on a typewriter; no spell-check, no AI |
+| `no-ai` | Written without AI | no language model involved |
+| `ai-assisted` | AI-assisted | his content; a model helped; he read every word |
+| `ai-generated` | AI-generated | made by a model from his prompt, prompt shown |
 
-`notes/decisions.md` has why `summary` is a separate value from `prose`, and the
-one thing no test can check.
+**Absent must never mean "all human".** There is no default and no
+inheritance: a chapter declares its own mark, and so does the landing page's
+introduction.
+
+`disclosure` (`spec.DISCLOSURES`: summary / prose / images / code) is still
+required, as the **evidence under the mark**, and the parser refuses a pair
+that disagree: `prose` listed means `mark: ai-assisted`, and the reverse.
+`images` and `code` add a qualifier after the mark ("Written without AI,
+images AI-generated").
+
+**A summary flagged `summary` is rendered NOWHERE** — not as the lede, not in a
+list, not in `<meta name="description">`. The eleven migrated essays are
+Sean's words with model-drafted summaries; showing one under "Written without
+AI" would make the mark false on its first line. Every use goes through
+`render.shown_summary()`. When he writes a summary himself, he removes the flag
+and it appears.
+
+`ai-generated` is refused on authored pages (`spec.AUTHORED_MARKS`): the mark
+promises the prompt and the tool, and front matter cannot hold either. The
+gallery can, and is the only place it appears.
+
+Two tests hold declarations to EVIDENCE rather than to intent: the gallery
+index's `source` field names the essay each image was ingested from, and
+Midjourney's `<user>_<prompt>_<uuid>` download filenames are evidence on their
+own. Adding generated work to a page without declaring it fails the suite.
+
+`spec.PROVENANCE_PIECE` is `None` until Sean writes the standing piece on how
+the site uses AI; set it to that piece's slug and every mark links there.
+
+### Pieces
+
+- **A piece ships every file beside its `index.md`**; an essay ships only
+  `fig/ js/ data/ media/`. Do not leave notes or drafts in a piece directory.
+- **A piece does NOT ship its pages' directories.** Each page (chapter) ships
+  its own files when it is released. Without that, a staged chapter's pictures
+  would be on the server for anyone who guessed the path. A test holds it.
+- **A piece requires title, slug, date, status, mark, disclosure and nothing
+  else.** `layout: prose | wide | full`. Raw HTML passes through markdown.
+- **Journal is not built.** It joins the nav with its first post, not before.
 
 ## Pointers
 
@@ -216,7 +271,7 @@ one thing no test can check.
 |---|---|
 | `notes/gallery.md` | the gallery: ingest, embeddings, themes, naming, ordering |
 | `notes/frontend.md` | `content/assets/gallery.js`, `design.py`, anything visual |
-| `notes/decisions.md` | why the stack is what it is, what was reversed, the AI disclosure contract |
+| `notes/decisions.md` | why the stack is what it is, what was reversed, the provenance contract, the portfolio turn |
 | `notes/PLAN.md` | where things stand and what is next |
 | `DEPLOY.md` | hosting, the Worker, and the Bluehost → Cloudflare cutover runbook |
 | `migrate/MIGRATION.md` | the WordPress capture and what it cost |

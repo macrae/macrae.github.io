@@ -38,7 +38,7 @@ def test_nav_keys_are_unique_and_resolve():
             assert not target.startswith(spec.SITE_URL), (
                 f"{key}: {target!r} is on this origin, so it is not a departure")
         checked += 1
-    assert checked >= 4, f"only checked {checked} nav entries"
+    assert checked == len(spec.NAV) >= 1, f"only checked {checked} nav entries"
 
 
 def test_a_page_is_authored_or_generated_and_never_both():
@@ -64,7 +64,8 @@ def test_page_kinds_have_unique_kinds_and_paths():
 
 
 def test_url_for_handles_every_kind():
-    sample = {"slug": "a-slug", "category": "culture", "tag": "fractals"}
+    sample = {"slug": "a-slug", "category": "culture", "tag": "fractals",
+              "page": "a-page"}
     checked = 0
     for kind, _, _ in spec.PAGE_KINDS:
         url = spec.url_for(kind, **sample)
@@ -79,9 +80,10 @@ def test_directory_pages_keep_the_trailing_slash_wordpress_served():
     """Existing inbound links and search results point at /<slug>/. Dropping
     the slash silently breaks every one of them."""
     assert spec.url_for("essay", slug="hyperreality-a-primer") == "/hyperreality-a-primer/"
-    assert spec.url_for("writing") == "/writing/"
+    assert spec.url_for("work") == "/work/"
+    assert spec.url_for("piece", slug="mana-map") == "/work/mana-map/"
     assert spec.url_for("home") == "/"
-    assert spec.url_for("feed") == "/feed.xml"
+    assert spec.url_for("sitemap") == "/sitemap.xml"
     assert spec.url_for("notfound") == "/404.html"
 
 

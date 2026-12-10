@@ -73,16 +73,44 @@ async function serveAsset(request, env, path) {
 }
 
 /**
+ * ADDRESSES THAT MOVED. Mirrors spec.REDIRECTS, which is the source of truth;
+ * tests/test_urls.py holds this table to it row for row.
+ *
+ *   exact   that path and nothing below it
+ *   prefix  the path and everything below it, the remainder carried over
+ *   all     the path and everything below it, all to one address
+ *
+ * /writing/ is `exact` because the category pages still live under it.
+ */
+const MOVED = [
+  ["/writing/", "/work/", "exact"],
+  ["/projects/", "/work/", "prefix"],
+  ["/about/", "/", "all"],
+];
+
+function moved(pathname) {
+  // "/about" and "/about/" are one address.
+  const p = pathname.endsWith("/") || pathname.split("/").pop().includes(".")
+    ? pathname : pathname + "/";
+  for (const [from, to, how] of MOVED) {
+    if (how === "exact" && p === from) return to;
+    if (how === "prefix" && p.startsWith(from)) return to + p.slice(from.length);
+    if (how === "all" && p.startsWith(from)) return to;
+  }
+  return null;
+}
+
+/**
  * The only redirects on the site, and each is a URL somebody already holds.
  *
  *   www.seanmacrae.com/*  -> seanmacrae.com/*   one canonical host; the
  *                                               canonical tags already say so
- *   /feed, /feed/*        -> /feed.xml          WordPress's feed URL, which
- *                                               every existing subscriber polls
  *   /mana-map, /mana-map/* -> Mana Map          its own site, on GitHub Pages
+ *   the MOVED table above                       pages this site renamed
  *
  * Essay permalinks need none: WordPress served /<slug>/ and so does this.
- * `feed` and `mana-map` are reserved slugs in spec.py for this reason.
+ * THERE IS NO FEED AND NO /feed/ REDIRECT. The site has nothing to subscribe
+ * to, so WordPress's old feed address is a 404 like any other missing page.
  */
 function redirect(url) {
   const to = new URL(url);
@@ -91,12 +119,11 @@ function redirect(url) {
     return Response.redirect(to.toString(), 301);
   }
   const p = url.pathname;
-  if (p === "/feed" || p.startsWith("/feed/")) {
-    return Response.redirect(`${url.origin}/feed.xml`, 301);
-  }
   if (p === "/mana-map" || p.startsWith("/mana-map/")) {
     return Response.redirect(MANAMAP_URL, 301);
   }
+  const target = moved(p);
+  if (target) return Response.redirect(`${url.origin}${target}`, 301);
   return null;
 }
 

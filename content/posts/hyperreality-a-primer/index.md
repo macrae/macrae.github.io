@@ -13,6 +13,7 @@ summary: "Baudrillard's simulacra, from ancient maps to influencers and financia
 category: culture
 tags: [hyperreality, generative]
 disclosure: [summary]
+mark: no-ai
 ---
 
 I encountered the concept of “Hyperreality” through a social media post referencing Jean Baudrillard’s influential work “Simulacra and Simulation.” The poster claimed that today’s internet—saturated with stable diffusion-generated images and large language model-created text—was perfectly prophesied by this French philosopher decades ago. Intrigued, I started reading reviews of the book, which consistently described it as simultaneously brilliant and impenetrable—to which I thought, _‘don’t threaten me with a good time, you old post-modernist French Philosopher, you…’_. I later discovered that the book makes a cameo in _The Matrix_ (Neo hollows it out to hide software), which seemed fitting given the film’s exploration of simulated reality, and as a child of the 90s, that did it for me; I need to read this book!

@@ -44,7 +44,7 @@ def test_a_closed_vocabulary_refuses_an_invented_term():
     # spec.DISCLOSURES. Without it this fixture trips the disclosure gate first
     # and the test passes for the wrong reason.
     head = ("---\ntitle: T\nslug: s\ndate: 2020-01-01\nstatus: published\n"
-            "summary: S\ntags: []\ndisclosure: []\n")
+            "summary: S\ntags: []\ndisclosure: []\nmark: no-ai\n")
     with pytest.raises(frontmatter.FrontMatterError, match="closed vocabulary"):
         parse("category: astrology\n", head=head)
 
@@ -61,8 +61,8 @@ def test_a_remote_script_is_refused():
 
 def test_a_bool_must_be_literally_true_or_false():
     with pytest.raises(frontmatter.FrontMatterError, match="literally true or false"):
-        parse("feed: yes\n")
-    assert parse("feed: false\n")[0]["feed"] is False
+        parse("noindex: yes\n")
+    assert parse("noindex: true\n")[0]["noindex"] is True
 
 
 def test_the_error_always_names_the_file():

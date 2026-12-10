@@ -1,14 +1,12 @@
 # seanmacrae.com
 
-A hand-built static site: essays, projects, and a gallery of ~2,400 Midjourney
-images that cluster themselves from the text of their own prompts. No
+A hand-built portfolio: freeform pieces, essays, and a gallery of ~2,400
+Midjourney images that cluster themselves from the text of their own prompts. No
 framework, no CMS. `content/` is the source, `docs/` is the rendered site and is
 committed, and pushing to `main` deploys it to Cloudflare.
 
-It replaces a WordPress install on Bluehost. The domain stays; the host goes.
-**Until the cutover in `DEPLOY.md` is done, `seanmacrae.com` still serves
-WordPress** and this site is readable at
-[macrae.github.io](https://macrae.github.io/).
+It replaced a WordPress install on Bluehost: the domain stayed and the host
+went. [macrae.github.io](https://macrae.github.io/) is a mirror.
 
 ```
 make setup     # .venv + install (needs uv)
@@ -61,8 +59,8 @@ asserted by a test that AST-scans the package for banned imports.
 
 Cloudflare serves `docs/` as static assets through a small Worker
 (`worker/src/`) that adds the few things a file cannot: directory indexes
-without redirects, a real 404 status, 301s for `www` and WordPress's old
-`/feed/`, and an optional browser editor at `/admin`. `DEPLOY.md` has all of
+without redirects, a real 404 status, 301s for `www` and for pages that
+moved, and an optional browser editor at `/admin`. `DEPLOY.md` has all of
 it.
 
 ## The gallery pipeline

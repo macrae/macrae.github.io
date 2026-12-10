@@ -13,6 +13,7 @@ summary: "A viral tweet about fidget spinners, two-thirds of an acre in the East
 category: culture
 tags: [place]
 disclosure: [summary]
+mark: no-ai
 ---
 
 A viral tweet caught my attention as I scrolled Twitter this week. Thanks to a less-than-stellar search function, I can’t find it now, but it lives rent-free in my head today. It suggests our fixation with things like fidget spinners is due to our biological urge for simple, repetitive tasks. It’s interesting that, like dogs that dig and cats that prowl despite their domestic comfort, we’re drawn to the mindless, perhaps a remnant from ages spent chipping stone. There’s a connection between the evolution of the human brain and the need for mental downtime. Einstein found value in menial tasks, freeing his mind to wander and explore. There’s something to that — a way of accessing inspiration, though it’s often as elusive as trying to catch a tiny, floating down feather; the hand that grabs is the same one that pushes it away.

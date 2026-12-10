@@ -23,7 +23,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import content, design, feed, gallery, render, sitemap, spec
+from . import content, design, gallery, render, sitemap, spec
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 PUBLISH = ROOT / "docs"
@@ -37,12 +37,9 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
         out[spec.path_for(kind, **kw)] = text.encode("utf-8")
 
     put("home", render.render_home(corpus, include_unpublished))
-    put("writing", render.render_writing_index(corpus))
-    put("projects", render.render_projects(corpus))
-    put("about", render.render_about(corpus))
+    put("work", render.render_work(corpus, include_unpublished))
     put("notfound", render.render_404(corpus))
     put("stylesheet", design.stylesheet())
-    put("feed", feed.render_feed(corpus))
     put("sitemap", sitemap.render_sitemap(corpus))
     put("robots", sitemap.render_robots(corpus))
 
@@ -91,29 +88,88 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
     for entry in corpus.essays:
         put("essay", render.render_essay(corpus, entry, check_internal),
             slug=entry.slug)
-    for entry in corpus.projects:
-        put("project", render.render_project(corpus, entry, check_internal),
+    for entry in corpus.pieces:
+        put("piece", render.render_piece(corpus, entry, check_internal),
             slug=entry.slug)
+        pages = corpus.pages_of(entry)
+        for n, page in enumerate(pages):
+            put("piece_page",
+                render.render_piece_page(
+                    corpus, entry, page,
+                    (pages[n - 1] if n else None,
+                     pages[n + 1] if n + 1 < len(pages) else None),
+                    check_internal),
+                slug=entry.slug, page=page.slug)
 
     # Assets an entry declares, copied verbatim beside its page. Images are
     # committed PRE-OPTIMISED: resizing at build time would make the output
     # depend on a compiled library's version, and the byte-diff gate would then
     # fail on a machine with a different Pillow.
-    for entry in corpus.all_entries + ((corpus.about,) if corpus.about else ()):
+    for entry in corpus.every_page():
         base = Path(entry.output_path).parent
-        for sub in ("fig", "js", "data", "media"):
-            d = entry.directory / sub
-            if not d.is_dir():
-                continue
-            for path in sorted(p for p in d.rglob("*") if p.is_file()):
-                rel = path.relative_to(entry.directory)
-                out[str(base / rel)] = path.read_bytes()
+        for path in entry_files(entry):
+            rel = path.relative_to(entry.directory)
+            out[str(base / rel)] = path.read_bytes()
 
     shared = ROOT / "content" / "assets"
     if shared.is_dir():
         for path in sorted(p for p in shared.rglob("*") if p.is_file()):
             out[str(Path("assets") / path.relative_to(shared))] = path.read_bytes()
+    refuse_shadowed(out)
     return out
+
+
+ESSAY_ASSET_DIRS = ("fig", "js", "data", "media")
+
+
+def entry_files(entry):
+    """The files that travel with an entry, sorted.
+
+    AN ESSAY ships four named directories. A PIECE SHIPS EVERYTHING BESIDE ITS
+    index.md: it is freeform and brings its own code, data and pictures, and a
+    list of permitted directory names would be a template by another route.
+    Dotfiles never ship -- a .DS_Store in the tree is a byte-diff failure on
+    the next machine.
+
+    A PIECE DOES NOT SHIP ITS PAGES' DIRECTORIES. Each page ships its own
+    files when IT is released; if the piece swept them up, the pictures of a
+    staged chapter would be on the server for anyone who guessed the path.
+    """
+    if entry.kind in ("piece", "piece_page"):
+        roots = [entry.directory]
+    else:
+        roots = [entry.directory / sub for sub in ESSAY_ASSET_DIRS]
+    held_back = (set(content.subpage_dirs(entry.directory))
+                 if entry.kind == "piece" else set())
+    found = []
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for path in root.rglob("*"):
+            rel = path.relative_to(entry.directory)
+            if not path.is_file() or rel == Path("index.md"):
+                continue
+            if entry.directory / rel.parts[0] in held_back:
+                continue
+            if any(part.startswith(".") for part in rel.parts):
+                continue
+            found.append(path)
+    return sorted(found)
+
+
+def refuse_shadowed(pages):
+    """No page may be written underneath a redirect. The Worker answers a
+    moved address before it looks for a file, so such a page would be built,
+    committed, deployed and unreachable."""
+    for rel in sorted(pages):
+        url = "/" + rel
+        for old, new, how in spec.REDIRECTS:
+            hit = (url == old + "index.html" if how == "exact"
+                   else url.startswith(old))
+            if hit:
+                raise content.ContentError(
+                    f"{rel}: sits under {old}, which the Worker redirects to "
+                    f"{new} (spec.REDIRECTS). Nobody could reach it.")
 
 
 def write(pages, root=PUBLISH, prune=True):
@@ -167,7 +223,7 @@ def main(argv=None):
     drift = gallery.theme_drift()
     if drift:
         print(f"  NOTE  {drift}")
-    print(f"  {len(corpus.essays)} essays, {len(corpus.projects)} projects, "
+    print(f"  {len(corpus.essays)} essays, {len(corpus.pieces)} pieces, "
           f"{len(corpus.by_category())} categories, {len(corpus.by_tag())} tags")
     if removed:
         print(f"  pruned {len(removed)}: {', '.join(removed[:6])}"

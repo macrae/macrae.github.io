@@ -71,7 +71,7 @@ def check_tree(root, corpus, report):
     # included) is used so a preview tree validates with the same rule.
     for key in gallery.series_groups(gallery.load(include_unpublished=True)):
         allowed[spec.path_for("series", slug=gallery.series_slug(key))] = set(gallery.SCRIPTS)
-    for entry in corpus.all_entries:
+    for entry in corpus.every_page():
         page = str(Path(entry.output_path))
         allowed[page] = {s["src"].split("/")[-1] for s in entry.meta.get("scripts", [])}
         if entry.meta.get("scripts") and not entry.meta.get("fallback"):

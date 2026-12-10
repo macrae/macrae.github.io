@@ -14,6 +14,7 @@ summary: "When data changes over time, tuning on out-of-time data is peeking int
 category: data-science
 tags: [time-series, model-performance, evaluation]
 disclosure: [summary]
+mark: no-ai
 ---
 
 In machine learning, when we work with data that changes over time, like sales numbers that are recorded every day, it’s important to think carefully about how we use this data to train our models and check how well they’re doing.

@@ -115,11 +115,10 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - name: The domain, its feed redirect, and the Mana Map hand-off
+      - name: The domain and the Mana Map hand-off
         run: |
           fail=0
           for u in https://seanmacrae.com/ \
-                   https://seanmacrae.com/feed.xml \
                    https://manamap.seanmacrae.com/ \
                    https://github.com/macrae; do
             code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 "$u")

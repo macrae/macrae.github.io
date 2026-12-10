@@ -1,5 +1,7 @@
 ---
 disclosure: []
+mark: no-ai
+featured: [mana-map]
 ---
 Hi, I'm Sean. This is where I use statistics and machine learning on the things I
 love. You'll find a comic book image classifier I built in 2020, a couple of years

@@ -1,0 +1,349 @@
+"""The freeform piece.
+
+A piece is a directory under content/work/. The site gives it a title, its
+provenance mark and the shell; everything else is the piece's own. These tests
+hold the three things that make that true: nothing is required of it beyond
+identity and provenance, its body is passed through as written, and every file
+beside it ships.
+"""
+
+import dataclasses
+
+import pytest
+
+from sitegen import build, content, frontmatter, render
+
+MINIMAL = ("---\ntitle: T\nslug: s\ndate: 2026-01-01\nstatus: published\n"
+           "mark: no-ai\ndisclosure: []\n")
+
+
+def _piece(tmp_path, body="Three paragraphs and some links.", **meta):
+    directory = tmp_path / "a-piece"
+    directory.mkdir(exist_ok=True)
+    return content.Entry(
+        slug="a-piece", kind="piece", body=body, directory=directory,
+        meta={"title": "A piece", "slug": "a-piece", "date": "2026-01-01",
+              "status": "published", "mark": "no-ai", "disclosure": [],
+              "noindex": False, **meta})
+
+
+# ------------------------------------------------------- nothing is required
+
+def test_a_piece_needs_identity_and_provenance_and_nothing_else():
+    """No summary, no category, no tags: a piece may be three paragraphs and
+    some links, and demanding sections of it is demanding a template."""
+    meta, _ = frontmatter.parse(MINIMAL + "---\nbody\n", kind="piece")
+    assert "summary" not in meta and "category" not in meta and "tags" not in meta
+
+    # The same front matter is NOT enough for an essay. If this stops raising,
+    # the relaxation leaked out of pieces and essays lost their curation gate.
+    with pytest.raises(frontmatter.FrontMatterError, match="required to publish"):
+        frontmatter.parse(MINIMAL + "---\nbody\n", kind="essay")
+
+
+def test_a_piece_may_not_invent_a_tag_or_a_category():
+    """Optional is not the same as open: by_tag() indexes every entry, so a
+    piece's tags are held to the same closed vocabulary as an essay's."""
+    with pytest.raises(frontmatter.FrontMatterError, match="not in spec.TAGS"):
+        frontmatter.parse(MINIMAL + "tags: [wizardry]\n---\nb\n", kind="piece")
+    with pytest.raises(frontmatter.FrontMatterError, match="closed vocabulary"):
+        frontmatter.parse(MINIMAL + "category: astrology\n---\nb\n", kind="piece")
+    meta, _ = frontmatter.parse(MINIMAL + "tags: [proof]\n---\nb\n", kind="piece")
+    assert meta["tags"] == ["proof"]
+
+
+def test_the_page_renders_only_what_the_piece_has(tmp_path):
+    """No lede without a summary, no tag list without tags, and never the
+    essay furniture: a category link, a byline, "read next"."""
+    corpus = content.Corpus()
+    html = render.render_piece(corpus, _piece(tmp_path))
+    main = html.split("<main")[1].split("</main>")[0]
+    assert "Three paragraphs and some links." in main
+    assert '<h1 class="sm-title">A piece</h1>' in main
+    assert 'data-mark="no-ai"' in main
+    for absent in ("sm-lede", "sm-pills", "sm-read-next", "sm-byline", "/writing/"):
+        assert absent not in main, f"a bare piece rendered {absent!r}"
+
+    full = render.render_piece(corpus, _piece(tmp_path, summary="One line.",
+                                              tags=["proof"]))
+    assert '<p class="sm-lede">One line.</p>' in full and "sm-pills" in full
+
+
+# ------------------------------------------------------- its own shape
+
+def test_hand_written_html_passes_through(tmp_path):
+    """A piece can be an explorer, not a document. Its markup is its own."""
+    body = ('Some prose first.\n\n'
+            '<div class="sm-bleed" id="explorer"><canvas width="800" '
+            'height="600" aria-label="Card map"></canvas></div>\n\n'
+            'And prose after.\n')
+    html = render.render_piece(content.Corpus(), _piece(tmp_path, body=body))
+    assert ('<div class="sm-bleed" id="explorer"><canvas width="800" '
+            'height="600" aria-label="Card map"></canvas></div>') in html
+    assert "<p>Some prose first.</p>" in html and "<p>And prose after.</p>" in html
+
+
+@pytest.mark.parametrize("layout, cls", [
+    (None, "sm-trim"), ("prose", "sm-trim"), ("wide", "sm-wide"), ("full", "sm-full"),
+])
+def test_layout_sets_how_much_of_the_window_a_piece_takes(tmp_path, layout, cls):
+    extra = {"layout": layout} if layout else {}
+    html = render.render_piece(content.Corpus(), _piece(tmp_path, **extra))
+    assert f'<main class="{cls}" id="main">' in html
+
+
+def test_layout_is_a_closed_vocabulary_and_belongs_to_pieces():
+    meta, _ = frontmatter.parse(MINIMAL + "layout: full\n---\nb\n", kind="piece")
+    assert meta["layout"] == "full"
+    with pytest.raises(frontmatter.FrontMatterError, match="is not one of"):
+        frontmatter.parse(MINIMAL + "layout: sideways\n---\nb\n", kind="piece")
+    with pytest.raises(frontmatter.FrontMatterError, match="belongs to a piece"):
+        frontmatter.parse(MINIMAL + "summary: S\ncategory: culture\ntags: []\n"
+                          "layout: full\n---\nb\n", kind="essay")
+    assert set(render.PIECE_LAYOUTS) == set(frontmatter.LAYOUTS)
+
+
+def test_the_full_width_class_exists_in_the_stylesheet():
+    """A class the renderer emits and the stylesheet never defines is a layout
+    option that silently does nothing."""
+    from sitegen import design
+    css = design.stylesheet()
+    for cls in (".sm-full", ".sm-mark", ".sm-featured", ".sm-piece-full"):
+        assert cls in css, f"{cls} is emitted and never styled"
+
+
+def test_an_interactive_piece_still_owes_a_fallback():
+    """Interaction invites exploring and is never required to understand a
+    page. Freeform does not relax that."""
+    with pytest.raises(frontmatter.FrontMatterError, match="no `fallback`"):
+        frontmatter.parse(MINIMAL + "scripts:\n  - src: map.js\n---\nb\n",
+                          kind="piece")
+
+
+def test_featured_is_the_landing_pages_key_and_nobody_elses():
+    with pytest.raises(frontmatter.FrontMatterError, match="legal only in"):
+        frontmatter.parse(MINIMAL + "featured: [x]\n---\nb\n", kind="piece")
+
+
+# ------------------------------------------------------- its own files
+
+def _populate(directory):
+    files = {
+        "index.md": "ignored",
+        "map.js": "js",
+        "piece.css": "css",
+        "cards/positions.bin": "bin",
+        "cards/deep/er/one.json": "{}",
+        "media/shot.webp": "img",
+        ".DS_Store": "junk",
+        "cards/.cache/x": "junk",
+    }
+    for rel, text in files.items():
+        path = directory / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return {"map.js", "piece.css", "cards/positions.bin",
+            "cards/deep/er/one.json", "media/shot.webp"}
+
+
+def test_a_piece_ships_every_file_beside_it(tmp_path):
+    """Not four permitted directory names: a piece brings its own code and
+    data, laid out its own way. index.md and dotfiles stay behind."""
+    piece = _piece(tmp_path)
+    want = _populate(piece.directory)
+    got = {str(p.relative_to(piece.directory)) for p in build.entry_files(piece)}
+    assert got == want
+    assert build.entry_files(piece) == sorted(build.entry_files(piece)), (
+        "unsorted: the plan would differ between machines")
+
+
+def test_an_essay_still_ships_only_its_asset_directories(tmp_path):
+    """The widening is for pieces. An essay directory holds drafts and notes
+    beside index.md that were never meant to be served."""
+    essay = dataclasses.replace(_piece(tmp_path), kind="essay")
+    _populate(essay.directory)
+    got = {str(p.relative_to(essay.directory)) for p in build.entry_files(essay)}
+    assert got == {"media/shot.webp"}
+
+
+def test_the_files_land_beside_the_page_in_the_built_site(tmp_path, released):
+    """Through the real plan, so the path the browser asks for is the one
+    asserted: a script at /work/<slug>/map.js."""
+    piece = _piece(tmp_path)
+    want = _populate(piece.directory)
+    corpus = dataclasses.replace(
+        released, pieces=released.pieces + (piece,),
+        all_entries=released.all_entries + (piece,))
+    pages = build.plan(corpus)
+    assert "work/a-piece/index.html" in pages
+    for rel in want:
+        assert f"work/a-piece/{rel}" in pages, f"{rel} did not ship"
+    assert "work/a-piece/index.md" not in pages
+    assert not any(".DS_Store" in p or ".cache" in p for p in pages)
+    assert b'<a href="/work/a-piece/">' in pages["work/index.html"]
+
+
+# ------------------------------------------------- pages of a piece (chapters)
+
+def _page_md(slug, order, status="published", extra="mark: no-ai\ndisclosure: []\n"):
+    return (f"---\ntitle: Chapter {slug}\nslug: {slug}\ndate: 2026-02-01\n"
+            f"status: {status}\norder: {order}\n{extra}---\n\nText of {slug}.\n")
+
+
+def _book(tmp_path, status="published"):
+    """content/work/book/ on disk: three pages whose ORDER disagrees with their
+    names, the middle one staged and holding a picture nobody should see."""
+    work = tmp_path / "work"
+    book = work / "book"
+    book.mkdir(parents=True)
+    (book / "index.md").write_text(
+        f"---\ntitle: The Book\nslug: book\ndate: 2026-01-01\nstatus: {status}\n"
+        "mark: ai-assisted\ndisclosure: [prose]\n---\n\nAbout the book.\n",
+        encoding="utf-8")
+    (book / "cover.webp").write_text("cover", encoding="utf-8")
+    for slug, order, st in (("zeta", 1, "published"), ("middle", 2, "staged"),
+                            ("alpha", 3, "published")):
+        (book / slug / "media").mkdir(parents=True)
+        (book / slug / "index.md").write_text(_page_md(slug, order, st),
+                                              encoding="utf-8")
+        (book / slug / "media" / f"{slug}.webp").write_text("img", encoding="utf-8")
+    return work
+
+
+@pytest.fixture
+def shelf(tmp_path, monkeypatch):
+    """The production loader, pointed at a content tree holding only the book."""
+    work = _book(tmp_path)
+    monkeypatch.setattr(content, "WORK", work)
+    monkeypatch.setattr(content, "POSTS", tmp_path / "no-posts")
+    monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "no-fragments")
+    return work
+
+
+def test_a_piece_is_released_in_part(shelf):
+    """P5. Three pages, one staged: a visitor gets two, in `order` -- which is
+    not the order of their names -- and the preview gets all three."""
+    released = content.load()
+    book = released.find("book")
+    assert [p.slug for p in released.pages_of(book)] == ["zeta", "alpha"]
+    assert [p.slug for p in content.load(include_unpublished=True).pages_of(book)] \
+        == ["zeta", "middle", "alpha"]
+    for page in released.pages_of(book):
+        assert page.kind == "piece_page" and page.parent == "book"
+        assert page.url == f"/work/book/{page.slug}/"
+    # Pages are reached through their piece. They are not on Work beside it.
+    assert [e.slug for e in released.all_entries] == ["book"]
+
+
+def test_a_staged_pages_files_do_not_ship(shelf):
+    """THE ONE THAT MATTERS. A piece ships every file beside it -- so without
+    care it would sweep up an unreleased chapter's pictures and put them on
+    the server for anyone who guessed the path."""
+    pages = build.plan(content.load())
+    assert "work/book/index.html" in pages
+    assert "work/book/cover.webp" in pages
+    assert "work/book/zeta/index.html" in pages
+    assert "work/book/zeta/media/zeta.webp" in pages
+    assert "work/book/alpha/media/alpha.webp" in pages
+    leaked = sorted(p for p in pages if "middle" in p)
+    assert not leaked, f"a staged page reached the built site: {leaked}"
+    assert not any(p.endswith("index.md") for p in pages)
+
+    # ...and it is all there in the preview, which is what staging is for.
+    preview = build.plan(content.load(include_unpublished=True),
+                         include_unpublished=True)
+    assert "work/book/middle/index.html" in preview
+    assert "work/book/middle/media/middle.webp" in preview
+
+
+def test_the_piece_lists_its_released_pages_and_each_page_finds_its_way(shelf):
+    pages = build.plan(content.load())
+    book = pages["work/book/index.html"].decode("utf-8")
+    contents = book.split('<ol class="sm-contents">')[1].split("</ol>")[0]
+    assert contents.index("/work/book/zeta/") < contents.index("/work/book/alpha/")
+    assert "middle" not in book
+
+    zeta = pages["work/book/zeta/index.html"].decode("utf-8")
+    nav = zeta.split("sm-page-nav")[1].split("</p>")[0]
+    # Next is alpha: the staged page between them is skipped, not linked.
+    assert 'href="/work/book/alpha/"' in nav and "middle" not in nav
+    assert 'href="/work/book/"' in nav, "no way back up to the piece"
+    assert "&larr;" not in nav, "the first page has a previous link"
+    alpha = pages["work/book/alpha/index.html"].decode("utf-8")
+    assert 'href="/work/book/zeta/"' in alpha.split("sm-page-nav")[1]
+
+    # Its own title, its own mark, with the title.
+    assert '<h1 class="sm-title">Chapter zeta</h1><p class="sm-dateline">' in zeta
+    assert 'data-mark="no-ai"' in zeta.split("</h1>")[1].split("</p>")[0]
+
+
+def test_a_piece_with_no_released_pages_shows_no_list(tmp_path, monkeypatch):
+    work = _book(tmp_path)
+    for slug in ("zeta", "alpha"):
+        (work / "book" / slug / "index.md").write_text(
+            _page_md(slug, 1 if slug == "zeta" else 3, "staged"), encoding="utf-8")
+    monkeypatch.setattr(content, "WORK", work)
+    monkeypatch.setattr(content, "POSTS", tmp_path / "none")
+    monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "none")
+    pages = build.plan(content.load())
+    assert "sm-contents" not in pages["work/book/index.html"].decode("utf-8")
+    assert sorted(p for p in pages if p.startswith("work/book/")) == [
+        "work/book/cover.webp", "work/book/index.html"]
+
+
+def test_the_pages_of_a_staged_piece_stay_staged(tmp_path, monkeypatch):
+    """A published chapter of an unreleased book is not released."""
+    work = _book(tmp_path, status="staged")
+    monkeypatch.setattr(content, "WORK", work)
+    monkeypatch.setattr(content, "POSTS", tmp_path / "none")
+    monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "none")
+    released = content.load()
+    assert released.pieces == () and released.subpages == {}
+    assert not any(p.startswith("work/book") for p in build.plan(released))
+
+
+def test_pages_are_in_the_sitemap(shelf):
+    from sitegen import sitemap, spec
+    xml = sitemap.render_sitemap(content.load())
+    assert spec.absolute("/work/book/zeta/") in xml
+    assert "middle" not in xml
+
+
+def test_a_page_declares_its_own_mark():
+    """Not inherited from the piece. A chapter nobody decided about must not be
+    published as though somebody had."""
+    with pytest.raises(frontmatter.FrontMatterError, match="'mark' is required"):
+        frontmatter.parse(_page_md("c", 1, extra="disclosure: []\n"), kind="piece_page")
+    meta, _ = frontmatter.parse(_page_md("c", 1), kind="piece_page")
+    assert meta["mark"] == "no-ai" and meta["order"] == "1"
+    # A staged page may still be undecided.
+    frontmatter.parse(_page_md("c", 1, status="staged", extra=""), kind="piece_page")
+
+
+@pytest.mark.parametrize("extra, why", [
+    ("", "needs `order`"),
+    ("order: second\n", "needs `order`"),
+    ("order: 1\ntags: [proof]\n", "carries no `tags`"),
+    ("order: 1\ncategory: culture\n", "carries no `category`"),
+])
+def test_a_page_is_placed_by_order_and_nothing_else(extra, why):
+    text = ("---\ntitle: C\nslug: c\ndate: 2026-02-01\nstatus: staged\n"
+            + extra + "---\nb\n")
+    with pytest.raises(frontmatter.FrontMatterError, match=why):
+        frontmatter.parse(text, kind="piece_page")
+
+
+def test_order_belongs_to_pages():
+    with pytest.raises(frontmatter.FrontMatterError, match="belongs to a page"):
+        frontmatter.parse(MINIMAL + "order: 1\n---\nb\n", kind="piece")
+
+
+def test_two_pages_cannot_share_a_position(tmp_path, monkeypatch):
+    work = _book(tmp_path)
+    (work / "book" / "alpha" / "index.md").write_text(
+        _page_md("alpha", 1), encoding="utf-8")
+    monkeypatch.setattr(content, "WORK", work)
+    monkeypatch.setattr(content, "POSTS", tmp_path / "none")
+    monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "none")
+    with pytest.raises(content.ContentError, match="already taken"):
+        content.load()

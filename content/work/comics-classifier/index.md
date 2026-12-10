@@ -7,6 +7,7 @@ summary: "A neural network that reads comic book covers: 112,000 covers scraped 
 category: machine-learning
 tags: [comics, fast-ai]
 disclosure: [prose]
+mark: ai-assisted
 ---
 
 ComicsNet was built in 2020, a couple of years before diffusion models made

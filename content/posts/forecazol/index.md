@@ -14,6 +14,7 @@ summary: "A pharmaceutical advert for a supplement that cures forecasting. Side 
 category: culture
 tags: [satire, generative]
 disclosure: [summary, images]
+mark: no-ai
 ---
 
 **Are you among the 90% of data scientists who struggle with forecasting?**

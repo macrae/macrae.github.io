@@ -14,6 +14,7 @@ summary: "Fitting an SEIR epidemiological model to case data by inverse modellin
 category: data-science
 tags: [covid-19]
 disclosure: [summary]
+mark: no-ai
 ---
 
 ## Introduction

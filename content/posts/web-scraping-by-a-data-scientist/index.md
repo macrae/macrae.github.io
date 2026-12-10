@@ -13,6 +13,7 @@ summary: "Lessons from a deliberately scrappy scraper: JSONL over JSON, an appen
 category: data-science
 tags: [scraping, comics]
 disclosure: [summary]
+mark: no-ai
 ---
 
 Here I present the lessons I learned while creating a web-scraper module for my [ComicsNet](https://seanmacrae.com/tag/comicsnet/) project. I don’t consider this module to be a _proper_ Python package at all yet; maybe ever. It is the mildewing tech debt of Data Science. Tech debt, like financial debt, has many forms and, depending on conditions, can be either responsible or ill-advised. For example, taking out a small business loan to grow inventory and scale distribution can be considered good debt. However, financing a shopping spree at Manolo Blahnik on a 30% APR line of credit is terrible debt (well, if you don’t pay it off that month).
