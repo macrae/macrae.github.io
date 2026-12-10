@@ -2,7 +2,7 @@
 title: The Gallery
 slug: midjourney-gallery
 date: 2026-10-18
-status: published
+status: staged
 summary: "Four years of Midjourney prompts, curated down from 2,400 images to 529, with every picture carrying the words it was made from and a theme derived from those words."
 category: machine-learning
 tags: [generative, latent-space]
