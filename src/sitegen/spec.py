@@ -93,6 +93,13 @@ REDIRECTS = (
     # There is no About page. The work speaks for itself, and the page that
     # used to be here said where its author lives.
     ("/about/",    "/",      "all"),
+    # The four ComicsNet essays became chapters of one piece (December 2026).
+    # Each was a WordPress permalink with inbound links; `prefix` carries a
+    # picture's path over with its page.
+    ("/comicsnet/", "/work/comics-classifier/motivation/", "prefix"),
+    ("/web-scraping-by-a-data-scientist/", "/work/comics-classifier/scraping/", "prefix"),
+    ("/classification-of-characters-on-comic-book-covers/", "/work/comics-classifier/classification/", "prefix"),
+    ("/restoration-of-original-drawings-from-comic-book-covers/", "/work/comics-classifier/restoration/", "prefix"),
 )
 
 # THE GALLERY'S ADDRESSES. Everything below /gallery/ redirects to /gallery/
@@ -304,6 +311,9 @@ RESERVED_SLUGS = frozenset({
     # Redirected by the Worker (REDIRECTS above), so an essay at any of these
     # would be unreachable. `writing` also still holds the category pages.
     "writing", "projects", "about",
+    "comicsnet", "web-scraping-by-a-data-scientist",
+    "classification-of-characters-on-comic-book-covers",
+    "restoration-of-original-drawings-from-comic-book-covers",
     # The journal's, when it is built.
     "journal",
 })

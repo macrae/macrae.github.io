@@ -77,4 +77,4 @@ def test_every_real_post_round_trips(corpus):
         assert entry.meta["date"].count("-") == 2
         assert entry.meta["status"] in ("published", "staged", "archived")
         checked += 1
-    assert checked >= 12, f"only {checked} entries parsed — expected 12 migrated posts"
+    assert checked == len(corpus.all_entries) >= 2

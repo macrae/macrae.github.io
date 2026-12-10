@@ -118,16 +118,19 @@ def test_work_says_nothing_about_what_is_finished(site):
 
 # ----------------------------------------------------------------- read next
 
-def test_read_next_prefers_a_shared_tag_over_recency(corpus):
-    """The four comics essays are one project presented as four posts. A shared
-    tag should pull them together ahead of whatever is merely newest."""
-    entry = next(e for e in corpus.essays
-                 if e.slug == "restoration-of-original-drawings-from-comic-book-covers")
-    html = render._read_next(corpus, entry)
-    assert "ComicsNet" in html
-    newest = corpus.essays[0]
-    if "comics" not in newest.tags and newest.slug != entry.slug:
-        assert newest.title not in html, (
+def test_read_next_prefers_a_shared_tag_over_recency():
+    """An essay that shares a tag is offered ahead of whatever is merely
+    newest. (This was held on the four comics essays until they became
+    chapters of one piece; it is held on its own corpus now.)"""
+    subject = _entry("subject", "2020-01-01", "mathematics", ["comics"])
+    related = _entry("related", "2019-01-01", "culture", ["comics"])
+    newest = _entry("newest", "2025-01-01", "culture", [])
+    newer = _entry("newer", "2024-01-01", "culture", [])
+    c = content.Corpus(essays=(newest, newer, subject, related))
+    html = render._read_next(c, subject)
+    assert f'href="{related.url}"' in html
+    if f'href="{newest.url}"' in html:
+        assert html.index(f'href="{related.url}"') < html.index(f'href="{newest.url}"'), (
             "recency outranked a shared tag; the scoring is inverted")
 
 

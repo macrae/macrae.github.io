@@ -107,8 +107,10 @@ def test_the_newest_change_leads_and_the_order_is_total(released):
 
 def test_the_list_is_short_and_absent_when_nothing_moved(released):
     many = [_item(e.slug, [0] * 11 + [1], "2026-12-01") for e in released.essays]
-    assert len(many) > activity.LIMIT
-    assert len(activity.rows(released, _data(*many))) == activity.LIMIT
+    assert len(many) >= 2
+    short = len(many) - 1
+    assert len(activity.rows(released, _data(*many), limit=short)) == short
+    assert 1 <= activity.LIMIT <= 10, "the list is meant to be short"
     # Nothing released has moved: no heading, no empty table.
     assert activity.render(released, _data(), render.human_date) == ""
     assert activity.render(released, None, render.human_date) == ""

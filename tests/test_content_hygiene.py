@@ -37,7 +37,11 @@ RESIDUE = {
 
 
 def _essay_pages(tree, corpus):
-    return [(e.slug, tree / e.output_path) for e in corpus.essays]
+    """Every page that came from WordPress or is written like one: the essays
+    and the chapters of pieces (four essays became chapters in December 2026,
+    and must not leave these checks by moving)."""
+    return [(e.slug, tree / e.output_path) for e in corpus.every_page()
+            if e.kind in ("essay", "piece_page")]
 
 
 def test_no_essay_carries_wordpress_residue(tree, corpus):
@@ -47,7 +51,7 @@ def test_no_essay_carries_wordpress_residue(tree, corpus):
         for pattern, what in RESIDUE.items():
             assert pattern not in html, f"{slug}: {what} ({pattern!r})"
         checked += 1
-    assert checked >= 10
+    assert checked == len(_essay_pages(tree, corpus)) >= 2
 
 
 def test_heading_levels_never_skip(tree, corpus):
@@ -63,7 +67,7 @@ def test_heading_levels_never_skip(tree, corpus):
         for a, b in zip(levels, levels[1:]):
             assert b <= a + 1, f"{slug}: h{a} is followed by h{b}"
         checked += 1
-    assert checked >= 10
+    assert checked == len(_essay_pages(tree, corpus)) >= 2
 
 
 def test_no_essay_is_revised_before_it_was_published(corpus):

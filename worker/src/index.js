@@ -87,6 +87,10 @@ const MOVED = [
   ["/writing/", "/work/", "exact"],
   ["/projects/", "/work/", "prefix"],
   ["/about/", "/", "all"],
+  ["/comicsnet/", "/work/comics-classifier/motivation/", "prefix"],
+  ["/web-scraping-by-a-data-scientist/", "/work/comics-classifier/scraping/", "prefix"],
+  ["/classification-of-characters-on-comic-book-covers/", "/work/comics-classifier/classification/", "prefix"],
+  ["/restoration-of-original-drawings-from-comic-book-covers/", "/work/comics-classifier/restoration/", "prefix"],
 ];
 
 function moved(pathname) {

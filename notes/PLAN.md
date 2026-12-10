@@ -40,6 +40,13 @@ From Sean's requirements. Steps 1 and the structural half of 2 are done.
 
 - **The landing paragraph** uses "card embeddings" and "latent space of
   diffusion models"; the requirements ask for no jargon there.
+- **ComicsNet is one piece with four chapters** (`content/work/comics-classifier/`:
+  motivation, scraping, classification, restoration), moved from four essays;
+  their old addresses redirect. The chapters are his 2020 text with only
+  mechanical repairs. Open from the audit: chapter 1 stops mid-argument and
+  holds a `[…]` placeholder and wrong pets-benchmark figures; chapter 2's last
+  third is notes; about 40 covers and two borrowed diagrams carry no credit;
+  the named comic shop in chapters 1 and 3; chapter 1 shares the piece's title.
 - **The words for Midjourney Musings.** Write them in
   `content/fragments/musings.md` with a `mark:` and `disclosure:` in its front
   matter; they appear under every picture. Until then the page has none.

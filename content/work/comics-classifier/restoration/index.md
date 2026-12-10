@@ -1,8 +1,9 @@
 ---
 title: Restoration of Original Drawings from Comic Book Covers
-slug: restoration-of-original-drawings-from-comic-book-covers
+slug: restoration
 date: 2020-05-24
 status: published
+order: 4
 wp_id: 2171
 wp_link: "https://seanmacrae.com/restoration-of-original-drawings-from-comic-book-covers/"
 wp_excerpt: "In my last write-up on multi-label character classification, I discovered that the model precision was spurious. It wasn’t relying on drawing-related features to classify characters, things like Superman’s “S” or Aquaman’s Trident. Instead, the neural net was keying off non-drawing related entities; things like the series title, publisher logo, or price and on-sale-date inset. The highlighted […]"
@@ -10,13 +11,11 @@ wp_categories: [Data Science]
 wp_tags: [ComicsNet, fast.ai, Image Restoration, UNET]
 source: wordpress-rest-v2
 summary: "A character classifier that looked accurate turned out to be reading logos and barcodes rather than drawings. Building a network to strip them away."
-category: machine-learning
-tags: [comics, image-restoration, fast-ai]
 disclosure: [summary]
 mark: no-ai
 ---
 
-In my last write-up on [multi-label character classification](/classification-of-characters-on-comic-book-covers/), I discovered that the model precision was spurious. It wasn’t relying on drawing-related features to classify characters, things like Superman’s “S” or Aquaman’s Trident. Instead, the neural net was keying off non-drawing related entities; things like the series title, publisher logo, or price and on-sale-date inset.
+In my last write-up on [multi-label character classification](/work/comics-classifier/classification/), I discovered that the model precision was spurious. It wasn’t relying on drawing-related features to classify characters, things like Superman’s “S” or Aquaman’s Trident. Instead, the neural net was keying off non-drawing related entities; things like the series title, publisher logo, or price and on-sale-date inset.
 
 ![](media/Screen-Shot-2020-05-13-at-9.50.14-PM-2.webp)
 

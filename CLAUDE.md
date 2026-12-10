@@ -1,7 +1,7 @@
 # CLAUDE.md — seanmacrae.com
 
-**Sean's portfolio: a hand-built static site**, with freeform pieces, twelve
-essays migrated from WordPress, and a gallery that shows one Midjourney image
+**Sean's portfolio: a hand-built static site**, with freeform pieces, essays
+migrated from WordPress (four of them now chapters of the ComicsNet piece), and a gallery that shows one Midjourney image
 at random (529 published of ~2,400, curated in a private grid). Python 3.12, no framework. `content/` is the
 source; `docs/` is the rendered output and is **committed** — pushing to `main`
 is deploying, to Cloudflare (the domain) and GitHub Pages (`macrae.github.io`,
@@ -33,7 +33,7 @@ arguments about what to build:
 
 ```
 content/              THE SOURCE. Authored markdown + the gallery's data.
-  posts/<slug>/index.md + media/     12 essays migrated from WordPress
+  posts/<slug>/index.md + media/     essays migrated from WordPress
   work/<slug>/index.md + anything    PIECES. Freeform; every file beside
                                      index.md ships with the page
   work/<slug>/<page>/index.md        a page of a piece (chapter), own status
