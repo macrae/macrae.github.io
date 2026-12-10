@@ -6,7 +6,7 @@ at random (529 published of ~2,400, curated in a private grid). Python 3.12, no 
 source; `docs/` is the rendered output and is **committed** — pushing to `main`
 is deploying, to Cloudflare (the domain) and GitHub Pages (`macrae.github.io`,
 a mirror). A small Worker in `worker/` sits in front of the static files. Mana
-Map is a separate repo at its own subdomain; this site only links to it. Open
+Map is a separate repo with its own Worker at `/manamap/`; this site only links to it. Open
 source: MIT code, CC BY 4.0 content (`LICENSE`).
 
 **The domain is on Cloudflare and serves this site.** Hosting and the
@@ -141,8 +141,12 @@ Each of these cost something. The full record is in `notes/`.
   `seanmacrae.com`, which Cloudflare serves. The validator fails on one and the
   prune deletes one. (It used to be a `CUSTOM_DOMAIN_LIVE` switch, from when
   the plan was to point the domain at GitHub Pages.)
-- **Mana Map's DNS record is DNS-only (grey cloud).** It is a pass-through to
-  GitHub Pages, which needs to issue its own certificate.
+- **Mana Map lives at `/manamap/`, served by its own Worker** (repo
+  `macrae/mana-map`, routes `/manamap` and `/manamap/*`), since 10 December
+  2026. Those routes answer before this site's Worker runs, so nothing this
+  build writes there could be reached: `manamap` is a reserved slug and
+  `build.refuse_shadowed` fails on any file under `spec.MANAMAP_PATH`. The old
+  subdomain is a Cloudflare redirect; GitHub Pages is off for that repo.
 - **`spec.MANAMAP_URL` has a copy in `worker/src/index.js`** (the `/mana-map`
   redirect) and one in the Mana Map piece. Tests hold both to the constant.
 - **A moved address is a row in `spec.REDIRECTS` AND in the Worker's `MOVED`

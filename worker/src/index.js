@@ -10,8 +10,8 @@
  * THERE WAS A FOURTH ROUTE. `/mana-map/data/*` served 237 MiB of a sibling
  * repository's artifacts from this origin, because that repo's JavaScript
  * hardcodes `../data/<file>` and needed `viz/` and `data/` to stay siblings.
- * Mana Map now lives on its own subdomain and its own GitHub Pages deploy,
- * where those links are siblings again for free — so the route, the R2
+ * Mana Map is now served at /manamap/ by its OWN Worker (repo macrae/mana-map),
+ * whose routes take that path before this one runs — so the route, the R2
  * fallback and the gzip workaround for Cloudflare's 25 MiB asset cap are all
  * gone. None of that machinery was ever about this site.
  */
@@ -106,7 +106,7 @@ function moved(pathname) {
  *
  *   www.seanmacrae.com/*  -> seanmacrae.com/*   one canonical host; the
  *                                               canonical tags already say so
- *   /mana-map, /mana-map/* -> Mana Map          its own site, on GitHub Pages
+ *   /mana-map, /mana-map/* -> /manamap/         Mana Map, served by its own Worker
  *   the MOVED table above                       pages this site renamed
  *
  * Essay permalinks need none: WordPress served /<slug>/ and so does this.
@@ -194,7 +194,7 @@ async function oneAtRandom(request, env) {
 }
 
 // Mirrors spec.MANAMAP_URL, which is the source of truth for the site's links.
-const MANAMAP_URL = "https://manamap.seanmacrae.com/";
+const MANAMAP_URL = "https://seanmacrae.com/manamap/";
 
 export default {
   async fetch(request, env, ctx) {

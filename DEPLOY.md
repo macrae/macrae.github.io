@@ -9,13 +9,14 @@ runbook for leaving Bluehost, and is deleted from this file once it is done.
 seanmacrae.com, www  ──►  Cloudflare Worker  (wrangler.toml, worker/src/)
                             ├─ www.*            301 → seanmacrae.com
                             ├─ moved pages      301 (MOVED; mirrors spec.REDIRECTS)
-                            ├─ /mana-map*       301 → manamap.seanmacrae.com
+                            ├─ /mana-map*       301 → /manamap/
                             ├─ /api/*           D1, read-only (nothing calls it yet)
                             ├─ /admin*          GitHub Contents API, behind Cloudflare Access
                             └─ everything else  docs/, exactly as committed
 
-manamap.seanmacrae.com  ──►  GitHub Pages, repo macrae/mana-map
-                             DNS-only CNAME. Cloudflare does not touch it.
+seanmacrae.com/manamap* ──►  Worker `manamap`, repo macrae/mana-map
+                             Its routes win over this Worker's custom domain.
+manamap.seanmacrae.com  ──►  301 to /manamap/ (a Cloudflare redirect rule)
 
 macrae.github.io        ──►  GitHub Pages, this repo, main /docs
                              A mirror of docs/. Canonical tags point at the domain.
@@ -47,22 +48,28 @@ has nothing to serve. The build never writes one, the prune deletes a stray
 one, and `make validate` fails on one. Do not set a custom domain in this
 repo's Pages settings, either: that writes the same redirect from the UI.
 
-### Mana Map is a pass-through
+### Mana Map is another Worker at a path
 
-`manamap.seanmacrae.com` is a **DNS-only** (grey cloud) `CNAME` to
-`macrae.github.io`. GitHub Pages serves it from `macrae/mana-map`, with
-GitHub's own certificate; nothing in this repo or the Worker builds, copies or
-proxies it. The site links to it through `spec.MANAMAP_URL`, and the Worker
-301s `/mana-map*` there for anyone who guesses the path.
+Since 10 December 2026 Mana Map is served at `https://seanmacrae.com/manamap/`
+by its own assets-only Worker (`manamap`, in `macrae/mana-map`, routes
+`seanmacrae.com/manamap` and `/manamap/*`). A route is more specific than this
+Worker's custom domain, so those requests never reach this repo's code or
+`docs/`. Nothing here builds, copies or proxies it: the site links to it
+through `spec.MANAMAP_URL`, the Worker 301s `/mana-map*` there, and the build
+refuses to write anything under `/manamap/`.
 
-Why not proxied (orange cloud): GitHub issues and renews the Pages certificate
-by answering an HTTP challenge itself. Behind Cloudflare's proxy that
-challenge can fail, and the repo's "Enforce HTTPS" box stays greyed out. A
-pass-through has no reason to be proxied.
+The old address, `manamap.seanmacrae.com`, was GitHub Pages serving that whole
+repository. Pages is off; the DNS record is proxied and one redirect rule
+("Old Mana Map subdomain to /manamap/") sends every path to the new address.
+Releasing Mana Map is done from its repo (`make deploy-preview`, `make
+deploy`, `make site-check`); see its `docs/hosting.md`.
 
 The **link checker skips `https://` by rule**, so nothing local can see this
 hand-off break. The weekly `links` job in CI curls it, along with the domain
 itself, and fails red if either stops answering 200.
+
+The runbook below is the record of the October 2026 cutover and still
+describes the subdomain as it was set up then.
 
 ### Cloudflare's asset limits
 

@@ -40,6 +40,10 @@ From Sean's requirements. Steps 1 and the structural half of 2 are done.
 
 - **The landing paragraph** uses "card embeddings" and "latent space of
   diffusion models"; the requirements ask for no jargon there.
+- **The Mana Map piece describes more than the link opens.** Its body is
+  about the workbench (decks, the simulator, measurements); what is public at
+  `/manamap/` is the card map. The link card was reworded to match; the body
+  is his.
 - **"The Gallery" write-up (`/work/midjourney-gallery/`) now describes a
   gallery visitors do not get.** It says each picture has a page, that re-run
   prompts have a page of every version, and that pictures are grouped into

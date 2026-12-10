@@ -100,19 +100,36 @@ def test_mana_map_is_a_reserved_slug():
     assert "mana-map" in spec.RESERVED_SLUGS
 
 
-def test_the_mana_map_hand_off_is_absolute_and_cross_origin():
-    """A root-relative `/mana-map/` resolved only while the deploy assembled
-    that repo into this tree, and the validator allowlisted the path so it
-    would never be checked — so the break would have been silent. An absolute
-    URL is skipped by the link checker BY RULE and curled by the scheduled
-    workflow for real.
+def test_the_mana_map_hand_off_is_absolute_and_its_path_is_not_ours():
+    """Mana Map is on this domain at /manamap/, served by ANOTHER Worker from
+    another repository. A root-relative link would be looked for inside docs/
+    by the link checker, and nothing puts it there; an absolute URL is skipped
+    BY RULE and curled by the scheduled workflow for real.
 
-    Prove this by re-introducing the bug: set MANAMAP_URL to "/mana-map/" and
-    this fails, as does test_the_project_page_link_matches_spec."""
+    Prove this by re-introducing the bug: set MANAMAP_URL to "/manamap/" and
+    this fails, as does test_the_piece_page_link_matches_spec."""
     assert spec.MANAMAP_URL.startswith("https://")
-    assert not spec.MANAMAP_URL.startswith(spec.SITE_URL), (
-        "the hand-off must leave this origin; a same-origin URL means the path "
-        "is expected to resolve inside docs/, and nothing puts it there")
+    assert spec.MANAMAP_URL == spec.SITE_URL.rstrip("/") + spec.MANAMAP_PATH
+    # The path is refused to an essay and to anything the build writes.
+    assert spec.MANAMAP_PATH.strip("/") in spec.RESERVED_SLUGS
+    from sitegen import build, content
+    build.refuse_shadowed({"index.html": b"", "manamap-notes/index.html": b""})
+    for rel in ("manamap/index.html", "manamap/data/cards.json"):
+        with pytest.raises(content.ContentError, match="Mana Map"):
+            build.refuse_shadowed({"index.html": b"", rel: b""})
+        with pytest.raises(content.ContentError, match="Mana Map"):
+            build.refuse_shadowed({rel: b""}, preview=True)
+
+
+def test_the_sitemap_lists_mana_map_only_while_its_piece_is_released(released):
+    import dataclasses
+    from sitegen import sitemap
+    loc = f"<loc>{spec.MANAMAP_URL}</loc>"
+    assert any(e.slug == "mana-map" for e in released.pieces)
+    assert sitemap.render_sitemap(released).count(loc) == 1
+    without = dataclasses.replace(
+        released, pieces=[e for e in released.pieces if e.slug != "mana-map"])
+    assert loc not in sitemap.render_sitemap(without)
     # The hand-off left the nav in the October 2026 audit (the only coloured
     # item in the row was the way out of the site). It lives on the landing
     # page card and the project page, both held to this constant elsewhere.

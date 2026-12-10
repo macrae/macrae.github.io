@@ -202,7 +202,7 @@ def _load_dir(base, kind, include_unpublished, parent="", only=None):
                 f"{index}: slug {meta['slug']!r} is reserved. "
                 + ("That path would shadow the Mana Map project, which lives at "
                    f"{spec.MANAMAP_URL} — link to it, do not occupy its name."
-                   if meta["slug"] == "mana-map" else
+                   if meta["slug"] in ("mana-map", "manamap") else
                    "A generated page already owns that top-level path."))
 
         for key in ("fallback", "hero"):

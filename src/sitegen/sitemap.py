@@ -19,6 +19,11 @@ def render_sitemap(corpus):
     rows = []
     for u in urls:
         rows.append(f"<url><loc>{esc(spec.absolute(u))}</loc></url>")
+    # Mana Map is on this domain and built elsewhere. It is listed here
+    # because this is the domain's only sitemap, and only while the piece that
+    # introduces it is released.
+    if any(e.slug == "mana-map" and e.published for e in corpus.pieces):
+        rows.append(f"<url><loc>{esc(spec.MANAMAP_URL)}</loc></url>")
     for e in corpus.every_page():
         if e.meta.get("noindex"):
             continue

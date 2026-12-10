@@ -61,6 +61,11 @@ it shipped gzipped and the Worker decompressed it with a `DecompressionStream`,
 because Workers strip `content-encoding` and hand the browser gzip bytes labelled
 as JSON.
 
+(December 2026: the subdomain described next was retired. It published the
+whole repository, bench and deck data included. Mana Map is now a built,
+audited card viewer at `/manamap/` on this domain, served by its own Worker;
+see `DEPLOY.md`.)
+
 All of it is deleted. **Mana Map is its own open-source repository on its own
 subdomain** (`spec.MANAMAP_URL`), published by GitHub Pages from its repo root,
 with a DNS-only record so Cloudflare passes it straight through —

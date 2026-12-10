@@ -119,7 +119,7 @@ jobs:
         run: |
           fail=0
           for u in https://seanmacrae.com/ \
-                   https://manamap.seanmacrae.com/ \
+                   https://seanmacrae.com/manamap/ \
                    https://github.com/macrae; do
             code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 "$u")
             echo "$code  $u"

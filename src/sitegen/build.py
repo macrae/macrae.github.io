@@ -205,6 +205,10 @@ def refuse_shadowed(pages, preview=False):
     top = spec.url_for("gallery")
     for rel in sorted(pages):
         url = "/" + rel
+        if url.startswith(spec.MANAMAP_PATH):
+            raise content.ContentError(
+                f"{rel}: {spec.MANAMAP_PATH} belongs to Mana Map's own Worker, "
+                "which answers before this site's does. Nobody could reach it.")
         if (not preview and url.startswith(top) and url != top + "index.html"
                 and not url.startswith((spec.GALLERY_OPEN, spec.GALLERY_PRIVATE))):
             raise content.ContentError(

@@ -43,10 +43,10 @@ that depends on it appears.
 **It was built for one player.** It is open source so anyone can stand up their
 own bench, not so that anyone else is supported.
 
-<a class="sm-depart-card" href="https://manamap.seanmacrae.com/" rel="noopener">
-<strong>Open the workbench &#8599;</strong>
-<span>The card atlas, the deck pages, and the handbooks — all rendering
-committed artifacts, no server required.</span>
+<a class="sm-depart-card" href="https://seanmacrae.com/manamap/" rel="noopener">
+<strong>Open the card map &#8599;</strong>
+<span>About 35,000 cards, placed so that cards that do similar things sit
+near each other.</span>
 </a>
 
 The source is at [github.com/macrae/mana-map](https://github.com/macrae/mana-map).

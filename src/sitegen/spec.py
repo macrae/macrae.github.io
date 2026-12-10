@@ -40,17 +40,24 @@ MEASURE = "46rem"
 
 # ---------------------------------------------------------------- navigation
 
-# MANA MAP IS A DIFFERENT SITE ON A DIFFERENT ORIGIN, and this constant is the
-# only place that fact is written down. It used to be the root-relative path
-# `/mana-map/`, which resolved only because the deploy assembled that repo's
-# `viz/` into this one's `dist/`. Stop assembling it and a root-relative link
-# 404s silently — the validator had `/mana-map/` on an allowlist precisely so it
-# would not check it, so nothing in this repo could have caught the break.
+# MANA MAP IS A DIFFERENT SITE AT A PATH ON THIS DOMAIN, and this constant is
+# the only place that fact is written down. Since 10 December 2026 it is
+# served at /manamap/ by ITS OWN Worker, from its own repository
+# (macrae/mana-map), whose routes take `/manamap` and `/manamap/*` before this
+# site's Worker ever sees the request. Nothing in docs/ is behind that path.
 #
-# An absolute URL cannot rot that way: the link checker skips `https://` by
-# rule, the scheduled workflow curls it for real, and a test holds the project
-# page's copy of it to this constant.
-MANAMAP_URL = "https://manamap.seanmacrae.com/"
+# It has moved twice. First a root-relative `/mana-map/`, which resolved only
+# because the deploy assembled that repo into this one's output and 404ed
+# silently when it stopped; then a GitHub Pages subdomain, retired because it
+# published the whole repository. Hence the rules:
+#
+#   * the link is ABSOLUTE, so the link checker does not look for it in docs/
+#     and the scheduled workflow curls it for real;
+#   * MANAMAP_PATH is refused to every page this renderer writes
+#     (`build.refuse_shadowed`): a file there would be deployed and unreachable;
+#   * the Worker and the piece each carry a copy; tests hold both to this.
+MANAMAP_PATH = "/manamap/"
+MANAMAP_URL = SITE_URL.rstrip("/") + MANAMAP_PATH
 
 # Order is position. An `external` entry is a DEPARTURE — it leaves this site
 # entirely, and is styled to say so rather than pretending to be internal
@@ -275,14 +282,15 @@ DISCLOSURE_QUALIFIERS = {
 # be a URL COLLISION: GitHub served macrae/mana-map at <custom-domain>/mana-map/
 # because this was the user site and that was a project site, so emitting
 # docs/mana-map/index.html meant two repos fighting over one path and one of
-# them silently losing. That mechanism is gone — Mana Map lives on its own
-# subdomain (`MANAMAP_URL`) and nothing else claims this path.
+# them silently losing. That mechanism is gone — Mana Map lives at /manamap/
+# (`MANAMAP_URL`) and the Worker 301s /mana-map there.
 #
 # It stays reserved because an essay at /mana-map/ would SHADOW the project in
 # the one namespace a reader guesses first, which is a smaller problem than the
 # old one and still not worth having.
 RESERVED_SLUGS = frozenset({
     "mana-map",          # would shadow MANAMAP_URL; see the note above
+    "manamap",           # MANAMAP_PATH: another Worker owns it
     "work", "tags", "gallery", "assets", "index", "404",
     "index.html", "404.html",
     "sitemap.xml", "robots.txt", "site.css", "CNAME", ".nojekyll",

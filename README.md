@@ -39,10 +39,9 @@ a name and those that do are the confident ones. `make themes-report` prints
 the current figures; `notes/gallery.md` has every measurement behind them.
 
 **Mana Map**, a separate open-source project at
-[manamap.seanmacrae.com](https://manamap.seanmacrae.com/). It is its own
-repository ([macrae/mana-map](https://github.com/macrae/mana-map)) published
-by GitHub Pages; this site only links to it, and the domain's DNS passes the
-subdomain straight through to GitHub.
+[seanmacrae.com/manamap/](https://seanmacrae.com/manamap/). It is its own
+repository ([macrae/mana-map](https://github.com/macrae/mana-map)) with its own
+Cloudflare Worker at that path; this site only links to it.
 
 ## How the site is built
 
