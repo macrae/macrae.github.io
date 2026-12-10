@@ -24,7 +24,10 @@ dependencies = [
 # `make site` must be hermetic, and requests in the dependency graph of the
 # renderer is how a build quietly grows a network call.
 migrate = ["requests==2.33.1", "beautifulsoup4==4.14.2", "pillow==12.2.0"]
-dev = ["pytest==8.4.2"]
+# Pillow is here for the TESTS of tools/gallery_ingest.py (thumbnail sizes),
+# which import it. Without it CI failed five tests and skipped the deploy.
+# The renderer still may not import it; a test scans src/sitegen/ for that.
+dev = ["pytest==8.4.2", "pillow==12.2.0"]
 
 [build-system]
 requires = ["hatchling"]
