@@ -1,37 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mana Map — Sean MacRae</title><meta name="description" content="A workbench for designing and measuring Magic: The Gathering Commander decks, built on a 34,900-card embedding atlas and a seeded simulator."><link rel="canonical" href="https://seanmacrae.com/work/mana-map/"><link rel="stylesheet" href="/site.css?v=485a14f7"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513"><meta property="og:site_name" content="Sean MacRae"><meta property="og:title" content="Mana Map"><meta property="og:description" content="A workbench for designing and measuring Magic: The Gathering Commander decks, built on a 34,900-card embedding atlas and a seeded simulator."><meta property="og:type" content="article"><meta property="og:url" content="https://seanmacrae.com/work/mana-map/"><meta name="twitter:card" content="summary"><meta property="og:image" content="https://seanmacrae.com/assets/share-default.png"></head>
-<body><a class="sm-skip" href="#main">Skip to content</a><header class="sm-head"><div class="sm-head-inner"><a class="sm-wordmark" href="/">Sean MacRae</a><nav class="sm-nav" aria-label="Site"><a href="/work/" aria-current="page">Work</a></nav></div></header><main class="sm-trim" id="main"><article class="sm-prose sm-piece sm-piece-prose"><h1 class="sm-title">Mana Map</h1><p class="sm-dateline"><time datetime="2026-09-22">22 September 2026</time> &middot; <span class="sm-mark" data-mark="ai-assisted">AI-assisted</span></p><p class="sm-lede">A workbench for designing and measuring Magic: The Gathering Commander decks, built on a 34,900-card embedding atlas and a seeded simulator.</p><p>Mana Map is a workbench for crafting, experimenting on, and analysing Commander
-decks. It is built on one idea: <strong>a claim about a deck is worth what the
-experiment behind it is worth.</strong></p>
-<p>Underneath it there is an embedding pipeline over roughly 34,900 Magic cards —
-two small neural networks, a two-dimensional projection, and an interactive
-atlas you can walk through by relation rather than by search. Two embedding
-spaces do two different jobs: one lays the map out by colour and type, the other
-answers what a card actually <em>does</em>, which is the only one similarity is ever
-read from.</p>
-<p>The centre of it is simulation. A headless, seeded game engine plays the deck
-several hundred times against a fixed table of opponents; a seeded Monte Carlo
-answers the questions that are about a curve rather than a table; and a
-controlled A/B compares two versions of one list on one table. Every figure
-carries its interval, its sample size, and the assumptions it was measured
-under — or it does not get published.</p>
-<p>Three things are worth saying plainly about it.</p>
-<p><strong>Every number is arithmetic you can re-derive.</strong> The pipeline and the analysis
-commands make no calls to a language model at all. Where judgement enters, it is
-labelled as judgement and kept apart from measurement.</p>
-<p><strong>It is honest about what it cannot see.</strong> The simulator’s opponents are an AI,
-the samples are small enough to matter, and a model that has never been taught
-to read a card will report that card as having no effect — which looks identical
-to a card that genuinely does nothing. Each of those is stated wherever a figure
-that depends on it appears.</p>
-<p><strong>It was built for one player.</strong> It is open source so anyone can stand up their
-own bench, not so that anyone else is supported.</p>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mana Map — Sean MacRae</title><meta name="description" content="About 35,000 Magic: The Gathering cards on one map, placed so that cards that do similar things sit near each other."><link rel="canonical" href="https://seanmacrae.com/work/mana-map/"><link rel="stylesheet" href="/site.css?v=485a14f7"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513"><meta property="og:site_name" content="Sean MacRae"><meta property="og:title" content="Mana Map"><meta property="og:description" content="About 35,000 Magic: The Gathering cards on one map, placed so that cards that do similar things sit near each other."><meta property="og:type" content="article"><meta property="og:url" content="https://seanmacrae.com/work/mana-map/"><meta name="twitter:card" content="summary"><meta property="og:image" content="https://seanmacrae.com/assets/share-default.png"></head>
+<body><a class="sm-skip" href="#main">Skip to content</a><header class="sm-head"><div class="sm-head-inner"><a class="sm-wordmark" href="/">Sean MacRae</a><nav class="sm-nav" aria-label="Site"><a href="/work/" aria-current="page">Work</a></nav></div></header><main class="sm-trim" id="main"><article class="sm-prose sm-piece sm-piece-prose"><h1 class="sm-title">Mana Map</h1><p class="sm-dateline"><time datetime="2026-09-22">22 September 2026</time> &middot; revised December 2026 &middot; <span class="sm-mark" data-mark="ai-assisted">AI-assisted</span></p><p class="sm-lede">About 35,000 Magic: The Gathering cards on one map, placed so that cards that do similar things sit near each other.</p><p>Magic: The Gathering has about 35,000 different cards. Mana Map puts all of them on one
+map, placed so that cards that do similar things sit near each other. Each star is a card,
+and the brighter the star, the more the card is played.</p>
 <a class="sm-depart-card" href="https://seanmacrae.com/manamap/" rel="noopener">
 <strong>Open the card map &#8599;</strong>
 <span>About 35,000 cards, placed so that cards that do similar things sit
 near each other.</span>
 </a>
+<h2 id="what-you-can-do-there">What you can do there<a class="sm-anchor" href="#what-you-can-do-there" aria-label="Link to this section">¶</a></h2><ul>
+<li><strong>Look around.</strong> You arrive on a card of the day. Click any card to stand on it and see
+the cards it reads like, the cards it plays well with, and the combos it is part of.</li>
+<li><strong>Walk between two cards.</strong> Search for any other card and the map shows the way to it:
+a chain of cards, each one reading like the next.</li>
+<li><strong>Narrow the sky.</strong> Filter by colour, type and cost, and only the matching cards stay lit.</li>
+<li><strong>Drill in.</strong> Take any set of cards off the map (a card’s neighbours, a filter, a search,
+a whole release) and see it as one figure, with a bond between every two cards that
+belong together. The bonds can mean “reads alike”, “plays with” or “combos with”.</li>
+<li><strong>Share a view.</strong> Every view has its own address, so a link opens exactly what you saw.</li>
+</ul>
+<p>Nothing is required to understand the map: it works without typing, and it works by touch.
+It keeps nothing about you, and asks for nothing.</p>
+<h2 id="how-it-works">How it works<a class="sm-anchor" href="#how-it-works" aria-label="Link to this section">¶</a></h2><p>A small neural network reads each card’s rules text and turns it into a list of 128
+numbers. Cards with similar numbers do similar jobs in a game. A second step flattens those
+128 numbers into the two you see as a position on the map.</p>
+<p>The network is trained on what a card does, not on what it looks like. Two cards of
+different colours that both draw cards end up close together.</p>
+<p>The three kinds of link come from three different sources:</p>
+<ul>
+<li><strong>Reads alike</strong> is closeness in the network’s 128 numbers.</li>
+<li><strong>Plays with</strong> comes from written rules about which kinds of card help each other, such
+as a card that sacrifices creatures and a card that rewards a creature dying.</li>
+<li><strong>Combos</strong> are about 41,600 known combinations collected by the community.</li>
+</ul>
+<p>The map is a drawing of these relations, not a measurement. Two cards that sit close are
+usually alike, but the lists beside each card are the precise answer.</p>
+<h2 id="how-it-was-made">How it was made<a class="sm-anchor" href="#how-it-was-made" aria-label="Link to this section">¶</a></h2><p>The idea, the direction and the judgement are mine. Coding agents wrote the code: Claude,
+from Anthropic, working in Claude Code.</p>
+<p>Other tools: the text encoder all-MiniLM-L6-v2 (frozen, used as the network’s input),
+PaCMAP for the flattening to two dimensions, PyTorch for training, and d3 for drawing.</p>
+<p>Card text and pictures come from Scryfall, combos from Commander Spellbook, and popularity
+from EDHREC. None of them endorses this site.</p>
 <p>The source is at <a href="https://github.com/macrae/mana-map" rel="noopener" class="sm-external">github.com/macrae/mana-map</a>.</p>
+<h2 id="fan-content">Fan content<a class="sm-anchor" href="#fan-content" aria-label="Link to this section">¶</a></h2><p>Mana Map is unofficial Fan Content permitted under the Fan Content Policy. Not
+approved/endorsed by Wizards. Portions of the materials used are property of Wizards of
+the Coast. ©Wizards of the Coast LLC.</p>
 <ul class="sm-pills"><li><a href="/tags/latent-space/">latent-space</a></li></ul></article></main><footer class="sm-foot"><div class="sm-foot-inner"><span>© 2020–2026 Sean MacRae</span><a href="https://github.com/macrae/macrae.github.io/blob/main/LICENSE" rel="license noopener">CC BY 4.0</a><a href="https://github.com/macrae" rel="noopener">GitHub</a></div></footer></body>
 </html>

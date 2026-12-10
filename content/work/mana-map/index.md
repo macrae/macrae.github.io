@@ -2,46 +2,18 @@
 title: Mana Map
 slug: mana-map
 date: 2026-09-22
+updated: 2026-12-10
 status: published
-summary: "A workbench for designing and measuring Magic: The Gathering Commander decks, built on a 34,900-card embedding atlas and a seeded simulator."
+summary: "About 35,000 Magic: The Gathering cards on one map, placed so that cards that do similar things sit near each other."
 category: machine-learning
 tags: [latent-space]
 disclosure: [prose]
 mark: ai-assisted
 ---
 
-Mana Map is a workbench for crafting, experimenting on, and analysing Commander
-decks. It is built on one idea: **a claim about a deck is worth what the
-experiment behind it is worth.**
-
-Underneath it there is an embedding pipeline over roughly 34,900 Magic cards —
-two small neural networks, a two-dimensional projection, and an interactive
-atlas you can walk through by relation rather than by search. Two embedding
-spaces do two different jobs: one lays the map out by colour and type, the other
-answers what a card actually *does*, which is the only one similarity is ever
-read from.
-
-The centre of it is simulation. A headless, seeded game engine plays the deck
-several hundred times against a fixed table of opponents; a seeded Monte Carlo
-answers the questions that are about a curve rather than a table; and a
-controlled A/B compares two versions of one list on one table. Every figure
-carries its interval, its sample size, and the assumptions it was measured
-under — or it does not get published.
-
-Three things are worth saying plainly about it.
-
-**Every number is arithmetic you can re-derive.** The pipeline and the analysis
-commands make no calls to a language model at all. Where judgement enters, it is
-labelled as judgement and kept apart from measurement.
-
-**It is honest about what it cannot see.** The simulator's opponents are an AI,
-the samples are small enough to matter, and a model that has never been taught
-to read a card will report that card as having no effect — which looks identical
-to a card that genuinely does nothing. Each of those is stated wherever a figure
-that depends on it appears.
-
-**It was built for one player.** It is open source so anyone can stand up their
-own bench, not so that anyone else is supported.
+Magic: The Gathering has about 35,000 different cards. Mana Map puts all of them on one
+map, placed so that cards that do similar things sit near each other. Each star is a card,
+and the brighter the star, the more the card is played.
 
 <a class="sm-depart-card" href="https://seanmacrae.com/manamap/" rel="noopener">
 <strong>Open the card map &#8599;</strong>
@@ -49,4 +21,55 @@ own bench, not so that anyone else is supported.
 near each other.</span>
 </a>
 
+## What you can do there
+
+- **Look around.** You arrive on a card of the day. Click any card to stand on it and see
+  the cards it reads like, the cards it plays well with, and the combos it is part of.
+- **Walk between two cards.** Search for any other card and the map shows the way to it:
+  a chain of cards, each one reading like the next.
+- **Narrow the sky.** Filter by colour, type and cost, and only the matching cards stay lit.
+- **Drill in.** Take any set of cards off the map (a card's neighbours, a filter, a search,
+  a whole release) and see it as one figure, with a bond between every two cards that
+  belong together. The bonds can mean "reads alike", "plays with" or "combos with".
+- **Share a view.** Every view has its own address, so a link opens exactly what you saw.
+
+Nothing is required to understand the map: it works without typing, and it works by touch.
+It keeps nothing about you, and asks for nothing.
+
+## How it works
+
+A small neural network reads each card's rules text and turns it into a list of 128
+numbers. Cards with similar numbers do similar jobs in a game. A second step flattens those
+128 numbers into the two you see as a position on the map.
+
+The network is trained on what a card does, not on what it looks like. Two cards of
+different colours that both draw cards end up close together.
+
+The three kinds of link come from three different sources:
+
+- **Reads alike** is closeness in the network's 128 numbers.
+- **Plays with** comes from written rules about which kinds of card help each other, such
+  as a card that sacrifices creatures and a card that rewards a creature dying.
+- **Combos** are about 41,600 known combinations collected by the community.
+
+The map is a drawing of these relations, not a measurement. Two cards that sit close are
+usually alike, but the lists beside each card are the precise answer.
+
+## How it was made
+
+The idea, the direction and the judgement are mine. Coding agents wrote the code: Claude,
+from Anthropic, working in Claude Code.
+
+Other tools: the text encoder all-MiniLM-L6-v2 (frozen, used as the network's input),
+PaCMAP for the flattening to two dimensions, PyTorch for training, and d3 for drawing.
+
+Card text and pictures come from Scryfall, combos from Commander Spellbook, and popularity
+from EDHREC. None of them endorses this site.
+
 The source is at [github.com/macrae/mana-map](https://github.com/macrae/mana-map).
+
+## Fan content
+
+Mana Map is unofficial Fan Content permitted under the Fan Content Policy. Not
+approved/endorsed by Wizards. Portions of the materials used are property of Wizards of
+the Coast. ©Wizards of the Coast LLC.
