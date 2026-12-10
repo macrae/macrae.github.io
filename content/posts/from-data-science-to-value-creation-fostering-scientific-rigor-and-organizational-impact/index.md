@@ -35,7 +35,7 @@ The ultimate goal of data science should be to build solutions that address real
 
 The Minimum Viable Product (MVP) concept from the Lean Startup methodology resonates with this approach. It’s about creating a basic version of the product that addresses the core problem, gathering feedback, and iterating. This iterative, outcome-focused approach ensures that data science efforts are aligned with actual user needs and organizational goals rather than being an exercise in technical prowess.
 
-![](media/8eodhl.webp)
+![The bell-curve meme: the figures at both tails say "just make ML that delivers value"; the one in the middle demands deep neural nets, automated training and layers of abstraction](media/8eodhl.webp)
 
 **Accountability and Advocacy in Data Science**
 

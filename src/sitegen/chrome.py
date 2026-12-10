@@ -19,6 +19,19 @@ from . import design, spec
 
 ASSETS = Path(__file__).resolve().parent.parent.parent / "content" / "assets"
 
+# The site's icon and the picture a share card falls back to. Both are
+# committed files under content/assets/, never drawn at build time: an image
+# rendered during `make site` would tie the byte-identical gate to a font
+# and a raster library.
+FAVICON_SVG = "/assets/favicon.svg"
+TOUCH_ICON = "/assets/apple-touch-icon.png"
+DEFAULT_SHARE_IMAGE = "/assets/share-default.png"
+
+# One per colour scheme, so the browser chrome around the page matches the
+# paper it is showing. The values are the two --sm-paper tokens.
+THEME_COLOR_LIGHT = "#fbfaf7"
+THEME_COLOR_DARK = "#161513"
+
 
 def asset_version(src):
     """Content hash for a local asset, or "" if it is not one of ours.
@@ -62,15 +75,25 @@ def head(*, title, description="", url="/", kind="website", image=None,
         f'?v={design.stylesheet_version()}">',
         f'<link rel="alternate" type="application/atom+xml" '
         f'title="{esc(spec.TITLE)}" href="{esc(spec.url_for("feed"))}">',
+        f'<link rel="icon" href="{esc(FAVICON_SVG)}" type="image/svg+xml">',
+        f'<link rel="apple-touch-icon" href="{esc(TOUCH_ICON)}">',
+        # Without these, a dark-scheme reader gets light scrollbars and form
+        # controls, and a browser that tints its chrome tints it white.
+        '<meta name="color-scheme" content="light dark">',
+        f'<meta name="theme-color" media="(prefers-color-scheme: light)" '
+        f'content="{THEME_COLOR_LIGHT}">',
+        f'<meta name="theme-color" media="(prefers-color-scheme: dark)" '
+        f'content="{THEME_COLOR_DARK}">',
         _meta("og:site_name", spec.TITLE, prop=True),
         _meta("og:title", title, prop=True),
         _meta("og:description", description, prop=True),
         _meta("og:type", kind, prop=True),
         _meta("og:url", spec.absolute(url), prop=True),
+        # A page with a picture of its own gets the large card; everything
+        # else shares one wordmark image rather than an empty preview.
         _meta("twitter:card", "summary_large_image" if image else "summary"),
+        _meta("og:image", spec.absolute(image or DEFAULT_SHARE_IMAGE), prop=True),
     ]
-    if image:
-        parts.append(_meta("og:image", spec.absolute(image), prop=True))
     if noindex:
         parts.append(_meta("robots", "noindex"))
     for href in styles:
@@ -92,6 +115,9 @@ def head(*, title, description="", url="/", kind="website", image=None,
     return "".join(p for p in parts if p)
 
 
+MAIN_ID = "main"
+
+
 def nav(current=None):
     items = []
     for key, label, kind, target in spec.NAV:
@@ -106,10 +132,14 @@ def nav(current=None):
             # now genuinely cross-origin, matching the footer's outbound links.
             items.append(f'<a class="sm-depart" href="{esc(target)}" '
                          f'rel="noopener">{esc(label)}</a>')
-    return (f'<header class="sm-head"><div class="sm-head-inner">'
+    # The skip link is the first thing in the tab order and invisible until
+    # it has focus; `#main` is the <main> every page renders.
+    return (f'<a class="sm-skip" href="#{MAIN_ID}">Skip to content</a>'
+            f'<header class="sm-head"><div class="sm-head-inner">'
             f'<a class="sm-wordmark" href="{esc(spec.url_for("home"))}">'
             f'{esc(spec.TITLE)}</a>'
-            f'<nav class="sm-nav">{"".join(items)}</nav></div></header>')
+            f'<nav class="sm-nav" aria-label="Site">{"".join(items)}</nav>'
+            f'</div></header>')
 
 
 def footer():
@@ -117,6 +147,10 @@ def footer():
              if spec.COPYRIGHT_TO != spec.COPYRIGHT_FROM else str(spec.COPYRIGHT_FROM))
     return (f'<footer class="sm-foot"><div class="sm-foot-inner">'
             f'<span>© {years} {esc(spec.AUTHOR)}</span>'
+            # Without this the © reads as "all rights reserved", which is the
+            # opposite of the repository's LICENSE.
+            f'<a href="{esc(spec.LICENSE_URL)}" rel="license noopener">'
+            f'CC BY 4.0</a>'
             f'<a href="{esc(spec.url_for("feed"))}">Feed</a>'
             f'<a href="https://github.com/macrae" rel="noopener">GitHub</a>'
             f'<a href="mailto:s.mac925@gmail.com">Email</a>'
@@ -136,7 +170,7 @@ def page(*, title, body, description="", url="/", current=None, kind="website",
                image=image, noindex=noindex, styles=styles, scripts=scripts)
         + "</head>\n<body>"
         + nav(current)
-        + f'<main class="{trim}">{body}</main>'
+        + f'<main class="{trim}" id="{MAIN_ID}">{body}</main>'
         + footer()
         + "</body>\n</html>\n"
     )

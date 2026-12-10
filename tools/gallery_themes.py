@@ -671,12 +671,51 @@ def report(data, aliases, auto):
                 print(f"      {n:5}  {name}")
 
 
+def rename_only(data, renames, auto, dry_run=False):
+    """Apply renames to the fit already on disk. No embeddings, no torch.
+
+    A refit applies renames as it writes, but a refit is a heavy, separate
+    decision -- it needs the other venv and can move prompts between themes.
+    Naming is not. This maps `theme` through the renames in index.json
+    (merge-safe, owning only that field) and re-keys the brief to match, so
+    the next real refit sees the same names it would have produced itself.
+    """
+    present = Counter(i.get("theme") for i in data["images"])
+    unmatched = sorted(a for a in renames if a not in present and a not in auto)
+    moving = {a: b for a, b in renames.items() if a in present and a != b}
+    for a, b in sorted(moving.items()):
+        print(f"  {present[a]:5}  {a:<34} -> {b}")
+    if unmatched:
+        print(f"\n{len(unmatched)} rename(s) match no theme and do NOT apply: "
+              f"{', '.join(unmatched)}")
+    if not moving:
+        print("nothing to rename")
+        return 0
+    if dry_run:
+        print("\n--dry-run: nothing written")
+        return 0
+    updates = {i["id"]: {"theme": moving[i["theme"]], "_status_seen": i.get("status")}
+               for i in data["images"] if i.get("theme") in moving}
+    written, unseen, concurrent = gallery_index.write_fields(updates, ("theme",))
+    if THEMES_AUTO.exists():
+        brief = json.loads(THEMES_AUTO.read_text(encoding="utf-8"))
+        brief["themes"] = dict(sorted(
+            (moving.get(name, name), rec) for name, rec in brief["themes"].items()))
+        THEMES_AUTO.write_text(json.dumps(brief, indent=2, ensure_ascii=False),
+                               encoding="utf-8")
+    print(f"\nrenamed `theme` on {written} images -> {INDEX.relative_to(ROOT)}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("-k", type=int, help="pin k; the balance bound is not consulted")
     ap.add_argument("--sweep", action="store_true", help="print the k table and stop")
     ap.add_argument("--report", action="store_true",
                     help="purity of the themes already in index.json, and stop")
+    ap.add_argument("--rename-only", action="store_true",
+                    help="apply themes.json renames to the current fit "
+                         "without re-clustering, and stop")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
@@ -688,6 +727,9 @@ def main(argv=None):
     if args.report:
         report(data, aliases, auto)
         return 0
+
+    if args.rename_only:
+        return rename_only(data, renames, auto, dry_run=args.dry_run)
 
     vecs = gv.load()
     corpus = build_corpus(data)

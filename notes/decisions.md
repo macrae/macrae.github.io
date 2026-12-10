@@ -6,9 +6,11 @@ is here because the alternative was considered and something decided against it.
 ## Static, committed, and the prune step
 
 `docs/` is rendered HTML committed to the repository. Pushing is deploying.
-There is deliberately **no Actions deploy step**: GitHub Pages serves `docs/`
-from `main` directly, and an Actions-based deploy would quietly take ownership
-of the URL away from the committed tree, making the byte-diff gate meaningless.
+Whatever deploys it must ship **the committed tree as-is**, never a tree it
+builds itself, or the byte-diff gate is checking something nobody is served.
+Both deploys honour that: GitHub Pages serves `docs/` from `main` directly, and
+the Cloudflare job in CI runs `wrangler deploy` against `docs/` — after the
+gate passes, with no build step of its own.
 
 The build is `plan -> write -> prune`, and the prune step is the whole point.
 CI rebuilds and asserts the tree is byte-identical — which only means anything
@@ -22,17 +24,30 @@ Two things that gate needs and did not originally have:
 - The entry point (`make site`), not a bare `python -m`, because otherwise the
   Makefile is the one thing nothing checks.
 
-## Hosting: WordPress → GitHub Pages → Cloudflare
+## Hosting: WordPress → Cloudflare, with GitHub Pages as a mirror
 
-Started as two GitHub Pages repos under one custom domain. Moved to Cloudflare
-when the requirements grew past what static hosting answers: live queryable
-data behind the visualisations, editing without a commit, and analytics.
+The first plan was GitHub Pages under the custom domain, switched on by
+committing a `CNAME` file (`spec.CUSTOM_DOMAIN_LIVE`). It moved to Cloudflare
+when the requirements grew past what static hosting answers: editing without a
+commit, a real 404 status and redirects for old WordPress URLs, analytics
+without a script, and — at the time — Mana Map's artifacts, which are now
+gone (below). Cloudflare is also where the domain's DNS and, after the
+cutover, its registration live, so the whole domain is in one account.
 
-The shape chosen (option A of two): **browser edits commit to GitHub via the
-API**. It preserves history and keeps builds byte-identical, where a database
-of page content would have made the repository a stale mirror of the real site.
+**The CNAME switch was deleted, not flipped.** This repository is the
+account's GitHub *user site*, so a `CNAME` in it redirects `macrae.github.io`
+and every project site under the account to the custom domain. Under Pages
+hosting that was the goal; under Cloudflare hosting it would send every one of
+those sites to a Worker with nothing to serve them. The validator now fails on
+a CNAME instead of requiring one. `macrae.github.io` keeps serving `docs/` as
+a mirror; every page's canonical tag names `seanmacrae.com`.
 
-`DEPLOY.md` has the Worker and D1.
+The shape chosen for editing (option A of two): **browser edits commit to
+GitHub via the API**. It preserves history and keeps builds byte-identical,
+where a database of page content would have made the repository a stale mirror
+of the real site.
+
+`DEPLOY.md` has the Worker, D1, and the cutover.
 
 ## Mana Map moved out, and took a subsystem with it
 
@@ -47,7 +62,8 @@ because Workers strip `content-encoding` and hand the browser gzip bytes labelle
 as JSON.
 
 All of it is deleted. **Mana Map is its own open-source repository on its own
-subdomain** (`spec.MANAMAP_URL`), published by GitHub Pages from its repo root —
+subdomain** (`spec.MANAMAP_URL`), published by GitHub Pages from its repo root,
+with a DNS-only record so Cloudflare passes it straight through —
 where `viz/`, `data/` and `manuals/` are siblings again for free and neither
 Cloudflare limit applies. What went with it: `assemble.py`, `sync_r2.py`, the
 Worker's R2 and data routes, the R2 binding, and `dist/` as a concept. Cloudflare
@@ -61,8 +77,11 @@ Two things that had to be handled rather than dropped:
   would be skipped, so removing the assembly step would have 404'd the site's
   most prominent outbound link in silence. It is an absolute `https://` URL now,
   skipped by rule rather than by exception, and the allowlist is gone — every
-  root-relative link is checked again. The scheduled workflow curls it for real,
-  which is the only thing that can catch it going dead.
+  root-relative link is checked again. The weekly `links` job curls it for
+  real and fails red if it does not answer 200 — the only thing that can catch
+  it going dead. (For its first weeks that job could never run: it was gated on
+  a `schedule` event the workflow did not subscribe to, and it could not fail
+  anyway. It was the hand-off's only guard, and it was guarding nothing.)
 - **`assemble.py` was enforcing Cloudflare's limits.** The 25 MiB per-asset cap
   and the 20,000-file limit moved into `sitegen.validate`, which `make deploy`
   depends on. A publishing run is the realistic way to breach either: the gallery
@@ -186,18 +205,49 @@ it self-proving.
   **Six tests in this repo passed with their fix deleted** until that was done —
   including one that regex'd a module's *source* and matched the example inside
   a comment, and one whose fixture satisfied both the old and the new contract.
-- **A test must not depend on how much has been curated.** Only 15 images are
-  published. A floor of "at least 20 facet values" failed at 2 and said nothing;
+- **A test must not depend on how much has been curated.** When only 15 images
+  were published, a floor of "at least 20 facet values" failed at 2 and said nothing;
   asserting *completeness* against the computed answer holds at any curation
   level.
 - **Guard every loop with `assert checked >= N`.**
 - **Verify unpiped.** `make test | tail -3` reports tail's exit code.
 
+## Open source
+
+Code MIT, content CC BY 4.0, in one `LICENSE` file — matching Mana Map's MIT.
+The footer links that file rather than the license deed, because the
+carve-outs are part of the answer: the comic book covers in the comic-book
+essays are reproduced for analysis and are not the author's to license, and the
+Midjourney images are offered only to the extent the author holds rights in them.
+Before the footer said so, its bare `©` read as "all rights reserved".
+
 ## Still open
 
-- **`seanmacrae.com` serves WordPress.** Everything here is reachable only at
-  `macrae.github.io` until the cutover.
-- **The WXR export does not exist.** The capture is thorough — 453 media
-  originals, the API, the rendered HTML, a manifest — but only a logged-in
-  wp-admin can produce a WXR, and it is unrecoverable once the account is gone.
-- **15 of ~560 kept images are published.**
+`notes/PLAN.md` is the live list. The two that cannot be undone: the WXR
+export must be taken before WordPress goes, and Bluehost must not be cancelled
+until the domain registration has moved (`DEPLOY.md`, phase 4).
+
+## The October 2026 audit
+
+A front-end review after the gallery went from 15 to 529 published images.
+What it changed, and why, in the order it was done:
+
+- **The nav no longer carries Mana Map.** It was the only coloured item in the
+  row, so the loudest thing in the site's navigation was the way out of it, and
+  on a phone it wrapped onto a second line alone. The departure styling stays;
+  the hand-off lives on the landing-page card and the Projects page.
+- **A theme has a slug and a label.** The slug is the data (filter value, URL
+  fragment, the key `gallery_themes.py` renames); the label is what a reader
+  sees, authored in `themes.json` under `labels`. Nineteen of twenty-five chips
+  had read as medoid slugs (`betsy-braddock-yamato`). `--rename-only` applies
+  renames without a refit, because naming is not a clustering decision.
+- **Series and image pages read like the rest of the site.** A title cut on a
+  word, the date in the essay format, the prompt in the serif as a caption,
+  the facts in a labelled list, and the lightbox on the series page.
+- **The tile is a wrapper, not a link.** The script had been appending a link
+  and two buttons inside an `<a>`.
+- **A type scale.** Twenty-two font sizes became four tokens.
+- **The landing page has an h1, a standfirst, and six pictures**, chosen one
+  per theme so the build stays byte-identical.
+- **Projects has three entries.** ComicsNet and the gallery were projects in
+  substance and filed as essays and a nav item respectively.

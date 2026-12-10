@@ -4,21 +4,20 @@ slug: about
 date: 2026-09-25
 status: published
 disclosure: [prose]
+standfirst: "Mathematician and statistician, in Orinda, California."
 bio: "Sean MacRae is a mathematician and statistician who has worked in data science and analytics since 2008. He lives in Orinda, California."
 summary: "Sean MacRae — mathematician and statistician, working in data science and analytics since 2008. Where I am from, what I am doing now, and what in this site is AI generated."
 ---
-
-I am a father of two amazing kids and a husband to Michelle. We just celebrated
-our seventeenth wedding anniversary, and the running joke in my Magic pod is that
-I must have gotten married at seventeen — something about our baby faces, I
-guess. I am not complaining.
-
-## By trade
 
 A mathematician and statistician, working in the data science and analytics field
 since 2008. I spent the first half of my professional career as an Excel jockey,
 until I learned to think about coding as craftsmanship, and how to write
 statistical software and machine learning algorithms.
+
+I am a father of two amazing kids and a husband to Michelle. We just celebrated
+our seventeenth wedding anniversary, and the running joke in my Magic pod is that
+I must have gotten married at seventeen — something about our baby faces, I
+guess. I am not complaining.
 
 ## Where I am from
 

@@ -233,7 +233,18 @@
     ]
   },
   "themes": {
-    "albert-bierstadt": {
+    "actors-recast": {
+      "terms": [],
+      "exemplar": "Keanu Reeves as a Jedi Knight high councilor, leather black cloak, matrix-glasses, neon green lightsaber, reflective glass, cinema, high resolution",
+      "also": [
+        "Christopher Walken as a Jedi Knight in Stars Wars Episode VII: You Talking to Me?",
+        "Jack Nicholson is Beetlejuice in the live action move, movie scene, cinematic lighting, 4k",
+        "Mel Gibson and Danny Glover as bounty hunters in Stars Wars on Tatooine"
+      ],
+      "prompts": 12,
+      "images": 19
+    },
+    "after-bierstadt": {
       "terms": [
         "albert",
         "albert bierstadt",
@@ -248,40 +259,18 @@
       "prompts": 15,
       "images": 23
     },
-    "arnold-schwarzenegger-terminator": {
+    "armour-after-frazetta": {
       "terms": [],
-      "exemplar": "Arnold Schwarzenegger as a terminator Sith Lord, cocking a neon red plasma shotgun, long leather cloak, cinematic, Stars Wars: Rise of the Skynet",
+      "exemplar": "Iron man in armor with a sword and shield in the style of Frank Frazetta",
       "also": [
-        "Arnold Schwarzenegger as a junkyard mechanic in Star Wars Episode VII: Rise of the Skynet",
-        "Arnold Schwarzenegger as a dark Sith Lord, Terminator style glasses, motorcycle, neon red light saber.",
-        "Michael J Fox flying an x-wing in the trenches of the Death Star in Star Wars Episode IV A New Hope"
+        "Merlin the Magician in armor with a sword and shield in the style of Frank Frazetta",
+        "Thor Odinson in armor with a sword and shield in the style of Frank Frazetta",
+        "Vince Vaughn and Owen Wilson in armor with a sword and shield in the style of Frank Frazetta"
       ],
-      "prompts": 6,
-      "images": 10
+      "prompts": 11,
+      "images": 22
     },
-    "betsy-braddock-yamato": {
-      "terms": [],
-      "exemplar": "A medium shot of Betsy Braddock as Yamato Takeru, lavender hair flowing gracefully, wielding the mystical Japanese sword Amatsu-Mikaboshi: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A close-up of Betsy Braddock as Yamato Takeru, eyes determined and focused, lavender hair framing her face, the Amatsu-M",
-        "A dynamic snapshot captures Betsy, her lavender hair flowing, as she expertly wields the Amatsu-Mikaboshi sword against ",
-        "A serene moment with Betsy Braddock as Yamato Takeru, her lavender hair gently swaying in the breeze, as she meditates w"
-      ],
-      "prompts": 18,
-      "images": 43
-    },
-    "cable-nathan-summers": {
-      "terms": [],
-      "exemplar": "A medium shot of Cable (Nathan Summers) from the X-men with a metal arm and one eye shining a bright X: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A medium shot of Kitty Pryde with a Star of David necklace from the X-men: Hyper-realistic pop, comiccore, cinematic",
-        "A medium shot of Cable (Nathan Summers) from the X-men: Hyper-realistic pop, comiccore, cinematic",
-        "A medium shot of Emma Frost from the X-men piercing stare diamond earrings and diamond necklace, diamond tiara Style: Hy"
-      ],
-      "prompts": 8,
-      "images": 14
-    },
-    "carnival-nudibranch-alphonse": {
+    "biology-after-the-masters": {
       "terms": [],
       "exemplar": "a carnival nudibranch by alphonse mucha",
       "also": [
@@ -291,39 +280,6 @@
       ],
       "prompts": 5,
       "images": 20
-    },
-    "colorized-street-level": {
-      "terms": [],
-      "exemplar": "a colorized photo from street level looking up at two teenage boys leaning out of a window to a fire escape sharing a cigarette in Brooklyn circa 1935. the halos from the streetlights and headlamps fr",
-      "also": [
-        "\"Foggy Morning by the Fireplace,\" one is immediately enveloped in an intricate dance of light and shadow, masterfully re",
-        "a photo from street level looking up at two boys leaning out of a window to a fire escape sharing a cigarette in Brookly",
-        "a photo from ground-level looking up at two teen boys hanging out of a window on a fire escape smoking a cigarette at du"
-      ],
-      "prompts": 11,
-      "images": 29
-    },
-    "cyclops-scott-summers": {
-      "terms": [],
-      "exemplar": "A medium shot of Cyclops (Scott Summers) from the Brotherhood of Evil Mutants, shades of black and dark purple, sharp metal shoulder pads and metal gauntlets, optic concussive blasts shooting from a j",
-      "also": [
-        "A medium shot of Cyclops (Scott Summers) with red reflective stylized futuristic glasses Style: Hyper-realistic pop, com",
-        "A medium shot of Cyclops (Scott Summers) from the Brotherhood of Evil Mutants, sharp metal armor, optic concussive blast",
-        "a newspaper print ad from 1936 for x-ray spectacles in CMYK ink (cyan, magenta, yellow and black)"
-      ],
-      "prompts": 8,
-      "images": 18
-    },
-    "dazzler-holding-globular": {
-      "terms": [],
-      "exemplar": "A medium shot of Dazzler from the X-men holding a globular prismatic light grenade in her laboratory, stars and rainbow, light sparkles shooting, bright lights : Hyper-realistic pop, comiccore, cinema",
-      "also": [
-        "A medium shot of Dazzler from the X-men holding a spherical prismatic light grenade in her laboratory: Hyper-realistic p",
-        "A medium shot of Dazzler from the X-men tinkering with a prismatic light grenade in her laboratory: Hyper-realistic pop,",
-        "a grenade with a pop-top pull-tabs reminiscent of a 1970s beer can 4"
-      ],
-      "prompts": 10,
-      "images": 21
     },
     "game-boy": {
       "terms": [
@@ -340,7 +296,7 @@
       "prompts": 16,
       "images": 73
     },
-    "how-assemble-gameboy": {
+    "game-boy-assembled": {
       "terms": [],
       "exemplar": "how to assemble your gameboy ikea assembly instruction manual",
       "also": [
@@ -350,113 +306,7 @@
       "prompts": 3,
       "images": 11
     },
-    "i-stand-before": {
-      "terms": [],
-      "exemplar": "As I stand before the delicate watercolor of 'Infinite Duck,' I am struck by the serene beauty and mastery of the artist's brushstrokes. Created by an esteemed Japanese artist from the 1800s, this pai",
-      "also": [
-        "As I stand before the canvas of 'Infinite Duck, ' I am struck by the sheer beauty and craftsmanship of the mallard statu",
-        "As I stand before the canvas of 'Infinite Duck,' I am struck by the sheer beauty and craftsmanship of the mallard statue",
-        "As I stand before the canvas of 'Infinite Duck,' I am struck by the sheer beauty and craftsmanship of the mallard decoy "
-      ],
-      "prompts": 20,
-      "images": 59
-    },
-    "iceman": {
-      "terms": [],
-      "exemplar": "A medium shot of Iceman from the X-men: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A medium shot of Strongman Guido from the X-men: Hyper-realistic pop, comiccore, cinematic",
-        "A medium shot of Magick from the X-men: Hyper-realistic pop, comiccore, cinematic",
-        "A medium shot of Betsy Braddock from the X-men: Hyper-realistic pop, comiccore, cinematic"
-      ],
-      "prompts": 5,
-      "images": 8
-    },
-    "iron-man-armor": {
-      "terms": [],
-      "exemplar": "Iron man in armor with a sword and shield in the style of Frank Frazetta",
-      "also": [
-        "Merlin the Magician in armor with a sword and shield in the style of Frank Frazetta",
-        "Thor Odinson in armor with a sword and shield in the style of Frank Frazetta",
-        "Vince Vaughn and Owen Wilson in armor with a sword and shield in the style of Frank Frazetta"
-      ],
-      "prompts": 11,
-      "images": 22
-    },
-    "japanese-hammam-relaxation": {
-      "terms": [
-        "hammam",
-        "japanese",
-        "japanese hammam",
-        "relaxation"
-      ],
-      "exemplar": "Escape to our spacious, rustic Japanese hammam, nestled on a deck built into a rather steep hillside among the towering redwoods of Northern California. The dry cedar sauna and electric firepit are th",
-      "also": [
-        "Escape to our spacious, rustic Japanese hammam, nestled among the towering redwoods of Northern California. The dry ceda",
-        "Escape to our peaceful Japanese hammam, nestled on a deck built into a rather steep hillside among the towering redwoods",
-        "The dry cedar sauna at our Japanese hammam is a true masterpiece of architectural design, with every detail carefully cr"
-      ],
-      "prompts": 9,
-      "images": 41
-    },
-    "jean-grey-dark": {
-      "terms": [],
-      "exemplar": "A medium shot of Jean Grey as the Dark Phoenix from the X-men: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "The Psychic Blade from the X-men, in her tactical X-gear with lavender hair, getting ready for battle with the Brotherho",
-        "A medium shot Betsy Braddock as Captain Britain, lavender hair, wielding the sword Excalibur of from the X-men: Hyper-re",
-        "**A medium shot of Betsy Braddock as Captain Britain from the X-men with lavender hair: Hyper-realistic pop, comiccore, "
-      ],
-      "prompts": 11,
-      "images": 23
-    },
-    "juggernaut-x-men-s": {
-      "terms": [],
-      "exemplar": "A medium shot of the Juggernaut from the X-menâs Brotherhood of Mutants: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "A medium shot of Magneto (Eric Leshner) from the Brotherhood of Mutants, Style: Hyper-realistic pop, comiccore, cinemati",
-        "A medium shot of Wolverine from the X-men growling Style: Hyper-realistic pop, comiccore, cinematic",
-        "A medium shot of The Toad from the X-men Brotherhood of Mutants, licking his own eye with his tongue: Hyper-realistic po"
-      ],
-      "prompts": 8,
-      "images": 16
-    },
-    "keanu-reeves-jedi": {
-      "terms": [],
-      "exemplar": "Keanu Reeves as a Jedi Knight high councilor, leather black cloak, matrix-glasses, neon green lightsaber, reflective glass, cinema, high resolution",
-      "also": [
-        "Christopher Walken as a Jedi Knight in Stars Wars Episode VII: You Talking to Me?",
-        "Jack Nicholson is Beetlejuice in the live action move, movie scene, cinematic lighting, 4k",
-        "Mel Gibson and Danny Glover as bounty hunters in Stars Wars on Tatooine"
-      ],
-      "prompts": 12,
-      "images": 19
-    },
-    "kermit-frogginator": {
-      "terms": [],
-      "exemplar": "A medium shot of Kermit the Frogginator from the X-men: Hyper-realistic pop, comiccore, cinematic",
-      "also": [
-        "Betsy Braddock and Kurt Wagner (Nightcrawler) laughing: Hyper-realistic pop, comiccore, cinematic",
-        "a data scientist working at a laptop intensely, typing fast, smoke emitting from the keyboard, terminal error"
-      ],
-      "prompts": 3,
-      "images": 8
-    },
-    "mark-hamil": {
-      "terms": [
-        "hamil",
-        "mark",
-        "mark hamil"
-      ],
-      "exemplar": "Mark Hamil as a hobbit in the Lord of the Rings cinematic universe",
-      "also": [
-        "Mark Hamil as the wise and powerful wizard arriving at the Shire smoking his pipe",
-        "A medium shot of Nightcrawler from the X-men reading a bible: Hyper-realistic pop, comiccore, cinematic"
-      ],
-      "prompts": 3,
-      "images": 5
-    },
-    "midnight-blues-desktop-computer": {
+    "goosebumps-covers": {
       "terms": [
         "blues",
         "computer",
@@ -474,7 +324,18 @@
       "prompts": 4,
       "images": 5
     },
-    "mm-color-camera": {
+    "infinite-duck": {
+      "terms": [],
+      "exemplar": "As I stand before the delicate watercolor of 'Infinite Duck,' I am struck by the serene beauty and mastery of the artist's brushstrokes. Created by an esteemed Japanese artist from the 1800s, this pai",
+      "also": [
+        "As I stand before the canvas of 'Infinite Duck, ' I am struck by the sheer beauty and craftsmanship of the mallard statu",
+        "As I stand before the canvas of 'Infinite Duck,' I am struck by the sheer beauty and craftsmanship of the mallard statue",
+        "As I stand before the canvas of 'Infinite Duck,' I am struck by the sheer beauty and craftsmanship of the mallard decoy "
+      ],
+      "prompts": 20,
+      "images": 59
+    },
+    "interiors-on-35mm": {
       "terms": [],
       "exemplar": "An image from a 35mm color camera of a lightly furnished room in the Czech republic with bentwood chair, an iron bedstead, a wardrobe, and the picture of Jerusalem on the east wall, next to the lone w",
       "also": [
@@ -485,18 +346,37 @@
       "prompts": 5,
       "images": 24
     },
-    "nautilus-submarine-geomthermal": {
-      "terms": [],
-      "exemplar": "the Nautilus submarine from a geomthermal solarpunk fleet",
-      "also": [
-        "a bulbous metal and glass yellow submarine powered by geothermal thrusters",
-        "an island of giant, oversized skulls shining psychic energy radiating through their eyes as the plants align in constell",
-        "molecules ::2 spewing out of a volcano ::1.5 trending on artstation ::1"
+    "japanese-hammam": {
+      "terms": [
+        "hammam",
+        "japanese",
+        "japanese hammam",
+        "relaxation"
       ],
-      "prompts": 7,
-      "images": 17
+      "exemplar": "Escape to our spacious, rustic Japanese hammam, nestled on a deck built into a rather steep hillside among the towering redwoods of Northern California. The dry cedar sauna and electric firepit are th",
+      "also": [
+        "Escape to our spacious, rustic Japanese hammam, nestled among the towering redwoods of Northern California. The dry ceda",
+        "Escape to our peaceful Japanese hammam, nestled on a deck built into a rather steep hillside among the towering redwoods",
+        "The dry cedar sauna at our Japanese hammam is a true masterpiece of architectural design, with every detail carefully cr"
+      ],
+      "prompts": 9,
+      "images": 41
     },
-    "rube-goldberg": {
+    "mark-hamill-in-the-shire": {
+      "terms": [
+        "hamil",
+        "mark",
+        "mark hamil"
+      ],
+      "exemplar": "Mark Hamil as a hobbit in the Lord of the Rings cinematic universe",
+      "also": [
+        "Mark Hamil as the wise and powerful wizard arriving at the Shire smoking his pipe",
+        "A medium shot of Nightcrawler from the X-men reading a bible: Hyper-realistic pop, comiccore, cinematic"
+      ],
+      "prompts": 3,
+      "images": 5
+    },
+    "rube-goldberg-machines": {
       "terms": [
         "goldberg",
         "rube",
@@ -510,18 +390,7 @@
       "prompts": 3,
       "images": 12
     },
-    "storm-flurry-elemental": {
-      "terms": [],
-      "exemplar": "Storm from the X-men in a flurry of elemental and cosmic forces, eyes shining white on the african savanas surrounded by preistessess, lions, gazelles, hippos, and birds: Hyper-realistic pop, comiccor",
-      "also": [
-        "Storm from the X-men eyes shining white, telling the story to a lavender-haired Betsy Braddock about a flurry of element",
-        "A medium shot of Colossus from the X-men: Hyper-realistic pop, comiccore, cinematic",
-        "A medium shot of Storm from the X-men: Hyper-realistic pop, comiccore, cinematic"
-      ],
-      "prompts": 10,
-      "images": 21
-    },
-    "teenage-girl-purple": {
+    "samurai-spirits": {
       "terms": [],
       "exemplar": "a teenage girl with purple hair facing hundreds upon hundreds of spirits of Samurai at their tribunal in the prefecture of a Samurai temple; rain, moody, intense battle: Hyper-realistic pop, comiccore",
       "also": [
@@ -531,6 +400,137 @@
       ],
       "prompts": 9,
       "images": 24
+    },
+    "schwarzenegger-sith": {
+      "terms": [],
+      "exemplar": "Arnold Schwarzenegger as a terminator Sith Lord, cocking a neon red plasma shotgun, long leather cloak, cinematic, Stars Wars: Rise of the Skynet",
+      "also": [
+        "Arnold Schwarzenegger as a junkyard mechanic in Star Wars Episode VII: Rise of the Skynet",
+        "Arnold Schwarzenegger as a dark Sith Lord, Terminator style glasses, motorcycle, neon red light saber.",
+        "Michael J Fox flying an x-wing in the trenches of the Death Star in Star Wars Episode IV A New Hope"
+      ],
+      "prompts": 6,
+      "images": 10
+    },
+    "solarpunk-fleet": {
+      "terms": [],
+      "exemplar": "the Nautilus submarine from a geomthermal solarpunk fleet",
+      "also": [
+        "a bulbous metal and glass yellow submarine powered by geothermal thrusters",
+        "an island of giant, oversized skulls shining psychic energy radiating through their eyes as the plants align in constell",
+        "molecules ::2 spewing out of a volcano ::1.5 trending on artstation ::1"
+      ],
+      "prompts": 7,
+      "images": 17
+    },
+    "vintage-photographs": {
+      "terms": [],
+      "exemplar": "a colorized photo from street level looking up at two teenage boys leaning out of a window to a fire escape sharing a cigarette in Brooklyn circa 1935. the halos from the streetlights and headlamps fr",
+      "also": [
+        "\"Foggy Morning by the Fireplace,\" one is immediately enveloped in an intricate dance of light and shadow, masterfully re",
+        "a photo from street level looking up at two boys leaning out of a window to a fire escape sharing a cigarette in Brookly",
+        "a photo from ground-level looking up at two teen boys hanging out of a window on a fire escape smoking a cigarette at du"
+      ],
+      "prompts": 11,
+      "images": 29
+    },
+    "x-men-betsy-braddock": {
+      "terms": [],
+      "exemplar": "A medium shot of Betsy Braddock as Yamato Takeru, lavender hair flowing gracefully, wielding the mystical Japanese sword Amatsu-Mikaboshi: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "A close-up of Betsy Braddock as Yamato Takeru, eyes determined and focused, lavender hair framing her face, the Amatsu-M",
+        "A dynamic snapshot captures Betsy, her lavender hair flowing, as she expertly wields the Amatsu-Mikaboshi sword against ",
+        "A serene moment with Betsy Braddock as Yamato Takeru, her lavender hair gently swaying in the breeze, as she meditates w"
+      ],
+      "prompts": 18,
+      "images": 43
+    },
+    "x-men-brotherhood": {
+      "terms": [],
+      "exemplar": "A medium shot of the Juggernaut from the X-menâs Brotherhood of Mutants: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "A medium shot of Magneto (Eric Leshner) from the Brotherhood of Mutants, Style: Hyper-realistic pop, comiccore, cinemati",
+        "A medium shot of Wolverine from the X-men growling Style: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of The Toad from the X-men Brotherhood of Mutants, licking his own eye with his tongue: Hyper-realistic po"
+      ],
+      "prompts": 8,
+      "images": 16
+    },
+    "x-men-cable": {
+      "terms": [],
+      "exemplar": "A medium shot of Cable (Nathan Summers) from the X-men with a metal arm and one eye shining a bright X: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "A medium shot of Kitty Pryde with a Star of David necklace from the X-men: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of Cable (Nathan Summers) from the X-men: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of Emma Frost from the X-men piercing stare diamond earrings and diamond necklace, diamond tiara Style: Hy"
+      ],
+      "prompts": 8,
+      "images": 14
+    },
+    "x-men-cyclops": {
+      "terms": [],
+      "exemplar": "A medium shot of Cyclops (Scott Summers) from the Brotherhood of Evil Mutants, shades of black and dark purple, sharp metal shoulder pads and metal gauntlets, optic concussive blasts shooting from a j",
+      "also": [
+        "A medium shot of Cyclops (Scott Summers) with red reflective stylized futuristic glasses Style: Hyper-realistic pop, com",
+        "A medium shot of Cyclops (Scott Summers) from the Brotherhood of Evil Mutants, sharp metal armor, optic concussive blast",
+        "a newspaper print ad from 1936 for x-ray spectacles in CMYK ink (cyan, magenta, yellow and black)"
+      ],
+      "prompts": 8,
+      "images": 18
+    },
+    "x-men-dazzler": {
+      "terms": [],
+      "exemplar": "A medium shot of Dazzler from the X-men holding a globular prismatic light grenade in her laboratory, stars and rainbow, light sparkles shooting, bright lights : Hyper-realistic pop, comiccore, cinema",
+      "also": [
+        "A medium shot of Dazzler from the X-men holding a spherical prismatic light grenade in her laboratory: Hyper-realistic p",
+        "A medium shot of Dazzler from the X-men tinkering with a prismatic light grenade in her laboratory: Hyper-realistic pop,",
+        "a grenade with a pop-top pull-tabs reminiscent of a 1970s beer can 4"
+      ],
+      "prompts": 10,
+      "images": 21
+    },
+    "x-men-iceman": {
+      "terms": [],
+      "exemplar": "A medium shot of Iceman from the X-men: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "A medium shot of Strongman Guido from the X-men: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of Magick from the X-men: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of Betsy Braddock from the X-men: Hyper-realistic pop, comiccore, cinematic"
+      ],
+      "prompts": 5,
+      "images": 8
+    },
+    "x-men-jean-grey": {
+      "terms": [],
+      "exemplar": "A medium shot of Jean Grey as the Dark Phoenix from the X-men: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "The Psychic Blade from the X-men, in her tactical X-gear with lavender hair, getting ready for battle with the Brotherho",
+        "A medium shot Betsy Braddock as Captain Britain, lavender hair, wielding the sword Excalibur of from the X-men: Hyper-re",
+        "**A medium shot of Betsy Braddock as Captain Britain from the X-men with lavender hair: Hyper-realistic pop, comiccore, "
+      ],
+      "prompts": 11,
+      "images": 23
+    },
+    "x-men-off-duty": {
+      "terms": [],
+      "exemplar": "A medium shot of Kermit the Frogginator from the X-men: Hyper-realistic pop, comiccore, cinematic",
+      "also": [
+        "Betsy Braddock and Kurt Wagner (Nightcrawler) laughing: Hyper-realistic pop, comiccore, cinematic",
+        "a data scientist working at a laptop intensely, typing fast, smoke emitting from the keyboard, terminal error"
+      ],
+      "prompts": 3,
+      "images": 8
+    },
+    "x-men-storm": {
+      "terms": [],
+      "exemplar": "Storm from the X-men in a flurry of elemental and cosmic forces, eyes shining white on the african savanas surrounded by preistessess, lions, gazelles, hippos, and birds: Hyper-realistic pop, comiccor",
+      "also": [
+        "Storm from the X-men eyes shining white, telling the story to a lavender-haired Betsy Braddock about a flurry of element",
+        "A medium shot of Colossus from the X-men: Hyper-realistic pop, comiccore, cinematic",
+        "A medium shot of Storm from the X-men: Hyper-realistic pop, comiccore, cinematic"
+      ],
+      "prompts": 10,
+      "images": 21
     }
   }
 }

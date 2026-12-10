@@ -10,12 +10,36 @@ sources of truth for one thing.
 where no content moved at all.
 """
 
+import re
+
 from . import markdown, spec
 from .chrome import esc
 
 
 def _rfc3339(iso_date):
     return f"{iso_date}T00:00:00Z"
+
+
+_URL_ATTR = re.compile(r'\b(src|href)="([^"]*)"')
+
+
+def _absolutise(html_out, base_url):
+    """Every src and href fully qualified.
+
+    `asset_url` already does this for Markdown images, but the migrated
+    essays keep their image galleries as RAW HTML blocks, and those carried
+    56 `src="media/..."` paths straight into the feed -- where a reader
+    resolves them against nothing and shows a broken picture. Root-relative
+    links (`/gallery/`) break the same way.
+    """
+    def fix(m):
+        attr, url = m.group(1), m.group(2)
+        if url.startswith(("http://", "https://", "mailto:", "#", "data:")):
+            return m.group(0)
+        if url.startswith("/"):
+            return f'{attr}="{spec.absolute(url)}"'
+        return f'{attr}="{spec.absolute(base_url + url)}"'
+    return _URL_ATTR.sub(fix, html_out)
 
 
 def _entry_html(entry):
@@ -28,7 +52,7 @@ def _entry_html(entry):
     )
     assert "<script" not in html_out.lower(), (
         f"{entry.slug}: a <script> reached the feed body")
-    return html_out
+    return _absolutise(html_out, entry.url)
 
 
 def render_feed(corpus):

@@ -73,6 +73,45 @@ def load(include_unpublished=False, order="date"):
 
 
 THEMES_AUTO = ROOT / "content" / "gallery" / "themes-auto.json"
+THEMES = ROOT / "content" / "gallery" / "themes.json"
+
+
+def theme_labels():
+    """{theme slug: what to print}. AUTHORED, in themes.json.
+
+    The slug is the data: it is the filter value, the fragment in the URL
+    and the key the clustering tool renames. The label is only what a
+    reader sees, so a proper noun can keep its capitals and its punctuation
+    ("X-Men: Storm") without the slug having to carry them. A theme with
+    no label prints its slug with the hyphens opened out.
+    """
+    if not THEMES.exists():
+        return {}
+    return json.loads(THEMES.read_text(encoding="utf-8")).get("labels") or {}
+
+
+def theme_label(slug, labels=None):
+    labels = theme_labels() if labels is None else labels
+    return labels.get(slug) or slug.replace("-", " ")
+
+
+def clause(text, limit):
+    """The first `limit` characters of a prompt, cut at a word, with an
+    ellipsis when anything was cut. Series pages used a hard slice and
+    titled themselves "...emerging from a cocoon in a lush gar"."""
+    text = " ".join((text or "").split())
+    if len(text) <= limit:
+        return text
+    head = text[:limit]
+    if text[limit] != " ":            # the cut landed inside a word: drop it
+        head = head.rsplit(" ", 1)[0]
+    return head.rstrip(" ,;:.!?-\u2013") + "\u2026"
+
+
+def when(iso):
+    """'2023-04-04' -> '4 April 2023', the way an essay dateline says it."""
+    from .render import human_date
+    return human_date(iso)
 
 # How far the selection may drift before the themes are worth refitting. Any
 # tolerance at all is the point: this archive is curated continuously, so a
@@ -191,6 +230,26 @@ def series_index(images):
     return out
 
 
+def walk_order(images):
+    """The order previous/next walk: newest first, but a run stays together.
+
+    The first time a prompt is reached, every take of it follows at once, in
+    the order the series page lists them. A reader stepping through take 1
+    of 7 therefore reaches take 2, not whatever else was made that afternoon.
+    """
+    by_run = {}
+    for i in images:
+        by_run.setdefault(series_of(i), []).append(i)
+    out, done = [], set()
+    for i in images:
+        key = series_of(i)
+        if key in done:
+            continue
+        done.add(key)
+        out.extend(by_run[key])
+    return out
+
+
 def _client_index_with_facets(images, per_image):
     """The smallest thing the filter needs, including each image's facets so
     the browser never has to re-derive them."""
@@ -243,7 +302,7 @@ def _best_file(image):
 CELL_MAX_PX = 340
 
 
-def _tile(image):
+def _tile(image, labels=None):
     """One tile.
 
     `data-id` is load-bearing: the curation server identifies an image by it,
@@ -255,7 +314,10 @@ def _tile(image):
     staged = "" if image.get("status") == "published" else ' data-staged="1"'
     alt = image.get("title") or (image.get("prompt") or "")[:120] or "Untitled"
     # The hero reads this to offer the image's theme as a live filter.
-    theme = f' data-theme="{esc(image["theme"])}"' if image.get("theme") else ""
+    theme = ""
+    if image.get("theme"):
+        theme = (f' data-theme="{esc(image["theme"])}"'
+                 f' data-theme-label="{esc(theme_label(image["theme"], labels))}"')
 
     # NEVER SHOW AN IMAGE LARGER THAN IT IS. 393 images in this archive are
     # 256x256 -- early Midjourney grid quadrants -- and no larger original
@@ -273,12 +335,18 @@ def _tile(image):
         # zero until the image arrives.
         cap = (f' style="width:min({image["width"]}px,100%);'
                f'margin-inline:auto"')
-    return (f'<a class="sm-tile" href="{esc(spec.url_for("image", slug=s))}" '
-            f'data-slug="{esc(s)}" data-id="{esc(image["id"])}"{staged}{theme}{cap}>'
+    # A WRAPPER, NOT A LINK. The tile used to be the <a> itself, and the
+    # script then appended a "7 takes" link and two arrow buttons INSIDE it:
+    # interactive content nested in interactive content, which HTML forbids
+    # and keyboards handle unpredictably. The link is now one child; the
+    # badge, the arrows and the archive button are its siblings.
+    return (f'<div class="sm-tile" data-slug="{esc(s)}" data-id="{esc(image["id"])}"'
+            f'{staged}{theme}{cap}>'
+            f'<a class="sm-tile-link" href="{esc(spec.url_for("image", slug=s))}">'
             f'<img src="{esc("/gallery/images/" + image["thumb"])}" '
             f'alt="{esc(alt)}" width="{image["width"]}" height="{image["height"]}" '
             f'loading="lazy" decoding="async">'
-            f'</a>')
+            f'</a></div>')
 
 
 # Collections whose images a model produced. A collection absent from this map
@@ -338,13 +406,19 @@ def render_gallery(corpus, include_unpublished=False):
     # More values than this and the group is given the whole row.
     WIDE_GROUP = 12
 
+    labels = theme_labels()
+
     def pill(group, value, count):
+        # A THEME PRINTS ITS LABEL, not its slug. Every other group's values
+        # are the facet's own vocabulary (`x-men`, `hyper-realistic`) and
+        # print as written.
+        text = theme_label(value, labels) if group["key"] == "theme" else value
         return (f'<li><a class="sm-pill" data-group="{esc(group["key"])}" '
                 f'data-value="{esc(value)}" '
                 f'href="{esc(spec.url_for("gallery"))}#{esc(group["key"])}='
-                f'{esc(value)}">{esc(value)}<span>{count}</span></a></li>')
+                f'{esc(value)}">{esc(text)}<span>{count}</span></a></li>')
 
-    def render_group(group, values=None):
+    def render_group(group, values=None, label=None):
         pills = "".join(pill(group, v, c)
                         for v, c in (group["values"] if values is None
                                      else values))
@@ -357,7 +431,7 @@ def render_gallery(corpus, include_unpublished=False):
             lead += ' data-wide="1"'
         return (f'<section class="sm-facet" data-kind="{esc(group["kind"])}"'
                 f'{lead}>'
-                f'<h2>{esc(group["label"])}</h2>'
+                f'<h2>{esc(label or group["label"])}</h2>'
                 f'<ul class="sm-pills sm-facet-pills">{pills}</ul>'
                 f'</section>')
 
@@ -377,17 +451,22 @@ def render_gallery(corpus, include_unpublished=False):
         values = group["values"]
         lead_bits.append(render_group(group, values[:LEAD_VALUES]))
         if len(values) > LEAD_VALUES:
-            tail.append((group, values[LEAD_VALUES:]))
-    tail += [(g, g["values"]) for g in groups if not g.get("primary")]
+            # The rest of a group that already has a heading above the fold
+            # says so, rather than a second "Theme" with no hint that the
+            # first ten are missing from it.
+            plural = {"Theme": "themes", "Year": "years"}
+            tail.append((group, values[LEAD_VALUES:],
+                         "More " + plural.get(group["label"], group["label"].lower())))
+    tail += [(g, g["values"], None) for g in groups if not g.get("primary")]
 
     lead = "".join(lead_bits)
     rest = ""
     if tail:
-        n = sum(len(v) for _g, v in tail)
+        n = sum(len(v) for _g, v, _l in tail)
         rest = (f'<details class="sm-more-facets"><summary>All filters '
                 f'<span>{n} more</span></summary>'
                 f'<div class="sm-facets">'
-                + "".join(render_group(g, v) for g, v in tail)
+                + "".join(render_group(g, v, l) for g, v, l in tail)
                 + '</div></details>')
 
     data = json.dumps(_client_index_with_facets(images, per_image),
@@ -404,7 +483,8 @@ def render_gallery(corpus, include_unpublished=False):
 
         '<div class="sm-gallery-titles">'
         '<h1 class="sm-title">Gallery</h1>'
-        f'<p class="sm-dateline" id="sm-count">{len(images)} images</p>'
+        f'<p class="sm-dateline" id="sm-count" aria-live="polite">'
+        f'{len(images)} images</p>'
         f'<div class="sm-panel-head">'
         f'<button class="sm-clear" type="button" hidden>Clear filters</button>'
         f'<button class="sm-play" type="button" hidden>Slideshow</button>'
@@ -423,7 +503,7 @@ def render_gallery(corpus, include_unpublished=False):
         '</header>'
 
         # What is currently filtered, between the controls and the pictures.
-        f'<div class="sm-active" id="sm-active" hidden></div>'
+        f'<div class="sm-active" id="sm-active" aria-live="polite" hidden></div>'
 
         # Filled in by the script with one random image. Empty and hidden in
         # the markup: the pick has to be random per visit, and a build that
@@ -431,7 +511,7 @@ def render_gallery(corpus, include_unpublished=False):
         f'<figure class="sm-hero" id="sm-hero" hidden></figure>'
 
         f'<div class="sm-grid" id="sm-grid">'
-        + "".join(_tile(i) for i in images)
+        + "".join(_tile(i, labels) for i in images)
         + '</div>'
 
         # THE WHOLE COLLECTION IS MACHINE-GENERATED, and the page says so once
@@ -442,13 +522,7 @@ def render_gallery(corpus, include_unpublished=False):
         + _provenance(images)
 
         + f'<script type="application/json" id="sm-gallery-data">{data}</script>'
-
-        f'<div class="sm-lightbox" id="sm-lightbox" hidden>'
-        f'<button class="sm-lb-close" type="button" aria-label="Close">&times;</button>'
-        f'<button class="sm-lb-prev" type="button" aria-label="Previous">&#8249;</button>'
-        f'<figure class="sm-lb-fig"><img alt=""><figcaption></figcaption></figure>'
-        f'<button class="sm-lb-next" type="button" aria-label="Next">&#8250;</button>'
-        f'</div>'
+        + _lightbox()
     )
     return chrome.page(title="Gallery", body=body, current="gallery",
                        description="Images, mostly made with Midjourney.",
@@ -456,67 +530,135 @@ def render_gallery(corpus, include_unpublished=False):
                        scripts=[{"src": "/assets/" + s} for s in SCRIPTS])
 
 
+def _lightbox():
+    return (
+        '<div class="sm-lightbox" id="sm-lightbox" role="dialog" aria-modal="true" '
+        'aria-label="Image viewer" hidden>'
+        '<button class="sm-lb-close" type="button" aria-label="Close">&times;</button>'
+        '<button class="sm-lb-prev" type="button" aria-label="Previous">&#8249;</button>'
+        '<figure class="sm-lb-fig"><img alt=""><figcaption></figcaption></figure>'
+        '<button class="sm-lb-next" type="button" aria-label="Next">&#8250;</button>'
+        '</div>')
+
+
+def _params_text(image):
+    params = image.get("parameters") or {}
+    return " ".join(f"--{k} {v}" if v is not True else f"--{k}"
+                    for k, v in sorted(params.items()))
+
+
+def _theme_link(image, labels):
+    if not image.get("theme") or image["theme"] == "unsorted":
+        return ""
+    return (f'<a href="{esc(spec.url_for("gallery"))}#theme={esc(image["theme"])}">'
+            f'{esc(theme_label(image["theme"], labels))}</a>')
+
+
 def render_series(corpus, key, images):
-    """One prompt, every take of it, laid out together."""
+    """One prompt, every version of it, laid out together.
+
+    This page reads like the rest of the site now: the prompt is set in the
+    serif as the caption it is, the date is written the way an essay's is,
+    and the parameters sit in a labelled list rather than a code box. The
+    grid is the gallery's grid, with its lightbox, which the page did not
+    load before -- a reader comparing seven versions is exactly who wants
+    to see them large.
+    """
     first = images[0]
+    labels = theme_labels()
     prompt = first.get("prompt") or key
     dates = sorted({i.get("date") for i in images if i.get("date")})
     jobs = len({i.get("job_id") for i in images if i.get("job_id")})
-    param_sets = sorted({
-        " ".join(f"--{k} {v}" if v is not True else f"--{k}"
-                 for k, v in sorted((i.get("parameters") or {}).items()))
-        for i in images})
+    param_sets = sorted({_params_text(i) for i in images})
     param_sets = [p for p in param_sets if p]
 
-    meta = [f"{len(images)} takes"]
+    meta = [f"{len(images)} versions"]
     if jobs > 1:
         meta.append(f"{jobs} separate runs")
     if dates:
-        meta.append(dates[0] if dates[0] == dates[-1] else f"{dates[0]} \u2013 {dates[-1]}")
+        meta.append(when(dates[0]) if dates[0] == dates[-1]
+                    else f"{when(dates[0])} \u2013 {when(dates[-1])}")
+    theme = _theme_link(first, labels)
+    if theme:
+        meta.append(theme)
+    meta.append(f'<a href="{esc(spec.url_for("gallery"))}">all images</a>')
 
-    varied = ""
+    params = ""
     if len(param_sets) > 1:
-        rows = "".join(f"<li><code>{esc(p)}</code></li>" for p in param_sets)
-        varied = (f'<h2 class="sm-section-head">Parameters that varied</h2>'
-                  f'<ul class="sm-param-list">{rows}</ul>')
+        rows = "".join(f"<dd><code>{esc(p)}</code></dd>" for p in param_sets)
+        params = (f'<dl class="sm-params"><dt>Parameters that varied</dt>{rows}</dl>')
     elif param_sets:
-        varied = (f'<p class="sm-meta">Every take: <code>'
-                  f'{esc(param_sets[0])}</code></p>')
+        params = (f'<dl class="sm-params"><dt>Parameters</dt>'
+                  f'<dd><code>{esc(param_sets[0])}</code></dd></dl>')
 
-    tiles = "".join(
-        f'<a class="sm-tile" href="{esc(spec.url_for("image", slug=slug_for(i)))}">'
-        f'<img src="{esc("/gallery/images/" + i["thumb"])}" '
-        f'alt="{esc((i.get("title") or prompt)[:110])}" '
-        f'width="{i["width"]}" height="{i["height"]}" loading="lazy" '
-        f'decoding="async"></a>'
-        for i in images)
+    groups_, per_image = facets.panel(images)
+    data = json.dumps(_client_index_with_facets(images, per_image),
+                      separators=(",", ":"))
 
-    body = (f'<h1 class="sm-title" style="font-size:1.7rem">'
-            f'{esc((first.get("title") or prompt)[:90])}</h1>'
-            f'<p class="sm-dateline">{" &middot; ".join(esc(m) for m in meta)} '
-            f'&middot; <a href="{esc(spec.url_for("gallery"))}">all images</a></p>'
+    body = (f'<h1 class="sm-title sm-title-series">'
+            f'{esc(first.get("title") or clause(prompt, 80))}</h1>'
+            f'<p class="sm-dateline">{" &middot; ".join(meta)}</p>'
             f'<p class="sm-prompt">{esc(prompt)}</p>'
-            + varied
-            + f'<h2 class="sm-section-head">Every take</h2>'
-            + f'<div class="sm-grid">{tiles}</div>')
-    return chrome.page(title=(first.get("title") or prompt)[:70],
-                       body=body, current="gallery", wide="gallery",
-                       description=f"{len(images)} takes of one prompt.",
+            + params
+            + '<h2 class="sm-section-head">Every version</h2>'
+            # `data-all-versions` tells the script this grid shows a run in
+            # full: it must not collapse the run to one tile, which on the
+            # gallery page is the whole point and here would leave one picture.
+            + '<div class="sm-grid" id="sm-grid" data-all-versions="1">'
+            + "".join(_tile(i, labels) for i in images)
+            + '</div>'
+            + '<noscript><p class="sm-meta">Each picture is a link to its own '
+              'page. The lightbox needs JavaScript.</p></noscript>'
+            + f'<script type="application/json" id="sm-gallery-data">{data}</script>'
+            + _lightbox())
+    return chrome.page(title=(first.get("title") or clause(prompt, 70)),
+                       body=body, current="gallery", wide=True,
+                       description=f"{len(images)} versions of one prompt.",
                        url=spec.url_for("series", slug=series_slug(key)),
-                       image="/gallery/images/" + first["file"])
+                       image="/gallery/images/" + first["file"],
+                       scripts=[{"src": "/assets/" + s} for s in SCRIPTS])
 
 
 def render_image(corpus, image, neighbours):
+    """One picture, as a page: a title, a dateline, the picture at its own
+    size, the prompt as its caption, and the facts in a list.
+
+    It had no title at all, showed the prompt in a monospace box, and said
+    "1 of N takes" on every version. It reads like a catalogue entry now.
+    """
     s = slug_for(image)
+    labels = theme_labels()
     prev_img, next_img = neighbours
-    title = image.get("title") or (image.get("prompt", "") or "Untitled")[:70]
-    params = image.get("parameters") or {}
+    prompt = image.get("prompt") or ""
+    title = image.get("title") or clause(prompt, 70) or "Untitled"
+
+    meta = []
+    if image.get("date"):
+        meta.append(f'<time datetime="{esc(image["date"])}">{esc(when(image["date"]))}</time>')
+    theme = _theme_link(image, labels)
+    if theme:
+        meta.append(theme)
+    if image.get("collection"):
+        meta.append(f'<a href="{esc(spec.url_for("gallery"))}#collection='
+                    f'{esc(image["collection"])}">{esc(_label(image["collection"]))}</a>')
+
+    facts = [("Size", f'{image["width"]}&times;{image["height"]}')]
+    params = _params_text(image)
+    if params:
+        facts.append(("Parameters", f"<code>{esc(params)}</code>"))
+    details = ('<dl class="sm-params">'
+               + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)
+               + "</dl>")
+
+    pills = "".join(
+        f'<li><a href="{esc(spec.url_for("gallery"))}#tag={esc(t)}">{esc(t)}</a></li>'
+        for t in image.get("tags", []))
 
     nav = []
     if image.get("_series"):
-        key, n = image["_series"]
+        key, n, pos = image["_series"]
         nav.append(f'<a href="{esc(spec.url_for("series", slug=series_slug(key)))}">'
-                   f'1 of {n} takes &rarr;</a>')
+                   f'{pos} of {n} versions &rarr;</a>')
     if prev_img:
         nav.append(f'<a href="{esc(spec.url_for("image", slug=slug_for(prev_img)))}">'
                    f'&larr; previous</a>')
@@ -525,40 +667,32 @@ def render_image(corpus, image, neighbours):
         nav.append(f'<a href="{esc(spec.url_for("image", slug=slug_for(next_img)))}">'
                    f'next &rarr;</a>')
 
-    meta = []
-    if image.get("collection"):
-        meta.append(f'<a href="{esc(spec.url_for("gallery"))}#c:{esc(image["collection"])}">'
-                    f'{esc(image["collection"])}</a>')
-    meta += [f'{image["width"]}&times;{image["height"]}']
-    for k, v in sorted(params.items()):
-        meta.append(f'--{esc(k)} {esc(v) if v is not True else ""}'.strip())
-
-    pills = "".join(
-        f'<li><a href="{esc(spec.url_for("gallery"))}#g:{esc(t)}">{esc(t)}</a></li>'
-        for t in image.get("tags", []))
+    full = (IMAGES / image["file"]).exists()
+    img = (f'<img src="{esc("/gallery/images/" + _best_file(image))}" '
+           f'alt="{esc(image.get("title") or clause(prompt, 120))}" '
+           f'width="{image["width"]}" height="{image["height"]}">')
+    if full:
+        # The full-size file, for a reader who wants every pixel.
+        img = f'<a href="{esc("/gallery/images/" + image["file"])}">{img}</a>'
 
     body = (
         f'<article class="sm-prose">'
-        f'<figure class="sm-image-full">'
-        f'<img src="{esc("/gallery/images/" + _best_file(image))}" '
-        f'alt="{esc(image.get("title") or image.get("prompt", "")[:120])}" '
-        f'width="{image["width"]}" height="{image["height"]}">'
+        f'<h1 class="sm-title sm-title-series">{esc(title)}</h1>'
+        + (f'<p class="sm-dateline">{" &middot; ".join(meta)}</p>' if meta else "")
+        + f'<figure class="sm-image-full">{img}'
         + (f'<figcaption>{esc(image["caption"])}</figcaption>'
            if image.get("caption") else "")
-        + ("" if (IMAGES / image["file"]).exists() else
+        + ("" if full else
            '<figcaption>Shown at thumbnail size \u2014 the full-size file is '
            'generated when this image is published.</figcaption>')
         + '</figure>'
-        f'<p class="sm-dateline">{" &middot; ".join(meta)}</p>'
-        + (f'<h1 class="sm-title" style="font-size:1.5rem">{esc(image["title"])}</h1>'
-           if image.get("title") else "")
-        + (f'<p class="sm-prompt">{esc(image["prompt"])}</p>'
-           if image.get("prompt") else "")
+        + (f'<p class="sm-prompt">{esc(prompt)}</p>' if prompt else "")
+        + details
         + (f'<ul class="sm-pills">{pills}</ul>' if pills else "")
-        + f'<p class="sm-dateline">{" &middot; ".join(nav)}</p>'
+        + f'<p class="sm-dateline sm-image-nav">{" &middot; ".join(nav)}</p>'
         + '</article>')
 
     return chrome.page(title=title, body=body, current="gallery",
-                       description=(image.get("prompt") or "")[:160],
+                       description=prompt[:160],
                        url=spec.url_for("image", slug=s), kind="article",
                        image="/gallery/images/" + image["file"])

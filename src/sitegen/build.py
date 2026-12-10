@@ -54,17 +54,23 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
     for key, members in runs.items():
         put("series", gallery.render_series(corpus, key, members),
             slug=gallery.series_slug(key))
-        for m in members:
-            member_of[m["id"]] = (key, len(members))
+        for pos, m in enumerate(members, 1):
+            member_of[m["id"]] = (key, len(members), pos)
     for image in images:
         if image["id"] in member_of:
             image["_series"] = member_of[image["id"]]
 
-    for n, image in enumerate(images):
+    # PREVIOUS AND NEXT WALK THE RUN FIRST. The images are newest-first, which
+    # interleaves the takes of one prompt with everything made the same day;
+    # stepping from take 1 of 7 landed on an unrelated picture and the page
+    # said "1 of 7" on every one of them. The walk below keeps a run's takes
+    # adjacent, in the order its series page shows them, and then moves on.
+    walk = gallery.walk_order(images)
+    for n, image in enumerate(walk):
         put("image",
             gallery.render_image(corpus, image,
-                                 (images[n - 1] if n else None,
-                                  images[n + 1] if n + 1 < len(images) else None)),
+                                 (walk[n - 1] if n else None,
+                                  walk[n + 1] if n + 1 < len(walk) else None)),
             slug=gallery.slug_for(image))
 
     # Only the published images are copied, so an unpublished one is not
@@ -80,6 +86,7 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
             category=category)
     for tag in corpus.by_tag():
         put("tag", render.render_tag_index(corpus, tag), tag=tag)
+    put("tags", render.render_tags_index(corpus))
 
     for entry in corpus.essays:
         put("essay", render.render_essay(corpus, entry, check_internal),
@@ -119,21 +126,15 @@ def write(pages, root=PUBLISH, prune=True):
             path.write_bytes(blob)
         written.append(rel)
 
-    # Without .nojekyll, Pages runs Jekyll over the tree and silently drops
-    # anything whose name starts with an underscore.
+    # Without .nojekyll, the GitHub Pages mirror runs Jekyll over the tree and
+    # silently drops anything whose name starts with an underscore.
     (root / ".nojekyll").write_text("", encoding="utf-8")
-    # CNAME only once the domain is actually cut over -- see spec.py.
-    cname = root / "CNAME"
-    if spec.CUSTOM_DOMAIN_LIVE:
-        cname.write_text(spec.CNAME + "\n", encoding="utf-8")
-    elif cname.exists():
-        cname.unlink()
+    # NO CNAME, ever -- see spec.PINNED. A stray one is pruned below like any
+    # other file nothing generated.
 
     removed = []
     if prune:
         keep = set(pages) | set(spec.PINNED)
-        if not spec.CUSTOM_DOMAIN_LIVE:
-            keep.discard("CNAME")
         for path in sorted(p for p in root.rglob("*") if p.is_file()):
             rel = str(path.relative_to(root))
             if rel not in keep:

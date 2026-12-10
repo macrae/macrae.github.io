@@ -29,4 +29,4 @@ This steady toil, brick by brick, has reshaped the land and our connection to it
 
 I feel a profound connection to this land in these moments, brick in hand. It’s an ancient, almost sacred act, this tending and toiling. Each brick, each plant, and each moment of effort is a part of something larger. This land, which we’ve shaped and which, in turn, shapes us, isn’t just property. It’s a legacy, a piece of our story, a testament to the stewardship we owe to the earth and our community. It’s sacred, this connection, this responsibility. It’s about honoring the land, improving it, and readying it for the next caretaker. And in that, I find peace, a sense of purpose, and belonging in the simple, timeless act of chipping stone.
 
-![](media/Screenshot-2024-01-27-at-8.40.52-AM.webp)
+![Two terraces cut into a hillside, each held by a timber and stacked with reclaimed fireplace bricks, seen from a deck above](media/Screenshot-2024-01-27-at-8.40.52-AM.webp)

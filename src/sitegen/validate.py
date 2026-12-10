@@ -67,6 +67,10 @@ def check_tree(root, corpus, report):
     # scripts in code instead. Read from there, so the page and the allowlist
     # still cannot drift apart.
     allowed[spec.path_for("gallery")] = set(gallery.SCRIPTS)
+    # Series pages carry the lightbox too. The superset of runs (staged
+    # included) is used so a preview tree validates with the same rule.
+    for key in gallery.series_groups(gallery.load(include_unpublished=True)):
+        allowed[spec.path_for("series", slug=gallery.series_slug(key))] = set(gallery.SCRIPTS)
     for entry in corpus.all_entries:
         page = str(Path(entry.output_path))
         allowed[page] = {s["src"].split("/")[-1] for s in entry.meta.get("scripts", [])}
@@ -171,23 +175,16 @@ def check_tree(root, corpus, report):
                 report.error(rel, f"broken link {target!r}")
 
     # ---- the files whose absence takes the site down
-    cname = root / "CNAME"
-    if spec.CUSTOM_DOMAIN_LIVE:
-        if not cname.exists():
-            report.error("CNAME", "missing — the custom domain stops working")
-        elif cname.read_text(encoding="utf-8").strip() != spec.CNAME:
-            report.error("CNAME", f"says {cname.read_text().strip()!r}, "
-                                  f"expected {spec.CNAME!r}")
-    elif cname.exists():
-        report.error("CNAME", "present while spec.CUSTOM_DOMAIN_LIVE is False — "
-                              "this redirects macrae.github.io to the domain, "
-                              "which still serves WordPress")
-    else:
-        report.note("CNAME", "absent by design; the site serves at "
-                             "macrae.github.io until the domain is cut over")
+    # ---- and the one file whose PRESENCE takes several sites down
+    if (root / "CNAME").exists():
+        report.error("CNAME", "present — seanmacrae.com is served by Cloudflare, "
+                              "and a CNAME makes GitHub redirect macrae.github.io "
+                              "and every project site under it to the domain "
+                              "(see spec.PINNED)")
     if not (root / ".nojekyll").exists():
-        report.error(".nojekyll", "missing — Pages will run Jekyll over the tree "
-                                  "and silently drop anything starting with _")
+        report.error(".nojekyll", "missing — the GitHub Pages mirror will run "
+                                  "Jekyll over the tree and silently drop "
+                                  "anything starting with _")
     if not (root / "404.html").exists():
         report.error("404.html", "missing from the publish root")
 

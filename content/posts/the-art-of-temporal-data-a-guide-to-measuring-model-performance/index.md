@@ -24,9 +24,9 @@ But here’s a tricky part: Should we use all of the in-time data for training a
 
 _**Data Flow Diagram of Temporal Data ML Training/Evaluation Loop**_
 
-![](media/User-Sequence-ML-Training_Evaluation-Loop.webp)
+![The training and evaluation loop over a user's sequence of events, split in time and out of time](media/User-Sequence-ML-Training_Evaluation-Loop.webp)
 
-The key is to avoid using any future (out-of-time) data for model tuning _prior to evaluation_. If we do that, it’s like cheating by peeking into the future, which can mislead us about how good our model really is. We need to keep our training process honest by not letting it ‘see’ the future data.
+The key is to avoid using any future (out-of-time) data for model tuning _prior to evaluation_. If we do that, it’s like cheating by peeking into the future, which can mislead us about how good our model really is. We need to keep our training process honest by not letting it ‘see’ the future data.
 
 After training our model with the in-time data, we first check how it’s doing with a part of that in-time data that we set aside. This is like a practice test. It helps us understand how healthy our model is. Then, the real test comes when we use the out-of-time data. This final step is crucial because it shows us how well our model can handle new, unseen data. It’s like the final round in a competition, deciding how strong and reliable our model is.
 

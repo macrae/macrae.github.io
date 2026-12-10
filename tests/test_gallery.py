@@ -9,7 +9,7 @@ import tempfile
 
 import pytest
 
-from sitegen import build, design, facets, gallery, spec
+from sitegen import build, chrome, design, facets, gallery, spec
 
 
 @pytest.fixture(scope="module")
@@ -68,7 +68,10 @@ def test_each_image_gets_its_own_page_with_its_prompt(tree):
         if image.get("prompt"):
             # The prompt is the content. A gallery that drops it is a folder.
             head = image["prompt"][:40]
-            assert head.replace("&", "&amp;") in html or head in html, (
+            # Escaped the way the renderer escapes: a hand-rolled &-only
+            # replacement passed for a year because no published prompt had
+            # a quote in it, then 514 were published and one did.
+            assert chrome.esc(head) in html, (
                 f"{image['file']}: prompt missing from its own page")
         checked += 1
     assert checked >= 10
@@ -78,7 +81,7 @@ def test_the_grid_works_without_javascript(tree):
     """Every tile is a real link to a real page, so the no-JS path is a
     working gallery rather than an apology."""
     html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
-    hrefs = re.findall(r'class="sm-tile" href="([^"]+)"', html)
+    hrefs = re.findall(r'class="sm-tile-link" href="([^"]+)"', html)
     assert len(hrefs) >= 10
     checked = 0
     for href in hrefs:
@@ -265,7 +268,7 @@ def test_every_tile_carries_the_id_curation_needs(tree):
     exactly what happened, twice, because the attribute was added by a string
     replacement that did not apply and reported success anyway."""
     html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
-    tiles = re.findall(r'<a class="sm-tile"[^>]*>', html)
+    tiles = re.findall(r'<div class="sm-tile"[^>]*>', html)
     assert tiles, "no tiles rendered"
     known = {i["id"] for i in gallery.load()}
     checked = 0
@@ -595,3 +598,220 @@ def test_the_gallery_is_centred_and_the_grid_can_shrink():
     assert cols, grid.group(0)
     assert "min(" in cols.group(1), (
         f"a bare minimum cannot shrink below one tile: {cols.group(1).strip()}")
+
+
+def test_publish_can_select_by_current_status_without_touching_the_archive():
+    """`--from staged` is how the curated keeps get published.
+
+    Before it existed the only facet matching every keep was the collection,
+    which matches every ARCHIVED image too -- publishing "everything kept"
+    would have un-archived the whole curation. The corpus is built here
+    rather than read from index.json, because what is staged on disk changes
+    with every curation pass and a test must not depend on that.
+    """
+    sys.path.insert(0, str(INDEX_JSON.parent.parent.parent / "tools"))
+    import gallery_publish
+
+    def image(n, status, year):
+        return {"id": f"img-{n}", "status": status, "collection": "midjourney",
+                "date": f"{year}-06-01", "prompt": "a thing", "tags": [],
+                "width": 1024, "height": 1024}
+
+    images = [image(0, "published", 2023),
+              image(1, "staged", 2022), image(2, "staged", 2023),
+              image(3, "archived", 2022), image(4, "archived", 2023)]
+    assert "midjourney" in facets.for_image(images[0]).get("collection", []), (
+        "the fixture does not carry the collection facet; the test is moot")
+
+    picked = gallery_publish.select(images, {}, from_status="staged")
+    assert [i["id"] for i in picked] == ["img-1", "img-2"]
+
+    # Composes with a facet: AND across groups, like the panel.
+    both = gallery_publish.select(images, {"year": ["2023"]}, from_status="staged")
+    assert [i["id"] for i in both] == ["img-2"]
+
+    # The collection facet alone reaches into the archive -- the hole --from
+    # closes, proven rather than assumed.
+    by_collection = gallery_publish.select(images, {"collection": ["midjourney"]})
+    assert {i["status"] for i in by_collection} == {"published", "staged", "archived"}
+
+    # --id still wins outright, whatever the status filter says.
+    by_id = gallery_publish.select(images, {}, ids={"img-4"}, from_status="staged")
+    assert [i["id"] for i in by_id] == ["img-4"]
+
+
+# ------------------------------------------------------ the audit's fixes
+#
+# Each of these guards a defect that shipped. The comment on each says what
+# the page did wrong, so that re-introducing the bug fails with a reason.
+
+
+def test_a_tile_is_a_wrapper_and_nests_no_interactive_content(tree):
+    """The tile used to be the <a>, and the script appended a link and two
+    buttons INSIDE it. The wrapper is a <div>; the only link in it is the
+    image's, and nothing else interactive is rendered inside that link."""
+    html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
+    tiles = re.findall(r'<div class="sm-tile"[^>]*>(.*?)</div>', html, re.S)
+    assert len(tiles) >= 10
+    for inner in tiles:
+        links = re.findall(r'<a\b', inner)
+        assert len(links) == 1, f"a tile holds {len(links)} links: {inner[:120]}"
+        assert "<button" not in inner
+        assert inner.startswith('<a class="sm-tile-link" href="/gallery/')
+
+
+def test_every_gallery_fragment_link_is_one_the_script_can_read(tree):
+    """Image pages linked to `/gallery/#c:midjourney` and `#g:<tag>` for a
+    year. The script splits the fragment on `=` and treats the key as a
+    facet group, so neither link ever filtered anything. Every fragment
+    link to the gallery must be `group=value` with a group the facets
+    define."""
+    groups = {g["key"] for g in facets.definitions()}
+    assert groups, "no facet groups defined"
+    checked = 0
+    for page in tree.rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        for frag in re.findall(r'href="/gallery/#([^"]+)"', html):
+            for part in frag.split("&"):
+                key, eq, value = part.partition("=")
+                assert eq and value, f"{page.name}: #{frag} is not group=value"
+                assert key in groups, f"{page.name}: #{frag} names no facet group"
+            checked += 1
+    assert checked >= 10
+
+
+def test_an_image_page_says_which_take_it_is_and_steps_through_its_run(tree):
+    """Every page said "1 of N takes", and previous/next walked the whole
+    newest-first list, so stepping from take 1 landed on an unrelated
+    picture. The position is real, and next from take k is take k+1."""
+    images = gallery.load()
+    runs = gallery.series_groups(images)
+    assert runs, "no run of more than one take to test with"
+    checked = 0
+    for key, members in list(runs.items())[:5]:
+        for pos, image in enumerate(members, 1):
+            html = (tree / "gallery" / gallery.slug_for(image) / "index.html"
+                    ).read_text(encoding="utf-8")
+            assert f"{pos} of {len(members)} versions" in html, (
+                f"{image['file']}: wrong position; expected {pos} of {len(members)}")
+            if pos < len(members):
+                nxt = spec.url_for("image", slug=gallery.slug_for(members[pos]))
+                assert f'<a href="{nxt}">next' in html, (
+                    f"{image['file']}: next does not step to take {pos + 1}")
+            checked += 1
+    assert checked >= 4
+
+
+def test_walk_order_keeps_a_run_together_and_loses_nothing():
+    imgs = [{"file": f"{n}.webp", "prompt": p, "date": d, "id": str(n)}
+            for n, (p, d) in enumerate([
+                ("a cat", "2024-03-03"), ("a dog", "2024-03-02"),
+                ("a cat", "2024-03-01"), ("a bird", "2024-02-01"),
+                ("a cat", "2024-01-01")])]
+    walk = gallery.walk_order(gallery.by_date(imgs))
+    assert [i["prompt"] for i in walk] == ["a cat", "a cat", "a cat", "a dog", "a bird"]
+    assert [i["date"] for i in walk[:3]] == ["2024-03-03", "2024-03-01", "2024-01-01"]
+    assert len(walk) == len(imgs)
+
+
+def test_the_lightbox_is_a_dialog_and_the_counts_announce(tree):
+    html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
+    assert re.search(r'<div class="sm-lightbox"[^>]*role="dialog"[^>]*aria-modal="true"', html)
+    assert re.search(r'id="sm-count" aria-live="polite"', html)
+    assert re.search(r'id="sm-active" aria-live="polite"', html)
+
+
+def test_every_theme_on_a_published_image_has_a_label():
+    """The theme slug is the data; the label is what a reader sees. A slug
+    with no label falls back to the slug with hyphens opened out, which is
+    what the chips showed for a year: `betsy-braddock-yamato`. Every theme
+    that reaches the page carries a real name."""
+    labels = gallery.theme_labels()
+    themes = {i["theme"] for i in gallery.load() if i.get("theme")}
+    assert len(themes) >= 5
+    unlabelled = sorted(t for t in themes if t not in labels)
+    assert not unlabelled, f"themes with no label in themes.json: {unlabelled}"
+
+
+def test_theme_chips_print_labels_and_counts_apart(tree):
+    html = (tree / "gallery" / "index.html").read_text(encoding="utf-8")
+    labels = gallery.theme_labels()
+    chips = re.findall(
+        r'<a class="sm-pill" data-group="theme" data-value="([^"]+)"[^>]*>([^<]+)<span>(\d+)</span>',
+        html)
+    assert len(chips) >= 5
+    for slug, text, _n in chips:
+        assert text == labels[slug], f"{slug} printed as {text!r}"
+        assert not re.search(r"\d$", text), f"a count is glued to {text!r}"
+    # The second group of themes is not a second "Theme".
+    assert html.count("<h2>Theme</h2>") == 1
+    assert "<h2>More themes</h2>" in html
+
+
+def test_a_series_title_ends_on_a_word(tree):
+    """The h1 was the prompt cut at 90 characters, mid-word, with nothing to
+    say it was cut: "...emerging from a cocoon in a lush gar"."""
+    images = gallery.load()
+    runs = gallery.series_groups(images)
+    checked = 0
+    for key, members in list(runs.items())[:20]:
+        prompt = " ".join((members[0].get("prompt") or key).split())
+        html = (tree / "gallery" / "series" / gallery.series_slug(key) / "index.html"
+                ).read_text(encoding="utf-8")
+        m = re.search(r'<h1 class="sm-title sm-title-series">([^<]+)</h1>', html)
+        assert m, "no h1"
+        import html as _html
+        title = _html.unescape(m.group(1))
+        if members[0].get("title"):
+            continue
+        if title.endswith("\u2026"):
+            head = title[:-1]
+            assert prompt.startswith(head), f"{title!r} is not the start of the prompt"
+            # Trailing punctuation is stripped before the ellipsis, so the
+            # next character of the prompt is a space or that punctuation.
+            assert prompt[len(head)] in " ,;:.!?-\u2013", f"{title!r} cuts a word"
+        else:
+            assert title == prompt
+        checked += 1
+    assert checked >= 3
+
+
+def test_series_pages_carry_the_lightbox(tree):
+    """A reader comparing seven versions is exactly who wants them large,
+    and the series page loaded no script at all."""
+    images = gallery.load()
+    key = next(iter(gallery.series_groups(images)))
+    html = (tree / "gallery" / "series" / gallery.series_slug(key) / "index.html"
+            ).read_text(encoding="utf-8")
+    assert 'id="sm-grid" data-all-versions="1"' in html
+    assert 'id="sm-gallery-data"' in html
+    assert 'id="sm-lightbox"' in html
+    assert re.search(r'<script src="/assets/gallery\.js\?v=[0-9a-f]+" defer>', html)
+    assert "<noscript" in html
+
+
+def test_an_image_page_is_a_catalogue_entry(tree):
+    """A title, a date, its theme, the picture linked to the full file, the
+    prompt, and the facts. It had none of the first three."""
+    images = gallery.load()
+    labels = gallery.theme_labels()
+    checked = 0
+    for image in images[:25]:
+        html = (tree / "gallery" / gallery.slug_for(image) / "index.html"
+                ).read_text(encoding="utf-8")
+        assert html.count("<h1 ") == 1, f"{image['file']}: {html.count('<h1 ')} h1s"
+        if image.get("date"):
+            assert f'<time datetime="{image["date"]}">' in html
+        if image.get("theme") and image["theme"] != "unsorted":
+            assert f'#theme={image["theme"]}">{chrome.esc(labels[image["theme"]])}</a>' in html
+        assert f'<a href="/gallery/images/{image["file"]}"><img' in html
+        assert '<dl class="sm-params"><dt>Size</dt>' in html
+        checked += 1
+    assert checked >= 10
+
+
+def test_clause_cuts_on_a_word_and_says_so():
+    assert gallery.clause("a short prompt", 80) == "a short prompt"
+    assert gallery.clause("the quick brown fox jumps over the lazy dog", 20) == "the quick brown fox\u2026"
+    assert gallery.clause("alpha, beta, gamma", 12) == "alpha, beta\u2026"
+    assert gallery.clause("one  two\nthree", 100) == "one two three"

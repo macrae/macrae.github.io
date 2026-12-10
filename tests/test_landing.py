@@ -136,3 +136,60 @@ def test_no_bio_means_no_byline(corpus):
         corpus, about=dataclasses.replace(corpus.about, meta=meta))
     assert render._byline(stripped) == ""
     assert render._byline(dataclasses.replace(corpus, about=None)) == ""
+
+
+# ------------------------------------------------------ the audit's fixes
+
+
+def test_the_landing_page_has_one_h1_and_says_what_he_does(corpus):
+    """It had no h1, and the first screen never said what Sean does."""
+    from sitegen import render, spec
+    html = render.render_home(corpus)
+    assert html.count("<h1 ") == 1
+    assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in html
+    standfirst = corpus.about.meta.get("standfirst")
+    assert standfirst, "the About page carries no standfirst"
+    assert f'<p class="sm-dateline sm-standfirst">{standfirst}</p>' in html
+    # And it comes before the introduction, not after it.
+    assert html.index("sm-standfirst") < html.index("sm-intro")
+
+
+def test_the_landing_page_shows_six_pictures_that_resolve(corpus):
+    """The gallery door was a count. Six pictures, one per theme, each a link
+    to a page the build writes, and the same six on every build."""
+    import re
+    from sitegen import build, gallery, render
+    pages = build.plan(corpus)
+    html = pages["index.html"].decode("utf-8")
+    hrefs = re.findall(r'<a class="sm-strip-tile" href="([^"]+)"', html)
+    assert len(hrefs) == render.STRIP_SIZE
+    themes = []
+    for href in hrefs:
+        assert href.strip("/") + "/index.html" in pages, f"{href} is not built"
+        slug = href.strip("/").split("/")[-1]
+        image = next(i for i in gallery.load() if gallery.slug_for(i) == slug)
+        themes.append(image["theme"])
+    assert len(set(themes)) == len(themes), "two strip pictures share a theme"
+    assert render.strip_pick(gallery.load()) == render.strip_pick(gallery.load())
+
+
+def test_strip_pick_is_one_newest_per_biggest_theme():
+    from sitegen import render
+    imgs = [{"theme": t, "date": d, "file": f"{n}.webp"} for n, (t, d) in enumerate([
+        ("a", "2024-03-03"), ("b", "2024-03-02"), ("a", "2024-03-01"),
+        ("c", "2024-02-01"), ("b", "2024-01-01"), ("unsorted", "2024-05-01"),
+        ("a", "2023-01-01")])]
+    picks = render.strip_pick(imgs, size=2)
+    assert [(i["theme"], i["date"]) for i in picks] == [("a", "2024-03-03"), ("b", "2024-03-02")]
+
+
+def test_mana_map_is_reachable_without_being_in_the_nav(corpus):
+    from sitegen import render, spec
+    home = render.render_home(corpus)
+    assert f'href="{spec.MANAMAP_URL}"' in home
+    assert "sm-depart" not in render.chrome.nav("home")
+
+
+def test_the_404_page_offers_the_gallery(corpus):
+    from sitegen import render, spec
+    assert f'<a href="{spec.url_for("gallery")}">Gallery</a>' in render.render_404(corpus)

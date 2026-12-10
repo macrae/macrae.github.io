@@ -1,7 +1,7 @@
 ---
 title: Web Scraping by a Data Scientist
 slug: web-scraping-by-a-data-scientist
-date: 2020-12-31
+date: 2020-05-24
 status: published
 wp_id: 44
 wp_link: "https://seanmacrae.com/web-scraping-by-a-data-scientist/"
@@ -9,14 +9,13 @@ wp_excerpt: "Here I present the lessons I learned while creating a web-scraper m
 wp_categories: [Data Science]
 wp_tags: [ComicsNet, Web Scraping]
 source: wordpress-rest-v2
-updated: 2020-05-24
 summary: "Lessons from a deliberately scrappy scraper: JSONL over JSON, an append-only log, and why the data-collection code does not deserve to be a proper package."
 category: data-science
 tags: [scraping, comics]
 disclosure: [summary]
 ---
 
-Here I present the lessons I learned while creating a web-scraper module for my [ComicsNet](https://seanmacrae.com/tag/comicsnet/) project. I don’t consider this module to be a _proper_ Python package at all yet; maybe ever. It is the mildewing tech debt of Data Science. Tech debt, like financial debt, has many forms and, depending on conditions, can be either responsible or ill-advised. For example, taking out a small business loan to grow inventory and scale distribution can be considered good debt. However, financing a shopping spree at Manolo Blahnik on a 30% APR line of credit is terrible debt (well, if you don’t pay it off that month).
+Here I present the lessons I learned while creating a web-scraper module for my [ComicsNet](https://seanmacrae.com/tag/comicsnet/) project. I don’t consider this module to be a _proper_ Python package at all yet; maybe ever. It is the mildewing tech debt of Data Science. Tech debt, like financial debt, has many forms and, depending on conditions, can be either responsible or ill-advised. For example, taking out a small business loan to grow inventory and scale distribution can be considered good debt. However, financing a shopping spree at Manolo Blahnik on a 30% APR line of credit is terrible debt (well, if you don’t pay it off that month).
 
 A similar argument can be made for data science – and why I’m never going to obsess over making the web scraping component of ComicsNet robust. It’s kludgey at times, showing a great disregard for proper software development. But, my aim is not to support a web scraping module for people who want to scrape a custom dataset from [https://www.comics.org](https://www.comics.org). My goal is to curate an extensive and exciting dataset that I can publish and refer to as an artifact in my modeling efforts. As such, this is tech debt that may pay dividends down the road in terms of the most essential piece to any data science project: labeled data. So I will accept and pay interest on that tech debt, and if the payments prove too high, I’ll just have to pay it down. But it’s a cost I’m willing to incur for now.
 
@@ -76,7 +75,7 @@ And the value of the `save_to` key points to a path containing the comic book co
 
 ## Beautiful Soup
 
-The grappling hook of the `comcics_net.webscraper` utility belt is  
+The grappling hook of the `comcics_net.webscraper` utility belt is
 this method takes a URL and returns a BS4 object. It is the workhorse of the whole module.
 
 ```

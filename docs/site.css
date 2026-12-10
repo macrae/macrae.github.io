@@ -28,6 +28,23 @@
   --sm-wide:    62rem;
   --sm-gallery: 108rem;
   --sm-step:    1.55;
+
+  /* THE TYPE SCALE for everything that is not reading text. There were 22
+     distinct sizes between 0.66 and 1.24rem, each chosen on the spot, and
+     the gallery's labels had drifted to 0.7rem faint grey on their own.
+     Four steps; a new control picks one rather than inventing a fifth. */
+  --sm-text-xs: 0.72rem;   /* counts, badges, kickers, facet headings */
+  --sm-text-sm: 0.8rem;    /* datelines, nav, captions, pills, footer */
+  --sm-text-md: 0.9rem;    /* bylines, blurbs, tables, code blocks */
+  --sm-text-lg: 1.1rem;    /* the wordmark, door and card titles, the intro */
+  /* Three trackings: uppercase labels, the wider kicker, and buttons. */
+  --sm-track-label: 0.08em;
+  --sm-track-wide:  0.11em;
+  --sm-track-ui:    0.04em;
+
+  /* Both schemes are real, so native controls and scrollbars follow the
+     paper rather than staying light on a dark page. */
+  color-scheme: light dark;
 }
 
 /* A restrained dark variant. The light palette above stays canonical -- it is
@@ -84,6 +101,36 @@ img, video { max-width: 100%; height: auto; }
    looked like a JavaScript bug.
    !important because the whole point is to beat every later display rule. */
 [hidden] { display: none !important; }
+
+/* ONE FOCUS RING, in the accent, on every focusable thing. There was none,
+   so keyboard readers got the browser's blue default against a warm page --
+   and on the gallery's dark tiles, nothing visible at all. */
+:focus-visible { outline: 2px solid var(--sm-accent); outline-offset: 2px; }
+
+/* The first thing in the tab order, and invisible until it has focus. */
+.sm-skip {
+  position: absolute; left: 1rem; top: -4rem; z-index: 60;
+  padding: 0.5rem 0.9rem; background: var(--sm-ink); color: var(--sm-paper);
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); text-decoration: none;
+  border-radius: 0 0 3px 3px;
+}
+.sm-skip:focus { top: 0; }
+
+/* An outbound link in prose says so, with the same arrow the nav uses for a
+   departure. The class was emitted on every one for a year and styled on
+   none of them. */
+.sm-prose a.sm-external::after {
+  content: "\2197"; font-size: 0.7em; margin-left: 0.15em; vertical-align: 0.2em;
+}
+
+/* Nothing moves on its own for a reader who asked it not to. The gallery's
+   hover rotation and the lightbox's slideshow check the same query in JS. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important; animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 .sm-head { border-bottom: 1px solid var(--sm-rule); margin-bottom: 3rem; }
 .sm-head-inner {
   display: flex; flex-wrap: wrap; align-items: baseline;
@@ -91,13 +138,13 @@ img, video { max-width: 100%; height: auto; }
   max-width: var(--sm-wide); margin: 0 auto;
 }
 .sm-wordmark {
-  font-family: var(--sm-serif); font-size: 1.15rem; font-weight: 600;
+  font-family: var(--sm-serif); font-size: var(--sm-text-lg); font-weight: 600;
   letter-spacing: 0.01em; color: var(--sm-ink); text-decoration: none;
   margin-right: auto;
 }
 .sm-nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
 .sm-nav a {
-  font-family: var(--sm-sans); font-size: 0.82rem; letter-spacing: 0.06em;
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); letter-spacing: var(--sm-track-label);
   text-transform: uppercase; text-decoration: none; color: var(--sm-ink-soft);
 }
 .sm-nav a:hover { color: var(--sm-accent); }
@@ -110,7 +157,7 @@ img, video { max-width: 100%; height: auto; }
 
 .sm-foot {
   border-top: 1px solid var(--sm-rule); margin-top: 5rem; padding: 2rem 1.5rem 3rem;
-  font-family: var(--sm-sans); font-size: 0.82rem; color: var(--sm-ink-faint);
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); color: var(--sm-ink-faint);
 }
 .sm-foot-inner { max-width: var(--sm-wide); margin: 0 auto;
                  display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
@@ -120,7 +167,7 @@ img, video { max-width: 100%; height: auto; }
   letter-spacing: -0.015em; margin: 0 0 0.6rem;
 }
 .sm-dateline {
-  font-family: var(--sm-sans); font-size: 0.8rem; letter-spacing: 0.08em;
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); letter-spacing: var(--sm-track-label);
   text-transform: uppercase; color: var(--sm-ink-faint); margin: 0 0 2.5rem;
 }
 .sm-dateline a { color: var(--sm-ink-soft); text-decoration: none; }
@@ -153,7 +200,7 @@ img, video { max-width: 100%; height: auto; }
 .sm-prose li + li { margin-top: 0.4em; }
 
 .sm-prose table {
-  width: 100%; border-collapse: collapse; font-size: 0.94rem;
+  width: 100%; border-collapse: collapse; font-size: var(--sm-text-md);
   font-family: var(--sm-sans);
 }
 .sm-prose th, .sm-prose td {
@@ -172,7 +219,7 @@ img, video { max-width: 100%; height: auto; }
 figure { margin: 2.5rem 0; }
 figure img, figure video { display: block; width: 100%; border-radius: 2px; }
 figcaption {
-  font-family: var(--sm-sans); font-size: 0.82rem; line-height: 1.45;
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); line-height: 1.45;
   color: var(--sm-ink-faint); margin-top: 0.6rem;
 }
 figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
@@ -180,18 +227,15 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
 /* A gallery is a GROUP. Markdown cannot say "these four images are one
    thing", which is why the converter keeps galleries as raw HTML. */
 .sm-gallery { display: grid; gap: 0.8rem; margin: 2.5rem 0;
-              grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+              /* `min(220px, 100%)`: a bare minimum cannot shrink below
+                 itself, and these grids hung off a phone screen. */
+              grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
 .sm-gallery figure { margin: 0; }
 
 /* A gallery that carries its OWN caption describing the whole grid, as
    distinct from captions on the individual images inside it. */
 .sm-gallery-fig { margin: 2.5rem 0; }
 .sm-gallery-fig .sm-gallery { margin: 0 0 0.6rem; }
-
-/* Figures may breathe past the measure on a wide screen. */
-@media (min-width: 60rem) {
-  .sm-prose > figure.sm-wide-fig { width: 52rem; margin-left: calc((46rem - 52rem) / 2); }
-}
 
 /* The <noscript> fallback that every interactive page is required to carry. */
 .sm-fallback { margin: 0; }
@@ -204,21 +248,24 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
 .sm-item h2 a:hover { color: var(--sm-accent); text-decoration: underline; }
 .sm-item p { margin: 0.3rem 0 0; color: var(--sm-ink-soft); font-size: 1rem; }
 .sm-meta {
-  font-family: var(--sm-sans); font-size: 0.76rem; letter-spacing: 0.07em;
+  font-family: var(--sm-sans); font-size: var(--sm-text-xs); letter-spacing: var(--sm-track-label);
   text-transform: uppercase; color: var(--sm-ink-faint);
 }
 .sm-meta a { color: var(--sm-ink-faint); text-decoration: none; }
 .sm-meta a:hover { color: var(--sm-accent); }
 
 .sm-section-head {
-  font-family: var(--sm-sans); font-size: 0.78rem; letter-spacing: 0.1em;
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); letter-spacing: var(--sm-track-wide);
   text-transform: uppercase; color: var(--sm-ink-faint);
   border-bottom: 1px solid var(--sm-rule); padding-bottom: 0.5rem; margin: 3.5rem 0 0;
 }
 
 .sm-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+/* Inside an article the prose rule `li + li { margin-top }` reached these,
+   so the second pill in every tag row sat 0.4em lower than the first. */
+.sm-pills li + li { margin-top: 0; }
 .sm-pills a {
-  display: inline-block; font-family: var(--sm-sans); font-size: 0.78rem;
+  display: inline-block; font-family: var(--sm-sans); font-size: var(--sm-text-sm);
   padding: 0.25rem 0.6rem; border: 1px solid var(--sm-rule); border-radius: 999px;
   text-decoration: none; color: var(--sm-ink-soft);
 }
@@ -236,7 +283,7 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
    arriving from a search result finished the essay and found only the exit. */
 .sm-byline {
   border-top: 1px solid var(--sm-rule); margin-top: 3rem; padding-top: 1.2rem;
-  font-family: var(--sm-sans); font-size: 0.9rem; color: var(--sm-ink-soft);
+  font-family: var(--sm-sans); font-size: var(--sm-text-md); color: var(--sm-ink-soft);
   max-width: var(--sm-measure);
 }
 .sm-read-next { margin-top: 2.5rem; max-width: var(--sm-measure); }
@@ -248,8 +295,8 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
 .sm-read-next a { text-decoration: none; }
 .sm-read-next a:hover { text-decoration: underline; }
 .sm-next-meta {
-  display: block; font-family: var(--sm-sans); font-size: 0.75rem;
-  text-transform: uppercase; letter-spacing: 0.06em; color: var(--sm-ink-faint);
+  display: block; font-family: var(--sm-sans); font-size: var(--sm-text-xs);
+  text-transform: uppercase; letter-spacing: var(--sm-track-label); color: var(--sm-ink-faint);
   margin-top: 0.15rem;
 }
 
@@ -269,41 +316,55 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
 }
 .sm-door:hover { background: var(--sm-paper-sunk); }
 .sm-door strong {
-  display: block; font-size: 1.1rem; color: var(--sm-ink);
+  display: block; font-size: var(--sm-text-lg); color: var(--sm-ink);
   letter-spacing: 0.02em;
 }
 .sm-door-count {
-  display: block; font-family: var(--sm-sans); font-size: 0.75rem;
-  text-transform: uppercase; letter-spacing: 0.08em;
+  display: block; font-family: var(--sm-sans); font-size: var(--sm-text-xs);
+  text-transform: uppercase; letter-spacing: var(--sm-track-label);
   color: var(--sm-accent); margin: 0.15rem 0 0.5rem;
 }
 .sm-door-blurb {
-  display: block; font-family: var(--sm-sans); font-size: 0.85rem;
+  display: block; font-family: var(--sm-sans); font-size: var(--sm-text-sm);
   line-height: 1.5; color: var(--sm-ink-soft);
 }
 
 /* The landing page's opening statement. Wider measure than body prose and a
    touch larger: it is a masthead, not a paragraph of an essay. */
-.sm-intro { font-size: 1.08rem; }
+.sm-intro { font-size: var(--sm-text-lg); }
 .sm-intro p:first-child { margin-top: 0; }
+.sm-home-title { margin-bottom: 0.3rem; }
+.sm-standfirst { margin-bottom: 2rem; }
+
+/* THE GALLERY, SHOWN. Six pictures under the doors, one per theme, each a
+   link to its page. Square crops so the row is a row; the pictures' own
+   shapes are a click away. */
+.sm-strip {
+  display: grid; gap: 0.5rem; margin: -2rem 0 3.5rem;
+  grid-template-columns: repeat(6, 1fr);
+}
+.sm-strip-tile { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 2px;
+                 background: var(--sm-paper-sunk); }
+.sm-strip-tile img { width: 100%; height: 100%; object-fit: cover; display: block;
+                     transition: opacity 0.18s ease-in-out; }
+.sm-strip-tile:hover img { opacity: 0.86; }
+@media (max-width: 40rem) {
+  .sm-strip { grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+}
 
 /* The provenance note that closes an article. Quiet, but a rule above it so it
    reads as a separate statement about the page rather than a last paragraph of
    it -- a disclosure folded into the prose is a disclosure nobody sees. */
 .sm-disclosure {
   border-top: 1px solid var(--sm-rule); margin-top: 3rem; padding-top: 1rem;
-  font-family: var(--sm-sans); font-size: 0.82rem; color: var(--sm-ink-faint);
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); color: var(--sm-ink-faint);
 }
 .sm-disclosure a { color: var(--sm-ink-faint); }
 .sm-disclosure a:hover { color: var(--sm-accent); }
 
 .sm-depart-card:hover { border-color: var(--sm-depart); }
-.sm-depart-card strong { display: block; font-size: 1.15rem; margin-bottom: 0.25rem; color: var(--sm-ink); }
-.sm-depart-card span { font-family: var(--sm-sans); font-size: 0.9rem; color: var(--sm-ink-soft); }
-/* Panel beside the grid on a wide screen, above it on a narrow one. The panel
-   is `position: sticky` so the facets stay reachable while the grid scrolls --
-   a filter you have to scroll back up to reach is a filter people stop
-   using. */
+.sm-depart-card strong { display: block; font-size: var(--sm-text-lg); margin-bottom: 0.25rem; color: var(--sm-ink); }
+.sm-depart-card span { font-family: var(--sm-sans); font-size: var(--sm-text-md); color: var(--sm-ink-soft); }
 /* THE HEADER IS THE FILTER. A single full-width band -- title, count,
    controls, every facet -- above a page that is then nothing but pictures.
    It replaces a 210px sidebar that squeezed the grid into a strip and hid
@@ -341,17 +402,24 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
   align-items: start;
 }
 .sm-facet[data-wide] { grid-column: 1 / -1; }
-.sm-more-facets { margin-top: 0.15rem; }
+/* ONE DEFINITION. This was declared twice, 140 lines apart, with different
+   margins, and the open-state marker's escape was written with a SINGLE
+   backslash inside a plain Python string -- where backslash-221 is an octal
+   escape -- so the stylesheet shipped a control character and a literal "2"
+   where the minus sign should be. Every CSS escape in this module needs two
+   backslashes, and a test now reads the output for stray control bytes. */
+.sm-more-facets { margin: 0.4rem 0 1.4rem; }
 .sm-more-facets > summary {
-  cursor: pointer; font-family: var(--sm-sans); font-size: 0.7rem;
-  letter-spacing: 0.11em; text-transform: uppercase;
-  color: var(--sm-ink-faint); list-style: none;
+  cursor: pointer; font-family: var(--sm-sans); font-size: var(--sm-text-xs);
+  letter-spacing: var(--sm-track-wide); text-transform: uppercase; color: var(--sm-ink-soft);
+  padding: 0.35rem 0; border-top: 1px solid var(--sm-rule-soft); list-style: none;
 }
+.sm-more-facets > summary::-webkit-details-marker { display: none; }
 .sm-more-facets > summary::before { content: "+ "; }
-.sm-more-facets[open] > summary::before { content: "2 "; }
+.sm-more-facets[open] > summary::before { content: "\2212 "; }
 .sm-more-facets > summary:hover { color: var(--sm-accent); }
-.sm-more-facets > summary span { opacity: 0.7; }
-.sm-more-facets[open] > summary { margin-bottom: 0.7rem; }
+.sm-more-facets > summary span { font-size: 0.78em; opacity: 0.8; }
+.sm-more-facets[open] > summary { margin-bottom: 0.8rem; }
 @media (max-width: 40rem) {
   .sm-facet[data-wide] { grid-column: auto; }
 }
@@ -368,7 +436,7 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
    ones. */
 .sm-panel-head { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
 .sm-clear, .sm-play {
-  font-family: var(--sm-sans); font-size: 0.74rem; letter-spacing: 0.04em;
+  font-family: var(--sm-sans); font-size: var(--sm-text-xs); letter-spacing: var(--sm-track-ui);
   padding: 0.3rem 0.75rem; border-radius: 999px; background: none; cursor: pointer;
   border: 1px solid var(--sm-rule); color: var(--sm-ink-soft);
 }
@@ -376,10 +444,11 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
 .sm-play { border-color: var(--sm-depart); color: var(--sm-depart); }
 
 .sm-facet { margin: 0; }
-.sm-facet-pills { gap: 0.25rem; }
+/* --sm-ink-soft, not -faint: at 0.7rem the faint ink measured 3.4:1 on the
+   light paper, under the 4.5:1 small text needs. Same for the pill counts. */
 .sm-facet h2 {
-  font-size: 0.7rem; letter-spacing: 0.11em; text-transform: uppercase;
-  color: var(--sm-ink-faint); margin: 0 0 0.3rem; font-weight: 600;
+  font-size: var(--sm-text-xs); letter-spacing: var(--sm-track-wide); text-transform: uppercase;
+  color: var(--sm-ink-soft); margin: 0 0 0.3rem; font-weight: 600;
 }
 /* A lexicon facet is a GUESS from prompt text, unlike a field or a measured
    dimension. The dotted rule is the quietest honest way to say so. */
@@ -390,15 +459,18 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
    the header 1489px tall -- taller than the viewport, with the pictures below
    the fold. */
 .sm-facet-pills { display: flex; flex-wrap: wrap; gap: 0.3rem;
-                  flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
-.sm-pill {
+                  margin: 0; padding: 0; list-style: none; }
+/* `.sm-pills .sm-pill`, two classes, because the generic `.sm-pills a` rule
+   outranked a lone `.sm-pill` and forced inline-block -- which is why every
+   count sat glued to its label ("game-boy73") for a year. */
+.sm-pills .sm-pill {
   display: inline-flex; align-items: baseline; gap: 0.4rem;
-  font-size: 0.76rem; padding: 0.18rem 0.55rem; border-radius: 999px;
+  font-size: var(--sm-text-xs); padding: 0.18rem 0.55rem; border-radius: 999px;
   border: 1px solid var(--sm-rule); text-decoration: none;
   color: var(--sm-ink-soft); background: none; cursor: pointer;
   transition: border-color 0.1s ease-in, color 0.1s ease-in;
 }
-.sm-pill span { font-size: 0.72rem; color: var(--sm-ink-faint);
+.sm-pill span { font-size: var(--sm-text-xs); color: var(--sm-ink-soft);
                 font-variant-numeric: tabular-nums; }
 .sm-pill:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
 .sm-pill.is-on { background: var(--sm-ink); color: var(--sm-paper);
@@ -406,7 +478,7 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
 .sm-pill.is-on span { color: var(--sm-paper-sunk); }
 /* Dimmed, not removed: a facet that vanishes when you pick something else
    makes the collection feel smaller than it is. */
-.sm-pill.is-off { opacity: 0.35; }
+.sm-pill.is-off { opacity: 0.55; }
 
 /* ROW ORDER, which means a grid and not CSS columns.
    `columns` fills each column top-to-bottom before starting the next, so the
@@ -428,13 +500,21 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
   gap: 0.7rem;
   align-items: start;
 }
+/* TWO COLUMNS ON A PHONE. At 230px minimum a 390px screen got one tile per
+   row, each the full width of the glass, and 216 of them in a column is a
+   scroll measured in metres. */
+@media (max-width: 40rem) {
+  .sm-grid { grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+             gap: 0.4rem; }
+}
 /* MARGIN MUST STAY 0. An auto margin on a grid item disables `justify-self:
    stretch`, so the tile is sized to fit its content instead of filling its
    column -- and before the lazy images load, that content is nothing. It
    shipped as `margin: 0 auto` to centre capped tiles and made the whole
    gallery render EMPTY: 568 tiles, every one 0px wide, in three columns of
    298px. Capped tiles centre themselves with an inline width instead. */
-.sm-tile { display: block; margin: 0; line-height: 0; }
+.sm-tile { display: block; margin: 0; line-height: 0; position: relative; }
+.sm-tile-link { display: block; line-height: 0; }
 .sm-tile img { width: 100%; height: auto; border-radius: 2px;
                /* 0.18s, not 0.12s: this now carries the series rotation's
                   fade as well as the hover, and at 0.12s the dip read as a
@@ -449,7 +529,6 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
   content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px;
   border-radius: 50%; background: var(--sm-accent);
 }
-.sm-tile { position: relative; }
 
 /* The archive control exists ONLY while the local curation server is running
    -- gallery.js adds the class after probing /curate/health, which the
@@ -467,34 +546,14 @@ main.sm-gallery-wide { max-width: var(--sm-gallery); margin-inline: auto; }
 /* How many takes this tile stands for, while collapsed. */
 .sm-takes {
   position: absolute; bottom: 6px; right: 6px; font-family: var(--sm-sans);
-  font-size: 0.68rem; letter-spacing: 0.04em; padding: 0.14rem 0.45rem;
+  font-size: var(--sm-text-xs); letter-spacing: var(--sm-track-ui); padding: 0.14rem 0.45rem;
   border-radius: 999px; background: rgba(20, 18, 15, 0.78); color: #fff;
   pointer-events: none;
 }
 
-.sm-more-values { margin: 0.35rem 0 0; }
-.sm-more-values > summary {
-  cursor: pointer; font-family: var(--sm-sans); font-size: 0.72rem;
-  color: var(--sm-ink-faint); padding: 0.2rem 0.1rem; list-style: none;
-}
-.sm-more-values > summary::before { content: "+ "; }
-.sm-more-values[open] > summary::before { content: "2 "; }
-.sm-more-values > summary:hover { color: var(--sm-accent); }
-.sm-more-values > ul { margin-top: 0.3rem; }
-
-.sm-more-facets { margin: 0.4rem 0 1.4rem; }
-.sm-more-facets > summary {
-  cursor: pointer; font-family: var(--sm-sans); font-size: 0.7rem;
-  letter-spacing: 0.11em; text-transform: uppercase; color: var(--sm-ink-faint);
-  padding: 0.35rem 0; border-top: 1px solid var(--sm-rule-soft);
-}
-.sm-more-facets > summary:hover { color: var(--sm-accent); }
-.sm-more-facets > summary span { font-size: 0.78em; opacity: 0.8; }
-.sm-more-facets[open] > summary { margin-bottom: 0.8rem; }
-
 .sm-param-list { list-style: none; padding: 0; margin: 0.6rem 0 0;
                  display: flex; flex-direction: column; gap: 0.35rem; }
-.sm-param-list code { font-family: var(--sm-mono); font-size: 0.8rem;
+.sm-param-list code { font-family: var(--sm-mono); font-size: var(--sm-text-sm);
                       background: var(--sm-paper-sunk); padding: 0.2em 0.5em;
                       border-radius: 3px; }
 /* While collapsed the badge is a LINK to the whole run, so the obvious click
@@ -511,7 +570,7 @@ a.sm-takes:hover { background: var(--sm-accent); }
 }
 .sm-tile:hover .sm-takenav, .sm-takenav:focus-within { opacity: 1; }
 .sm-takenav button {
-  font-family: var(--sm-sans); font-size: 0.8rem; line-height: 1;
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); line-height: 1;
   width: 1.4rem; height: 1.4rem; padding: 0; cursor: pointer;
   border: 0; border-radius: 999px; color: #fff;
   background: rgba(20, 18, 15, 0.78);
@@ -534,7 +593,9 @@ a.sm-takes:hover { background: var(--sm-accent); }
 }
 .sm-hero-frame { display: block; flex: 0 1 auto; max-width: 68%; min-width: 0; }
 .sm-hero img {
-  display: block; max-height: 62vh; max-width: 100%;
+  /* 55vh, down from 62vh: a portrait pick stood ~1000px tall on a laptop and
+     pushed every other picture below the fold. */
+  display: block; max-height: 55vh; max-width: 100%;
   width: auto; height: auto;
   border-radius: 2px; cursor: zoom-in;
 }
@@ -549,23 +610,23 @@ a.sm-takes:hover { background: var(--sm-accent); }
 .sm-hero-close {
   position: absolute; top: 0; right: 0; z-index: 1;
   width: 1.7rem; height: 1.7rem; padding: 0; line-height: 1;
-  font-size: 1.1rem; cursor: pointer; border-radius: 999px;
+  font-size: var(--sm-text-lg); cursor: pointer; border-radius: 999px;
   background: none; border: 1px solid var(--sm-rule); color: var(--sm-ink-faint);
 }
 .sm-hero-close:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
 
 .sm-hero-kicker {
-  margin: 0 0 0.5rem; font-size: 0.66rem; letter-spacing: 0.12em;
+  margin: 0 0 0.5rem; font-size: var(--sm-text-xs); letter-spacing: var(--sm-track-wide);
   text-transform: uppercase; color: var(--sm-accent);
 }
 .sm-hero-prompt {
-  margin: 0 0 0.9rem; font-size: 0.78rem; line-height: 1.55;
+  margin: 0 0 0.9rem; font-size: var(--sm-text-sm); line-height: 1.55;
   color: var(--sm-ink-soft);
 }
 .sm-hero-pills, .sm-hero-nav { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .sm-hero-nav { margin-top: 0.9rem; }
 .sm-hero-pill, .sm-hero-all, .sm-hero-again {
-  font: inherit; font-size: 0.72rem; letter-spacing: 0.04em;
+  font: inherit; font-size: var(--sm-text-xs); letter-spacing: var(--sm-track-ui);
   padding: 0.24rem 0.64rem; border-radius: 999px; background: none;
   cursor: pointer; border: 1px solid var(--sm-rule); color: var(--sm-ink-soft);
 }
@@ -580,7 +641,7 @@ a.sm-takes:hover { background: var(--sm-accent); }
 }
 
 .sm-curate-off {
-  font-family: var(--sm-sans); font-size: 0.78rem; margin: 0.2rem 0 1rem;
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); margin: 0.2rem 0 1rem;
   padding: 0.5rem 0.7rem; border-left: 3px solid var(--sm-accent);
   background: rgba(0, 0, 0, 0.04); color: var(--sm-ink-soft);
 }
@@ -611,7 +672,7 @@ a.sm-takes:hover { background: var(--sm-accent); }
 .sm-lightbox.is-zoomed .sm-lb-fig figcaption { display: none; }
 .sm-lightbox.is-zoomed .sm-lb-prev,
 .sm-lightbox.is-zoomed .sm-lb-next { opacity: 0.25; }
-.sm-lb-fig figcaption { font-family: var(--sm-sans); font-size: 0.8rem;
+.sm-lb-fig figcaption { font-family: var(--sm-sans); font-size: var(--sm-text-sm);
                         line-height: 1.5; color: #b9b2a3; max-width: 46rem;
                         margin: 0 auto; text-align: center;
                         max-height: 8em; overflow-y: auto; }
@@ -623,21 +684,42 @@ a.sm-takes:hover { background: var(--sm-accent); }
 .sm-lb-close { position: absolute; top: 0.6rem; right: 1rem; font-size: 2rem; }
 
 .sm-image-full { margin: 0 0 1.5rem; }
-.sm-image-full img { width: 100%; height: auto; border-radius: 2px; }
+/* A series or image page title: the first clause of a prompt, which is
+   longer than an essay's title and sits a step smaller. */
+.sm-title-series { font-size: clamp(1.5rem, 3.4vw, 1.9rem); }
+.sm-image-nav { margin: 2rem 0 0; }
+/* The facts about a picture, as a labelled list. */
+.sm-params { margin: 1.4rem 0 0; font-family: var(--sm-sans); font-size: var(--sm-text-sm);
+             display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; }
+.sm-params dt { color: var(--sm-ink-faint); text-transform: uppercase;
+                letter-spacing: var(--sm-track-label); font-size: var(--sm-text-xs); padding-top: 0.15em; }
+.sm-params dd { margin: 0; color: var(--sm-ink-soft); }
+.sm-params dd + dd { grid-column: 2; }
+.sm-params code { font-family: var(--sm-mono); font-size: var(--sm-text-sm);
+                  background: var(--sm-paper-sunk); padding: 0.12em 0.4em; border-radius: 3px; }
+/* NEVER LARGER THAN THE FILE. `width: 100%` stretched 133 images that are
+   512px on a side to the 688px measure, which on a 2x display is a quarter of
+   the pixels the frame has -- the "blurry site" the publish floor exists to
+   prevent, reintroduced on the one page that shows the picture big. */
+.sm-image-full img { width: auto; max-width: 100%; height: auto;
+                     margin-inline: auto; border-radius: 2px; }
+/* THE PROMPT IS THE CAPTION. It was set in the monospace face inside a sunk
+   box, which reads as a terminal transcript; it is the words the picture
+   was made from, and it reads in the serif like the rest of the site. */
 .sm-prompt {
-  font-family: var(--sm-mono); font-size: 0.86rem; line-height: 1.6;
-  background: var(--sm-paper-sunk); border-left: 2px solid var(--sm-rule);
-  padding: 0.9rem 1.1rem; color: var(--sm-ink-soft); white-space: pre-wrap;
+  font-family: var(--sm-serif); font-size: 1.05rem; line-height: 1.55;
+  border-left: 2px solid var(--sm-rule); padding: 0.1rem 0 0.1rem 1.1rem;
+  margin: 0 0 1rem; color: var(--sm-ink-soft); white-space: pre-wrap;
 }
 
 @media print {
   /* The filter header and the lightbox are screen furniture; printing the
      gallery should print the pictures. `.sm-panel` was the old sidebar. */
-  .sm-gallery-head, .sm-lightbox, .sm-hero-nav { display: none; }
+  .sm-gallery-head, .sm-lightbox, .sm-hero-nav, .sm-hero-close { display: none; }
   .sm-grid { grid-template-columns: repeat(2, 1fr); }
 }
 pre {
-  font-family: var(--sm-mono); font-size: 0.84rem; line-height: 1.5;
+  font-family: var(--sm-mono); font-size: var(--sm-text-sm); line-height: 1.5;
   background: var(--sm-paper-sunk); border: 1px solid var(--sm-rule-soft);
   border-radius: 3px; padding: 0.9rem 1rem; overflow-x: auto;
 }
@@ -912,7 +994,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     --sm-rule: #bbb; --sm-rule-soft: #ddd; --sm-accent: #000; --sm-depart: #000;
   }
   body { font-size: 11pt; }
-  .sm-head, .sm-foot, .sm-nav, .sm-anchor { display: none; }
+  .sm-head, .sm-foot, .sm-nav, .sm-anchor, .sm-skip, .sm-strip,
+  .sm-read-next, .sm-byline, .sm-pills, .sm-depart-card, .sm-doors { display: none; }
   .sm-trim, .sm-wide { max-width: none; padding: 0; }
   a { color: inherit; text-decoration: none; }
   /* A printed page cannot be clicked, so an external link must say where it

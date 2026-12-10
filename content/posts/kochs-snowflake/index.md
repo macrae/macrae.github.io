@@ -24,7 +24,7 @@ Honestly, it’s easier to draw than describe.
 
 Below are the first six iterations of Koch’s snowflake. Assuming a side length of 1, you can see the area, $A_{n}$, and the perimeter, $P_{n}$, as the number of iterations, $n$, increases.
 
-<video controls="" src="media/koch-snowflake-1-3.mp4"></video>
+<video controls="" poster="media/koch-snowflake-1-3-poster.webp" src="media/koch-snowflake-1-3.mp4"></video>
 
 $n = 1$
 
@@ -32,7 +32,7 @@ $A_{1} = 0.577$
 
 $P_{1} =  3.000$
 
-<video controls="" src="media/koch-snowflake-2-2.mp4"></video>
+<video controls="" poster="media/koch-snowflake-2-2-poster.webp" src="media/koch-snowflake-2-2.mp4"></video>
 
 $n = 2$
 
@@ -40,7 +40,7 @@ $A_{2} = 0.642$
 
 $P_{2} = 4.000$
 
-<video controls="" src="media/koch-snowflake-3-1.mp4"></video>
+<video controls="" poster="media/koch-snowflake-3-1-poster.webp" src="media/koch-snowflake-3-1.mp4"></video>
 
 $n = 3$
 
@@ -48,7 +48,7 @@ $A_{3} = 0.670$
 
 $P_{3} = 5.333$
 
-<video controls="" src="media/koch-snowflake-4-1.mp4"></video>
+<video controls="" poster="media/koch-snowflake-4-1-poster.webp" src="media/koch-snowflake-4-1.mp4"></video>
 
 $n = 4$
 
@@ -56,7 +56,7 @@ $A_{4} = 0.683$
 
 $P_{4} = 7.111$
 
-<video controls="" src="media/koch-snowflake-5-1.mp4"></video>
+<video controls="" poster="media/koch-snowflake-5-1-poster.webp" src="media/koch-snowflake-5-1.mp4"></video>
 
 $n = 5$
 
@@ -64,7 +64,7 @@ $A_{5} = 0.688$
 
 $P_{5} = 9.481$
 
-<video controls="" src="media/koch-snowflake-6-1.mp4"></video>
+<video controls="" poster="media/koch-snowflake-6-1-poster.webp" src="media/koch-snowflake-6-1.mp4"></video>
 
 $n = 6$
 
@@ -94,7 +94,7 @@ The next iteration of the fractal is equal to $A_{0}$ plus the incremental area 
 
 ---
 
-![](media/S1area.webp)
+![The area added at the first iteration of the snowflake](media/S1area.webp)
 
 ---
 
@@ -108,7 +108,7 @@ Continuing to recursively calculate the area of Koch’s Snowflake in this manne
 
 ---
 
-![](media/S2area.webp)
+![The area added at the second iteration of the snowflake](media/S2area.webp)
 
 ---
 
@@ -126,7 +126,7 @@ $A_{n} = s^2 \frac{\sqrt{3}}{4} (1 + \sum_{i=1}^{n} \frac{(3(4^{i-1}))}{9^i})$
 
 So what happens to $A_{n}$ as $n$ approaches infinity? To answer this question we need to know about geometric series and their properties.
 
-#### Aside: Geometric Series
+### Aside: Geometric Series
 
 A geometric series is a series of the form $S_{\infty} = \sum_{n=1}^{\infty} ar^n$, which expands to:
 
@@ -214,7 +214,7 @@ $3 \cdot \lim_{n\to\infty} (\frac{4}{3})^n$
 
 Note that we can pull the constant out of the limit, and so we are really only interested in what $(\frac{4}{3})^n$ does as  $n$ approaches infinity. To answer this, we will need to know about Cauchy sequences and their properties.
 
-#### Aside: Cauchy Sequences
+### Aside: Cauchy Sequences
 
 A sequence is Cauchy if we can always find two points that are arbitrarily close. It’s just another way of defining a convergent sequence, and in fact, a sequence is Cauchy _if and only if_it converges to some $r \in \mathbb{R}$.
 

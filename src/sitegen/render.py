@@ -240,7 +240,7 @@ def _doors(corpus, include_unpublished=False):
          "Things built far enough to be used rather than described."),
         ("gallery", "Gallery",
          f"{len(images)} {'image' if len(images) == 1 else 'images'}",
-         f"{prompts} prompts, grouped into themes by their own text."),
+         f"{prompts} pictures with their variations, grouped by theme."),
     ]
     cards = "".join(
         f'<a class="sm-door" href="{esc(spec.url_for(kind))}">'
@@ -249,6 +249,45 @@ def _doors(corpus, include_unpublished=False):
         f'<span class="sm-door-blurb">{esc(blurb)}</span></a>'
         for kind, label, count, blurb in doors)
     return f'<nav class="sm-doors" aria-label="Sections">{cards}</nav>'
+
+
+STRIP_SIZE = 6
+
+
+def strip_pick(images, size=STRIP_SIZE):
+    """Six pictures for the landing page, chosen so the build stays the same.
+
+    One per theme, the biggest themes first, the newest picture of each. A
+    random pick would be more fun and would break the byte-identical rebuild
+    the moment CI ran it twice (`notes/PLAN.md` said as much); this rotates
+    only when the gallery itself changes, which is when it should.
+    """
+    by_theme = {}
+    for i in images:                       # images arrive newest first
+        t = i.get("theme")
+        if not t or t == "unsorted":
+            continue
+        by_theme.setdefault(t, []).append(i)
+    biggest = sorted(by_theme, key=lambda t: (-len(by_theme[t]), t))
+    return [by_theme[t][0] for t in biggest[:size]]
+
+
+def _strip(corpus, include_unpublished=False):
+    """The gallery, shown rather than counted: a row of pictures under the
+    doors, each a link to its own page."""
+    picks = strip_pick(gallery.load(include_unpublished))
+    if len(picks) < 3:
+        return ""
+    labels = gallery.theme_labels()
+    tiles = "".join(
+        f'<a class="sm-strip-tile" href="{esc(spec.url_for("image", slug=gallery.slug_for(i)))}" '
+        f'title="{esc(gallery.theme_label(i["theme"], labels))}">'
+        f'<img src="{esc("/gallery/images/" + i["thumb"])}" '
+        f'alt="{esc(i.get("title") or gallery.clause(i.get("prompt") or "", 100))}" '
+        f'width="{i["width"]}" height="{i["height"]}" loading="lazy" decoding="async">'
+        f'</a>'
+        for i in picks)
+    return f'<div class="sm-strip" aria-label="From the gallery">{tiles}</div>'
 
 
 def _commas(items):
@@ -266,8 +305,17 @@ def render_home(corpus, include_unpublished=False):
     # the default section and left the Gallery reachable only through the nav.
     # Now: who this is, then three equal doors, then what is newest.
     intro = _fragment_html(corpus, "home") if "home" in corpus.fragments else ""
-    body = [f'<div class="sm-prose sm-intro">{intro}</div>' if intro else ""]
+    # THE PAGE HAS A NAME AND A ONE-LINE ANSWER. It had no h1 at all, and the
+    # first screen never said what Sean does: that sentence lived in the byline
+    # under every essay and nowhere a visitor lands. The standfirst is read off
+    # the About page, like the byline, so it exists once.
+    standfirst = (corpus.about.meta.get("standfirst") if corpus.about else None)
+    body = [f'<h1 class="sm-title sm-home-title">{esc(spec.AUTHOR)}</h1>']
+    if standfirst:
+        body.append(f'<p class="sm-dateline sm-standfirst">{esc(standfirst)}</p>')
+    body.append(f'<div class="sm-prose sm-intro">{intro}</div>' if intro else "")
     body.append(_doors(corpus, include_unpublished))
+    body.append(_strip(corpus, include_unpublished))
 
     # ONLY IF THE FRAGMENT DECLARES. `_disclosure` renders the strongest claim
     # on the site when it finds nothing, which is right for a page that must
@@ -333,14 +381,36 @@ def render_category_index(corpus, category):
 
 def render_tag_index(corpus, tag):
     entries = corpus.by_tag().get(tag, ())
-    body = (f'<h1 class="sm-title">{esc(tag)}</h1>'
+    # The h1 and the <title> agreed on nothing: "comics" on the page and
+    # "Tagged comics" in the tab. One phrase, both places.
+    title = f"Tagged {tag}"
+    body = (f'<h1 class="sm-title">{esc(title)}</h1>'
             f'<p class="sm-dateline">{len(entries)} '
             f'{"post" if len(entries) == 1 else "posts"} &middot; '
+            f'<a href="{esc(spec.url_for("tags"))}">all tags</a> &middot; '
             f'<a href="{esc(spec.url_for("writing"))}">all writing</a></p>'
             + _entry_list(entries))
-    return chrome.page(title=f"Tagged {tag}", body=body, current="writing",
+    return chrome.page(title=title, body=body, current="writing",
                        description=f"Posts tagged {tag}.",
                        url=spec.url_for("tag", tag=tag))
+
+
+def render_tags_index(corpus):
+    """Every tag with its count. Fourteen of fifteen tags hold one post, so
+    the page is small; it exists because /tags/ was a 404 one level above
+    fifteen pages that were there."""
+    tags = corpus.by_tag()
+    pills = "".join(
+        f'<li><a href="{esc(spec.url_for("tag", tag=t))}">{esc(t)} ({len(v)})</a></li>'
+        for t, v in sorted(tags.items(), key=lambda kv: (-len(kv[1]), kv[0])))
+    body = (f'<h1 class="sm-title">Tags</h1>'
+            f'<p class="sm-dateline">{len(tags)} tags &middot; '
+            f'<a href="{esc(spec.url_for("writing"))}">all writing</a></p>'
+            + (f'<ul class="sm-pills">{pills}</ul>' if pills else
+               '<p class="sm-meta">Nothing tagged yet.</p>'))
+    return chrome.page(title="Tags", body=body, current="writing",
+                       description="Every tag on the site, with its posts.",
+                       url=spec.url_for("tags"))
 
 
 def render_projects(corpus):
@@ -374,6 +444,7 @@ def render_404(corpus):
     body = ('<h1 class="sm-title">Not found</h1>'
             '<p class="sm-lede">There is nothing at this address.</p>'
             f'<p><a href="{esc(spec.url_for("writing"))}">All writing</a> '
+            f'&middot; <a href="{esc(spec.url_for("gallery"))}">Gallery</a> '
             f'&middot; <a href="{esc(spec.url_for("home"))}">Home</a></p>')
     return chrome.page(title="Not found", body=body, url=spec.url_for("notfound"),
                        noindex=True)

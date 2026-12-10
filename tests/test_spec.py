@@ -111,10 +111,10 @@ def test_the_mana_map_hand_off_is_absolute_and_cross_origin():
     assert not spec.MANAMAP_URL.startswith(spec.SITE_URL), (
         "the hand-off must leave this origin; a same-origin URL means the path "
         "is expected to resolve inside docs/, and nothing puts it there")
-    kinds = {key: kind for key, _, kind, _ in spec.NAV}
-    assert kinds["mana-map"] == "external"
-    targets = {key: target for key, _, _, target in spec.NAV}
-    assert targets["mana-map"] == spec.MANAMAP_URL
+    # The hand-off left the nav in the October 2026 audit (the only coloured
+    # item in the row was the way out of the site). It lives on the landing
+    # page card and the project page, both held to this constant elsewhere.
+    assert "mana-map" not in {key for key, _, _, _ in spec.NAV}
 
 
 def test_every_top_level_output_path_is_a_reserved_slug():

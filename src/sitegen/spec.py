@@ -31,6 +31,11 @@ TAGLINE = "Data science, mathematics, and things I have been thinking about."
 COPYRIGHT_FROM = 2020
 COPYRIGHT_TO = 2026
 
+# Code MIT, content CC BY 4.0, with the carve-outs written in the file itself.
+# The footer links the FILE, not the license deed, because the carve-outs (the
+# comic-book scans are not Sean's to license) are part of the answer.
+LICENSE_URL = "https://github.com/macrae/macrae.github.io/blob/main/LICENSE"
+
 FEED_LIMIT = 20
 MEASURE = "46rem"
 
@@ -48,15 +53,18 @@ MEASURE = "46rem"
 # page's copy of it to this constant.
 MANAMAP_URL = "https://manamap.seanmacrae.com/"
 
-# Order is position. `appendix` renders after a divider in a quieter weight.
-# `external` is a DEPARTURE — it leaves this site entirely, and is styled to
-# say so rather than pretending to be internal navigation.
+# Order is position. An `external` entry is a DEPARTURE — it leaves this site
+# entirely, and is styled to say so rather than pretending to be internal
+# navigation. The nav carries none at present: Mana Map sat here for a year
+# as the only coloured item in the row, so the loudest thing in the site's
+# navigation was the way out of it, and on a phone it wrapped onto a second
+# line alone. It is reached from the Projects page and the card on the
+# landing page, which is enough routes to a different site.
 NAV = (
     ("writing",  "Writing",  "internal", "writing"),
     ("projects", "Projects", "internal", "projects"),
     ("gallery",  "Gallery",  "internal", "gallery"),
     ("about",    "About",    "internal", "about"),
-    ("mana-map", "Mana Map", "external", MANAMAP_URL),
 )
 
 # ---------------------------------------------------------------- page kinds
@@ -70,6 +78,9 @@ PAGE_KINDS = (
     ("writing",    "writing/index.html",               "generated"),
     ("category",   "writing/{category}/index.html",    "generated"),
     ("tag",        "tags/{tag}/index.html",            "generated"),
+    # /tags/ had no page: the Worker answered 404 one level above fifteen
+    # pages that existed, and nothing anywhere listed the tags.
+    ("tags",       "tags/index.html",                  "generated"),
     ("projects",   "projects/index.html",              "generated"),
     # The gallery is GENERATED from content/gallery/index.json, which is
     # itself half authored: the ingest tool fills in facts (dimensions,
@@ -98,20 +109,22 @@ GENERATED_KINDS = frozenset(k for k, _, s in PAGE_KINDS if s == "generated")
 
 # Files the build writes but must never prune, because nothing generates them
 # on a normal pass and deleting them takes the site down.
-PINNED = ("CNAME", ".nojekyll")
-
-CNAME = "seanmacrae.com"
-
-# THE CUTOVER SWITCH, and it is a switch rather than a chore for one reason:
-# committing a CNAME file is what TELLS GitHub the custom domain is live, and
-# from that moment https://macrae.github.io/ stops serving this site and
-# redirects to https://seanmacrae.com/ instead. While DNS still points at
-# Bluehost that redirect lands on the old WordPress site, so shipping the
-# CNAME early does not just fail to help -- it takes the preview down.
 #
-# Flip this to True as step 2 of the cutover, AFTER the DNS records point at
-# GitHub Pages, and commit the CNAME file that appears.
-CUSTOM_DOMAIN_LIVE = False
+# .nojekyll is for the GitHub Pages MIRROR at macrae.github.io, which serves
+# this same docs/ tree from main. Cloudflare ignores it.
+PINNED = (".nojekyll",)
+
+# THERE IS NO CNAME FILE, AND THERE MUST NEVER BE ONE. seanmacrae.com is
+# served by Cloudflare (wrangler.toml), not by GitHub Pages. A CNAME in docs/
+# would tell GitHub the opposite: macrae.github.io would start redirecting to
+# seanmacrae.com, and so would every project site under the account
+# (macrae.github.io/<repo>/ -> seanmacrae.com/<repo>/), where the Worker has
+# nothing to serve. The build never writes one, the prune step deletes a
+# stray one, and the validator fails on one.
+#
+# This replaced a CUSTOM_DOMAIN_LIVE switch that WROTE the CNAME at cutover --
+# correct while the plan was to point the domain at GitHub Pages, and exactly
+# wrong once the plan became Cloudflare.
 
 # ------------------------------------------------------- closed vocabularies
 
@@ -196,13 +209,13 @@ DISCLOSURE_NONE = ("Written by hand. No part of this page was machine-generated.
 # The fix is scope, not a longer list. A landing page is a composite: an authored
 # introduction, plus a rendering of other pages that each carry their own note. So
 # it claims the introduction and says where the rest is answered.
-DISCLOSURE_NONE_INTRO = ("This introduction was written by hand. Everything "
-                         "listed below carries its own note.")
+DISCLOSURE_NONE_INTRO = ("This introduction was written by hand. Each piece "
+                         "listed on this page carries its own note.")
 
 # The section on the About page every disclosure note links to. It is a heading
 # SLUG, so renaming that heading silently breaks the link on every page -- and a
 # cross-page fragment is not something the link checker can verify, because the
-# gallery's `#c:` and `#theme:` fragments are JavaScript filter keys rather than
+# gallery's `#theme=...` fragments are JavaScript filter keys rather than
 # element ids and a blanket rule would fire on all of them. A test holds this to
 # the rendered About page instead.
 DISCLOSURE_ANCHOR = "this-site-and-what-in-it-is-ai"
@@ -227,6 +240,9 @@ RESERVED_SLUGS = frozenset({
     "writing", "tags", "projects", "gallery", "about", "assets", "index", "404",
     "index.html", "404.html",
     "feed.xml", "sitemap.xml", "robots.txt", "site.css", "CNAME", ".nojekyll",
+    # The Worker redirects /feed/ (WordPress's feed URL, which subscribers
+    # still poll) to /feed.xml, so an essay here would be unreachable.
+    "feed",
 })
 
 

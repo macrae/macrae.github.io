@@ -41,6 +41,10 @@
   });
 
   var tiles = [].slice.call(grid.querySelectorAll(".sm-tile"));
+  // THE TILE IS A WRAPPER and the link is its child, so the badge and the
+  // arrows added below are the link's siblings rather than links and buttons
+  // nested inside a link -- which HTML forbids and keyboards mishandle.
+  function linkOf(tile) { return tile.querySelector(".sm-tile-link") || tile; }
   var pills = [].slice.call(document.querySelectorAll(".sm-pill"));
   var clearBtn = document.querySelector(".sm-clear");
   var activeBar = document.getElementById("sm-active");
@@ -55,7 +59,9 @@
   // grid mostly repetition. The collapsed tile stands for the whole run and
   // flips through it on hover, so nothing is hidden -- there is just no longer
   // a switch for something nobody wanted switched off.
-  var seriesMode = true;
+  // A SERIES PAGE SHOWS A RUN IN FULL and says so on the grid: collapsing
+  // it there would leave one picture on a page that exists to show seven.
+  var seriesMode = grid.dataset.allVersions !== "1";
   // NEWEST FIRST IS THE ORDER, and the SERVER renders it, so document order is
   // display order and a reader without JavaScript sees the same gallery. No
   // client-side sorting is left -- which also retires `docOrder`, the array
@@ -114,10 +120,9 @@
       var b = document.createElement("button");
       b.type = "button";
       b.textContent = pair[0];
-      b.title = pair[1] < 0 ? "Previous take" : "Next take";
+      b.title = pair[1] < 0 ? "Previous version" : "Next version";
+      b.setAttribute("aria-label", b.title);
       b.addEventListener("click", function (ev) {
-        // The tile is an <a>; without both of these a click on an arrow
-        // navigates to the image page instead of stepping.
         ev.preventDefault();
         ev.stopPropagation();
         step(tile, pair[1]);
@@ -195,7 +200,7 @@
     fadeTo(tile.querySelector("img"), "/gallery/images/" + it.t);
     // The link and the lightbox follow what is ON SCREEN. Clicking a tile
     // showing take 3 and landing on take 1 would be its own small betrayal.
-    tile.href = "/gallery/" + take.dataset.slug + "/";
+    linkOf(tile).href = "/gallery/" + take.dataset.slug + "/";
     tile.dataset.take = take.dataset.slug;
     tile.dataset.takeIndex = String(((n % run.length) + run.length) % run.length);
     var badge = tile.querySelector(".sm-takes");
@@ -207,12 +212,12 @@
     var it = bySlug[tile.dataset.slug];
     if (!it) return;
     fadeTo(tile.querySelector("img"), "/gallery/images/" + it.t);
-    tile.href = "/gallery/" + tile.dataset.slug + "/";
+    linkOf(tile).href = "/gallery/" + tile.dataset.slug + "/";
     delete tile.dataset.take;
     delete tile.dataset.takeIndex;
     var badge = tile.querySelector(".sm-takes");
     var run = runOf(tile);
-    if (badge) badge.textContent = run.length + " takes";
+    if (badge) badge.textContent = run.length + " versions";
   }
 
   function stopFlip() {
@@ -253,7 +258,9 @@
     if (countEl) {
       var head;
       if (seriesMode) {
-        head = visible.length + " prompts of " + total + " takes";
+        // Plain words. "216 prompts of 529 takes" was the archive's own
+        // vocabulary, and a visitor has no reason to know it.
+        head = visible.length + " pictures \u00b7 " + total + " with variations";
       } else {
         head = visible.length === total
           ? total + " images"
@@ -282,7 +289,7 @@
         chip.type = "button";
         chip.className = "sm-active-chip";
         chip.innerHTML = "";
-        chip.appendChild(document.createTextNode(v.replace(/-/g, " ")));
+        chip.appendChild(document.createTextNode(labelOf(g, v)));
         var x = document.createElement("span");
         x.textContent = "\u00d7";
         chip.appendChild(x);
@@ -301,6 +308,16 @@
     all.textContent = "Clear all";
     all.addEventListener("click", clearAll);
     activeBar.appendChild(all);
+  }
+
+  /** What a value is called on its pill: a theme's label, or the value. */
+  function labelOf(group, value) {
+    for (var i = 0; i < pills.length; i++) {
+      if (pills[i].dataset.group === group && pills[i].dataset.value === value) {
+        return pills[i].firstChild.textContent;
+      }
+    }
+    return value.replace(/-/g, " ");
   }
 
   function clearAll() {
@@ -339,6 +356,9 @@
       var g = pill.dataset.group, v = pill.dataset.value;
       var on = (selected[g] || []).indexOf(v) !== -1;
       pill.classList.toggle("is-on", on);
+      // Upgraded from a link to a toggle, so say so to assistive tech too.
+      pill.setAttribute("role", "button");
+      pill.setAttribute("aria-pressed", on ? "true" : "false");
       var n = availability(g, v);
       // Dim rather than remove: a facet that vanishes makes the collection
       // feel smaller than it is.
@@ -355,8 +375,8 @@
       if (seriesMode && n > 1 && it) {
         var badge = badgeFor(tile);
         badge.href = "/gallery/series/" + it.rs + "/";
-        badge.title = "See all " + n + " takes of this prompt";
-        badge.textContent = n + " takes";
+        badge.title = "See all " + n + " versions of this prompt";
+        badge.textContent = n + " versions";
         badge.hidden = false;
         arrowsFor(tile).hidden = false;
         if (!tile.dataset.flipWired) {
@@ -453,6 +473,23 @@
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;   // let a new tab work
       ev.preventDefault();
       var at = visible.indexOf(tile);
+      if (at === -1) {
+        // THE PICK IS DRAWN FROM EVERY TAKE, and the grid shows one tile per
+        // prompt -- so most picks are collapsed under a sibling and are not
+        // in `visible` at all. The click then did nothing, silently, for
+        // roughly three picks in five. Step the sibling to this take first,
+        // the way the arrows do, and open that.
+        var run = runOf(tile);
+        for (var i = 0; i < run.length && at === -1; i++) {
+          var k = visible.indexOf(run[i]);
+          if (k !== -1) {
+            if (flipTimer) { clearInterval(flipTimer); flipTimer = null; }
+            flipped = run[i];
+            showTake(run[i], run, run.indexOf(tile));
+            at = k;
+          }
+        }
+      }
       if (at !== -1) show(at);
     });
     box.appendChild(frame);
@@ -462,7 +499,7 @@
 
     var kicker = document.createElement("p");
     kicker.className = "sm-hero-kicker";
-    kicker.textContent = "One at random from " + tiles.length;
+    kicker.textContent = "One of " + tiles.length + ", at random";
     // `tiles.length` is every take; the grid shows one per prompt.
     side.appendChild(kicker);
 
@@ -485,8 +522,10 @@
       var b = document.createElement("button");
       b.type = "button";
       b.className = "sm-hero-pill" + (kind ? " is-" + kind : "");
-      b.textContent = value.replace(/-/g, " ");
-      b.title = "Show everything in " + value.replace(/-/g, " ");
+      var text = (group === "theme" && tile.dataset.themeLabel)
+        ? tile.dataset.themeLabel : labelOf(group, value);
+      b.textContent = text;
+      b.title = "Show everything in " + text;
       b.addEventListener("click", function () {
         selected = {};
         selected[group] = [value];
@@ -615,9 +654,12 @@
   var timer = null;
   var fig = box.querySelector(".sm-lb-fig");
   var zoomed = false;
+  var opener = null;              // where focus returns when the box closes
+  var closeBtn = box.querySelector(".sm-lb-close");
 
   function show(i) {
     if (!visible.length) return;
+    if (box.hidden) opener = document.activeElement;
     at = (i + visible.length) % visible.length;
     // `data-take` is set while a run is being flipped through: open the take
     // the reader is looking at, not the one the tile collapsed to.
@@ -640,8 +682,10 @@
     img.alt = it.a || it.p.slice(0, 120);
     cap.textContent = it.a ? it.a + " — " + it.p : it.p;
     setZoom(false);
+    var wasHidden = box.hidden;
     box.hidden = false;
     document.body.style.overflow = "hidden";
+    if (wasHidden) closeBtn.focus();
   }
 
   /**
@@ -690,12 +734,13 @@
     box.hidden = true;
     document.body.style.overflow = "";
     stop();
+    if (opener && opener.focus) opener.focus();
+    opener = null;
   }
 
   tiles.forEach(function (tile) {
-    tile.addEventListener("click", function (ev) {
+    linkOf(tile).addEventListener("click", function (ev) {
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
-      if (ev.target.closest(".sm-takes, .sm-archive")) return;
       ev.preventDefault();
       show(visible.indexOf(tile));
     });
@@ -711,7 +756,7 @@
     if (zoomed) setZoom(false);
   });
 
-  box.querySelector(".sm-lb-close").addEventListener("click", close);
+  closeBtn.addEventListener("click", close);
   box.querySelector(".sm-lb-next").addEventListener("click", function () { stop(); show(at + 1); });
   box.querySelector(".sm-lb-prev").addEventListener("click", function () { stop(); show(at - 1); });
   box.addEventListener("click", function (ev) { if (ev.target === box) close(); });
@@ -727,6 +772,15 @@
       // Escape backs out one level: magnified, then the lightbox itself.
       if (zoomed) setZoom(false);
       else close();
+    }
+    else if (ev.key === "Tab") {
+      // A modal keeps focus: Tab cycles its own three buttons.
+      var stops = [].slice.call(box.querySelectorAll("button"));
+      var i = stops.indexOf(document.activeElement);
+      var next = ev.shiftKey ? (i <= 0 ? stops.length - 1 : i - 1)
+                             : (i === -1 || i === stops.length - 1 ? 0 : i + 1);
+      stops[next].focus();
+      ev.preventDefault();
     }
     else if (ev.key === "ArrowRight") { stop(); show(at + 1); }
     else if (ev.key === "ArrowLeft") { stop(); show(at - 1); }

@@ -8,8 +8,12 @@ selects with the same facets the gallery filters on, so what you see in
     python tools/gallery_publish.py --subject goosebumps --year 2023
     python tools/gallery_publish.py --id 8349beae-560-1 --id 841245a4-25e-0
     python tools/gallery_publish.py --subject horror --status archived
+    python tools/gallery_publish.py --from staged --dry-run
 
-FILTERS COMBINE WITH AND, like the gallery panel across groups. --dry-run is
+FILTERS COMBINE WITH AND, like the gallery panel across groups. `--from` is
+the one filter on the CURRENT status, and the only way to say "everything I
+kept": the facets cannot, because the one facet every image shares is the
+collection, and selecting on it would un-archive the 1,872 curated out. --dry-run is
 the default posture worth taking on a set this size: it prints what would
 change and touches nothing.
 
@@ -35,10 +39,35 @@ from sitegen import facets                                        # noqa: E402
 from gallery_ingest import INDEX, generate_full_sizes             # noqa: E402
 
 
+def select(images, wanted, ids=(), from_status=None):
+    """The images the filters pick out, in index order.
+
+    `ids` wins outright when given. Otherwise AND across facet groups, OR
+    within one -- the same semantics the gallery panel uses -- and then
+    `from_status`, which narrows to images CURRENTLY in that status.
+    """
+    matched = []
+    for img in images:
+        if ids:
+            if img["id"] in ids:
+                matched.append(img)
+            continue
+        if from_status and img.get("status") != from_status:
+            continue
+        f = facets.for_image(img)
+        if all(any(v in f.get(group, []) for v in values)
+               for group, values in wanted.items()):
+            matched.append(img)
+    return matched
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--status", default="published",
                     choices=("published", "staged", "archived"))
+    ap.add_argument("--from", dest="from_status",
+                    choices=("published", "staged", "archived"),
+                    help="only images currently in this status")
     ap.add_argument("--id", action="append", default=[], help="exact image id")
     ap.add_argument("--collection")
     ap.add_argument("--year")
@@ -51,6 +80,9 @@ def main():
     ap.add_argument("--limit", type=int, help="take only the first N matches")
     ap.add_argument("--allow-low-res", action="store_true",
                     help=f"publish below {MIN_PUBLISH_EDGE}px anyway")
+    ap.add_argument("--skip-low-res", action="store_true",
+                    help=f"leave images below {MIN_PUBLISH_EDGE}px as they are "
+                         "and publish the rest")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -66,20 +98,10 @@ def main():
         ("condition", args.condition),
     ) if v}
 
-    if not wanted and not args.id:
-        ap.error("give at least one filter or --id, or everything matches")
+    if not wanted and not args.id and not args.from_status:
+        ap.error("give at least one filter, --from or --id, or everything matches")
 
-    matched = []
-    for img in images:
-        if args.id:
-            if img["id"] in args.id:
-                matched.append(img)
-            continue
-        f = facets.for_image(img)
-        # AND across groups, OR within one -- the same semantics the panel uses.
-        if all(any(v in f.get(group, []) for v in values)
-               for group, values in wanted.items()):
-            matched.append(img)
+    matched = select(images, wanted, ids=set(args.id), from_status=args.from_status)
 
     if args.limit:
         matched = matched[:args.limit]
@@ -96,6 +118,11 @@ def main():
     if args.status == "published" and not args.allow_low_res:
         low = [i for i in changing
                if min(i.get("width") or 0, i.get("height") or 0) < MIN_PUBLISH_EDGE]
+        if low and args.skip_low_res:
+            print(f"skipping {len(low)} under {MIN_PUBLISH_EDGE}px; they keep "
+                  f"their current status")
+            changing = [i for i in changing if i not in low]
+            low = []
         if low:
             print(f"\nREFUSED: {len(low)} of {len(changing)} are under "
                   f"{MIN_PUBLISH_EDGE}px on their short edge:")

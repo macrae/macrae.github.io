@@ -1,14 +1,18 @@
 # CLAUDE.md — seanmacrae.com
 
 **A hand-built static site replacing a WordPress install**, plus a gallery of
-~2,400 Midjourney images with embedding-clustered themes, and Mana Map bolted
-on as a wing. Python 3.12, no framework, no runtime backend for the site
-itself. `content/` is the source; `docs/` is the rendered output and is
-**committed** — pushing is deploying.
+~2,400 Midjourney images with embedding-clustered themes. Python 3.12, no
+framework. `content/` is the source; `docs/` is the rendered output and is
+**committed** — pushing to `main` is deploying, to Cloudflare (the domain) and
+GitHub Pages (`macrae.github.io`, a mirror). A small Worker in `worker/` sits in
+front of the static files. Mana Map is a separate repo at its own subdomain;
+this site only links to it. Open source: MIT code, CC BY 4.0 content
+(`LICENSE`).
 
 The domain is the point: `seanmacrae.com` stays, Bluehost goes.
-**As of the last commit the domain STILL SERVES WORDPRESS** — everything here
-is reachable only at `macrae.github.io` until the DNS cutover (see DEPLOY.md).
+**Until the cutover in `DEPLOY.md` is done, the domain STILL SERVES
+WORDPRESS** — this site is reachable only at `macrae.github.io`. Check with
+`dig +short NS seanmacrae.com` before assuming either way.
 
 ## Layout
 
@@ -16,7 +20,9 @@ is reachable only at `macrae.github.io` until the DNS cutover (see DEPLOY.md).
 content/              THE SOURCE. Authored markdown + the gallery's data.
   posts/<slug>/index.md + media/     12 essays migrated from WordPress
   projects/<slug>/index.md
-  assets/gallery.js   the only JavaScript on the site
+  pages/about/index.md
+  fragments/home.md   the landing page's own words (see spec.py on fragments)
+  assets/gallery.js   the only client-side JavaScript on the site
   gallery/
     index.json        EVERY image: id, file, thumb, w/h, prompt, job_id,
                       parameters, status, theme, order, tags, collection, date
@@ -25,9 +31,9 @@ content/              THE SOURCE. Authored markdown + the gallery's data.
     themes-auto.json  GENERATED naming brief + what each fit saw
     images/           webp thumbnails (720px wide) + published full sizes
 docs/                 THE RENDERED SITE, committed. `make site` writes it.
-src/sitegen/          the renderer (3,200 lines, stdlib + markdown-it-py)
+src/sitegen/          the renderer (~3,700 lines, stdlib + markdown-it-py)
   spec.py             ALL constants: URLs, nav, page kinds, categories, tags,
-                      statuses, reserved slugs, CUSTOM_DOMAIN_LIVE
+                      statuses, disclosures, reserved slugs, LICENSE_URL
   build.py            plan -> write -> prune. The prune step is the gate.
   content.py          load authored markdown into a corpus
   frontmatter.py      hand-written parser (no PyYAML)
@@ -44,13 +50,22 @@ tools/                HAND-RUN. None of these are part of `make site`.
   gallery_index.py    merge-safe writes to index.json
   gallery_publish.py  bulk status changes by facet
   curate.py           local server: the X button that archives an image
+worker/               the Cloudflare Worker in front of docs/ (JavaScript)
+  src/index.js        routing, directory indexes, 404 status, the few 301s
+  src/admin.js, access.js   /admin: browser edits -> GitHub API, behind Access
+  src/api.js, ../schema.sql /api: read-only D1. Nothing calls it yet.
+wrangler.toml         Cloudflare config: custom domains, assets = docs/, D1
 migrate/              One-shot WordPress capture. NETWORKED; never in CI.
   fetch_wp.py         the ONLY module that touches the network
   convert.py          reads archive/, never the network
+  media.py            archive/media-original -> optimised post media
+  review.py           side-by-side review page for the migrated posts
   MIGRATION.md        what was found, decided, and where the archive lives
-archive/              GITIGNORED. The capture + the embedding cache.
+archive/              GITIGNORED, ~2.8 GB. The capture, the Midjourney
+                      originals, the embedding cache. The only copy.
 notes/                the long-form record; read the one that covers your work
-tests/                112 tests, pytest
+tests/                pytest; `make test`
+.github/workflows/site.yml   the gate, the Cloudflare deploy, weekly link check
 ```
 
 ## Commands
@@ -62,13 +77,14 @@ make validate         # check the rendered tree
 make test             # the suite
 make check            # site + validate + test. Run before pushing.
 make preview          # EVERYTHING incl. staged, to preview/. Never deployed.
-make serve            # serve docs/
+make serve            # serve docs/ with a plain file server
+make dev              # serve docs/ through the real Worker (wrangler dev)
 
 .venv/bin/python tools/curate.py 8091     # the curation UI. USE THIS PORT.
 make themes           # re-cluster from prompt embeddings (hand-run)
 make themes-report    # how on-topic each theme is. Run BEFORE and AFTER.
 make thumbs           # rewrite every thumbnail at the current THUMB_WIDTH
-make deploy           # Cloudflare (needs `npx wrangler login`)
+make deploy           # Cloudflare (needs `npx wrangler login`); CI does this on push
 ```
 
 **Curate on port 8091, not 8090.** `curate.py` serves `preview/` *and* the
@@ -95,6 +111,21 @@ Each of these cost something. The full record is in `notes/`.
   AST-scans `src/sitegen/` for banned imports. The embedding lives behind a
   separate interpreter for exactly this reason — an optional extra would make
   hermeticity a claim about which extras CI installs rather than a fact.
+
+### Hosting
+
+- **Never put a `CNAME` file in `docs/`, and never set a custom domain in this
+  repo's Pages settings.** This repo is the `macrae` user site; a CNAME makes
+  GitHub redirect `macrae.github.io` *and every project site under it* to
+  `seanmacrae.com`, which Cloudflare serves. The validator fails on one and the
+  prune deletes one. (It used to be a `CUSTOM_DOMAIN_LIVE` switch, from when
+  the plan was to point the domain at GitHub Pages.)
+- **Mana Map's DNS record is DNS-only (grey cloud).** It is a pass-through to
+  GitHub Pages, which needs to issue its own certificate.
+- **`spec.MANAMAP_URL` has a copy in `worker/src/index.js`** (the `/mana-map`
+  redirect) and one in the project page. Tests hold both to the constant.
+- **`make serve` is not what production does.** It is a plain file server; the
+  Worker adds redirects and the 404 status. `make dev` runs the Worker.
 
 ### The front end
 
@@ -143,8 +174,8 @@ Each of these cost something. The full record is in `notes/`.
 - **A test that re-derives the rule is testing itself.** Drive the production
   function. Prove the test by RE-INTRODUCING the bug it was written for —
   **six tests in this repo passed with their fix deleted** until that was done.
-- **A test must not depend on how much has been curated.** Only 15 images are
-  published; a floor of "at least 20 facet values" fails against `docs/` and
+- **A test must not depend on how much has been curated.** When only 15 images
+  were published, a floor of "at least 20 facet values" failed against `docs/` and
   tells you nothing. Assert completeness against the computed answer instead.
 - **Guard every loop with `assert checked >= N`**, or it passes by iterating
   zero times.
@@ -185,8 +216,7 @@ one thing no test can check.
 |---|---|
 | `notes/gallery.md` | the gallery: ingest, embeddings, themes, naming, ordering |
 | `notes/frontend.md` | `content/assets/gallery.js`, `design.py`, anything visual |
-| `notes/decisions.md` | why the stack is what it is, and what was reversed |
+| `notes/decisions.md` | why the stack is what it is, what was reversed, the AI disclosure contract |
 | `notes/PLAN.md` | where things stand and what is next |
-| `DEPLOY.md` | Cloudflare, the Worker, D1, the cutover |
-| `notes/decisions.md` | why the stack is what it is — including the AI disclosure contract |
+| `DEPLOY.md` | hosting, the Worker, and the Bluehost → Cloudflare cutover runbook |
 | `migrate/MIGRATION.md` | the WordPress capture and what it cost |

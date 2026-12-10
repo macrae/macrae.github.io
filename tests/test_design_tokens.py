@@ -76,3 +76,33 @@ def test_the_hidden_attribute_actually_hides():
     # covered by it rather than relying on having no display rule of its own.
     for cls in ("sm-lightbox", "sm-tile", "sm-clear", "sm-play"):
         assert f".{cls}" in css, f"{cls} vanished; update this test"
+
+
+def test_the_stylesheet_carries_no_control_bytes():
+    """`"\\2212 "` was written inside a plain Python string, where \\221 is an
+    OCTAL escape, so the open-filters marker shipped as a C1 control
+    character followed by a literal "2". Every CSS escape in design.py needs
+    a doubled backslash, and this reads the output rather than trusting it."""
+    import re
+    css = design.stylesheet()
+    bad = [hex(ord(c)) for c in css if "\x80" <= c <= "\x9f"]
+    assert not bad, f"control bytes in site.css: {bad}"
+    assert '"\\2212 "' in css, "the open-filters minus sign is gone"
+
+
+def test_focus_motion_and_scheme_are_handled():
+    css = design.stylesheet()
+    assert ":focus-visible {" in css, "no focus ring; keyboard readers get the browser default"
+    assert "prefers-reduced-motion: reduce" in css
+    assert "color-scheme: light dark" in css
+
+
+def test_the_image_page_never_scales_a_picture_past_its_pixels():
+    """`.sm-image-full img { width: 100% }` stretched every 512px image to
+    the 688px measure. The rule must cap, never stretch."""
+    import re
+    css = design.stylesheet()
+    m = re.search(r"\.sm-image-full img \{([^}]*)\}", css)
+    assert m, ".sm-image-full img rule is gone"
+    assert "max-width: 100%" in m.group(1)
+    assert not re.search(r"(?<!max-)width: 100%", m.group(1)), m.group(1)

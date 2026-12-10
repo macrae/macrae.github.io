@@ -60,6 +60,9 @@ SCHEMA = {
     # copy-pasted into a template is a bio that gets updated in one place and
     # not the other. A test holds the rendered essays to it.
     "bio":       ("str",  None),
+    # The landing page's one-line answer to "who is this", under the h1. Same
+    # rule as `bio`: the About page carries it, so it exists once.
+    "standfirst": ("str", None),
     "updated":   ("date", None),
     "permalink": ("str",  None),
     "aliases":   ("list", None),
