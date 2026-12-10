@@ -217,11 +217,11 @@ Note that we can pull the constant out of the limit, and so we are really only i
 
 ### Aside: Cauchy Sequences
 
-A sequence is Cauchy if we can always find two points that are arbitrarily close. It’s just another way of defining a convergent sequence, and in fact, a sequence is Cauchy _if and only if_it converges to some $r \in \mathbb{R}$.
+A sequence is Cauchy if we can always find two points that are arbitrarily close. It’s just another way of defining a convergent sequence, and in fact, a sequence is Cauchy _if and only if_ it converges to some $r \in \mathbb{R}$.
 
 Formally, a sequence $S$ is Cauchy if there exists $N \in \mathbb{N}$ such that for $m, n > N$, $|S_{n} - S_{m} | < \epsilon$ for all $\epsilon > 0$.
 
-We rely on the fact that a sequence is Cauchy _if and only if_it converges to some $r \in \mathbb{R}$ to demonstrate that the perimeter of Koch’s Snowflake, $P_{n}$, _is not convergent_. This is accomplished by assuming that $P_{n}$ _is convergent_, then reaching a contradiction in demonstrating it is also a Cauchy sequence, therefore, $P_{n}$ must diverge.
+We rely on the fact that a sequence is Cauchy _if and only if_ it converges to some $r \in \mathbb{R}$ to demonstrate that the perimeter of Koch’s Snowflake, $P_{n}$, _is not convergent_. This is accomplished by assuming that $P_{n}$ _is convergent_, then reaching a contradiction in demonstrating it is also a Cauchy sequence, therefore, $P_{n}$ must diverge.
 
 **Proof**
 

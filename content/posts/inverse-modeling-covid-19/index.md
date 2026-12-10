@@ -21,7 +21,7 @@ mark: no-ai
 
 I have mixed feelings about Data Scientists sharing ad-hoc COVID-19 analyses and models across social media.
 
-On the one hand, I’ve seen people fit exponential curves through the data and extrapolate it out a month, giving no consideration to how a virus actually spreads through a population, or people using AutoML (autonomous machine learning) to train models that evaluate wellbut don’t deliver any insight or actionable findings.
+On the one hand, I’ve seen people fit exponential curves through the data and extrapolate it out a month, giving no consideration to how a virus actually spreads through a population, or people using AutoML (autonomous machine learning) to train models that evaluate well but don’t deliver any insight or actionable findings.
 
 On the other hand, I’ve come across many compelling data visualizations and statistical models that effectively communicate the impact of [social distancing](https://www.theatlantic.com/family/archive/2020/03/coronavirus-what-does-social-distancing-mean/607927/), like this nifty simulation by the [Washington Post](https://www.washingtonpost.com/graphics/2020/world/corona-simulator/), or this [article](https://towardsdatascience.com/social-distancing-to-slow-the-coronavirus-768292f04296) by Christian Hubbs that uses an epidemiological model to visualize flattening of the curve.
 
@@ -48,7 +48,7 @@ The estimated **infectious period** **of 14 days** aligns reasonably well with t
 
 The estimated **incubation period** **of 3.5 days** is a measure I cannot find evidence to support or refute. If you happen to know of any research on the incubation rate of COVID-19, please reach out to me.
 
-The estimated **reproductive rate** **of 7.1**is nearly three times what the CDC estimates. I haven’t been able to resolve this discrepancy, yet interestingly, I found an article from the [Journal of Travel Medicine](https://academic.oup.com/jtm/advance-article/doi/10.1093/jtm/taaa030/5766334) that measured the reproductive rate (without any interventions) on the Diamond Princess Cruise Ship at a whopping 14.8! The number was revised to 1.8 after including interventions like isolation and quarantine – and so I suspect my model is simply more naive than what the professionals are using.
+The estimated **reproductive rate** **of 7.1** is nearly three times what the CDC estimates. I haven’t been able to resolve this discrepancy, yet interestingly, I found an article from the [Journal of Travel Medicine](https://academic.oup.com/jtm/advance-article/doi/10.1093/jtm/taaa030/5766334) that measured the reproductive rate (without any interventions) on the Diamond Princess Cruise Ship at a whopping 14.8! The number was revised to 1.8 after including interventions like isolation and quarantine – and so I suspect my model is simply more naive than what the professionals are using.
 
 ## The SEIR Model
 
@@ -64,7 +64,7 @@ In addition to the initial conditions, three parameters define the rates of chan
 
 - _β_ is the _transmission rate_
 - γ is the _recovery rate_
-- α is the_incubation rate (note, the notation I will use for this parameter is_𝛿)
+- α is the _incubation rate (note, the notation I will use for this parameter is_ 𝛿)
 
 ---
 
@@ -79,7 +79,7 @@ If we make some assumptions about these four measures, then we can calculate mod
 
 ---
 
-```
+```r
 beta = contact_rate * transmission_probability
 gamma = 1 / infectious_period
 delta = 1 / latent_period
@@ -93,7 +93,7 @@ Depending upon the epidemiological model, the method to calculate R0 varies, but
 
 ---
 
-```
+```r
 R0 = beta / gamma
 ```
 
@@ -126,7 +126,7 @@ The first step is to define an SEIR function consistent with the model described
 
 ---
 
-```
+```r
 SEIR <- function (pars, S_0 = 120000, E_0 = 3000, I_0 = 500, R_0 = 0) {
 
   derivs <- function (time, y, pars) {
@@ -164,7 +164,7 @@ To run the optimization algorithm and find an optimal set of model parameters, w
 
 ---
 
-```
+```r
 # population & virus assumptions
 contact_rate = 10                     # number of contacts per day
 transmission_probability = 0.10       # transmission probability
@@ -189,7 +189,7 @@ Lastly, we need to define the cost function relating the model parameters to the
 
 ---
 
-```
+```r
 SEIRcost <- function(pars) {
   out <- SEIR(pars = pars)
   return(modCost(model = out, obs = ChinaInfected, err = "sd"))
@@ -200,7 +200,7 @@ The FME function `modFit` does a lot of sophisticated optimization under the hoo
 
 ---
 
-```
+```r
 Fit <- modFit(f = SEIRcost, p = pars)
 ```
 
@@ -216,7 +216,7 @@ So how well does an SEIR model the COVID-19 infection curve for China? Below is 
 
 To retrieve the parameter values of the fit curve, we call `coef`.
 
-```
+```r
 coef(Fit)
 
 beta       gamma       delta
@@ -235,7 +235,7 @@ Recall that _β_ is the transmission rate. It is calculated as the product of th
 
 With an estimate of _β_ = 0.505, we can explore the related contact rates at different transmission probabilities. The relationship between these two variables is plotted below, giving a visual indication of the tradeoff between how many people the average person comes into contact with as it relates to the virus’s likelihood of being transmitted. It’s basically the infectious force of the virus at _β_ = 0.505 across two dimensions that are very challenging to measure in practice.
 
-<figure><img alt="If the transmission probability is 5%, or about 1 out of every 20 people exposed to an infected person also gets infected, then the average contact rate would need to be about ten people to generate an infection curve like the one we see for China." src="media/infectious_force.webp"/>If the transmission probability is 5%, or about 1 out of every 20 people exposed to an infected person also gets infected, then the average contact rate would need to be about ten people to generate an infection curve like the one we see for China.</figcaption>
+<figure><img alt="If the transmission probability is 5%, or about 1 out of every 20 people exposed to an infected person also gets infected, then the average contact rate would need to be about ten people to generate an infection curve like the one we see for China." src="media/infectious_force.webp"/><figcaption>If the transmission probability is 5%, or about 1 out of every 20 people exposed to an infected person also gets infected, then the average contact rate would need to be about ten people to generate an infection curve like the one we see for China.</figcaption>
 </figure>
 
 **Gamma**
@@ -244,7 +244,7 @@ The recovery rate, γ, is defined as:
 
 ---
 
-```
+```r
 gamma = 1 / infectious_period
 ```
 
@@ -258,7 +258,7 @@ The incubation rate, 𝛿, or the rate at which an exposed individual becomes in
 
 ---
 
-```
+```r
 delta_value = 1 / latent_period
 ```
 
@@ -299,7 +299,7 @@ The function `modMCMC` implements a Markov chain Monte Carlo (MCMC) method to sa
 
 ---
 
-```
+```r
 MCMC <- modMCMC(f = SEIRcost, p = Fit$par, niter = 2000, jump = cov0,
                 var0 = var0, wvar0 = 0.1, updatecov = 50)
 ```
@@ -308,7 +308,7 @@ MCMC <- modMCMC(f = SEIRcost, p = Fit$par, niter = 2000, jump = cov0,
 
 Calling `pairs(MCMC, nsample = 1000)` on the MCMC object yields a pair plot showing the pairwise relationship between parameter values.
 
-<figure><img alt="The pairwise relationship is shown in the lower panels, the correlation coefficients in the upper panel, and the marginal distribution for each parameter on the diagonal." src="media/mcmc_param_estimates.webp"/>The pairwise relationship is shown in the lower panels, the correlation coefficients in the upper panel, and the marginal distribution for each parameter on the diagonal.</figcaption>
+<figure><img alt="The pairwise relationship is shown in the lower panels, the correlation coefficients in the upper panel, and the marginal distribution for each parameter on the diagonal." src="media/mcmc_param_estimates.webp"/><figcaption>The pairwise relationship is shown in the lower panels, the correlation coefficients in the upper panel, and the marginal distribution for each parameter on the diagonal.</figcaption>
 </figure>
 
 The marginal probabilities estimate the range and likelihood of values for each parameter. You can see that _β_ is likely to range anywhere from 0.40 to 0.65, but is most likely near 0.50, while γ is likely constrained to a range of somewhere between 0.068 and 0.074.
@@ -321,5 +321,5 @@ By inversely modeling a system of differential equations and using Bayesian meth
 
 The below graph shows the rate of incidence of susceptibles, exposed, infected, and recovered individuals over time in China, with 90% confidence bounds.
 
-<figure><img alt="Note the most uncertainty in this model is about the Exposed incidence rate. My intuition is that the Susceptible, Infected, and Recovered rates become relatively well defined given the shape of the infection curve we are fitting a model against. The Exposed rate, however, has a larger potential for a tradeoff between things like contact rate, transmission rate, and incubation rate, which creates latency between exposure and becoming infectious allowing for many more potential exposure scenarios that would still adequately describe the data." src="media/china_seir_fitted.webp"/>Note the most uncertainty in this model is about the <strong>E</strong>xposed incidence rate. My intuition is that the <strong>S</strong>usceptible, <strong>I</strong>nfected, and <strong>R</strong>ecovered rates become relatively well defined given the shape of the infection curve we are fitting a model against. The <strong>E</strong>xposed rate, however, has a larger potential for a tradeoff between things like contact rate, transmission rate, and incubation rate, which creates latency between exposure and becoming infectious allowing for many more potential exposure scenarios that would still adequately describe the data.</figcaption>
+<figure><img alt="Note the most uncertainty in this model is about the Exposed incidence rate. My intuition is that the Susceptible, Infected, and Recovered rates become relatively well defined given the shape of the infection curve we are fitting a model against. The Exposed rate, however, has a larger potential for a tradeoff between things like contact rate, transmission rate, and incubation rate, which creates latency between exposure and becoming infectious allowing for many more potential exposure scenarios that would still adequately describe the data." src="media/china_seir_fitted.webp"/><figcaption>Note the most uncertainty in this model is about the <strong>E</strong>xposed incidence rate. My intuition is that the <strong>S</strong>usceptible, <strong>I</strong>nfected, and <strong>R</strong>ecovered rates become relatively well defined given the shape of the infection curve we are fitting a model against. The <strong>E</strong>xposed rate, however, has a larger potential for a tradeoff between things like contact rate, transmission rate, and incubation rate, which creates latency between exposure and becoming infectious allowing for many more potential exposure scenarios that would still adequately describe the data.</figcaption>
 </figure>

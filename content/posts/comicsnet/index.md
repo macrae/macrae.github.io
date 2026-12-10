@@ -28,7 +28,7 @@ The first video covers an image classification task using the [Oxford-IIIT Pets 
 
 This table shows the accuracy that researchers in statistical learning could achieve for this machine learning task in 2012. Various approaches are between 50% and 60% accurate when identifying the correct pet breed, which is not at all bad considering a naive model would only be about 2.5% accurate.
 
-## **ML For Fun**
+## ML For Fun
 
 So what does all of this have to do with comic books? The way I see it, modern machine learning is as much about automating the menial and improving public safety as it is about delighting and augmenting human creativity. There are many AI projects whose intent is to delight rather than perform some civic or business utility.
 
@@ -58,21 +58,21 @@ It’s like Bizarro’s world of Earth-29 compared to Earth-0. For those of you 
 
 What’s always interested me about Bizarro is that he’s more of a commentary on Superman (of Earth-0) than anything else. Bizarro provides a contrast to the Man of Steel in an ultimately, diametric way so that Bizarro can only be the way he is because Superman is the way he is. I guess it’s all relative though, and people on Earth-29 would think Superman of Earth-0 is a commentary on Bizarro – which is fine.
 
-<figure><img alt="Earth-29 Un-superheroes" height="422" src="media/Screen-Shot-2020-02-07-at-2.25.41-PM.webp" width="512"/><strong>Earth-29 Un-superheroes</strong></figcaption></figure>
+<figure><img alt="Earth-29 Un-superheroes" height="422" src="media/Screen-Shot-2020-02-07-at-2.25.41-PM.webp" width="512"/><figcaption><strong>Earth-29 Un-superheroes</strong></figcaption></figure>
 
 The point is – examining these artifacts ripped from the multiverse are interesting not just in what they say for themselves, but for what they say about ourselves. And so it is similar to computer creativity, in what it says about us as humans more than what it says about the machines that created it.
 
 Not every alternate universe is as stark a comparison as Earth-29, though. Some are more nuanced and draw subtler parallels, like Eath-10, the Nazi-themed world where everybody’s favorite caped crusaders formed under the third-Reich. What can a world where the Justice League fights alongside Adolf Hitler tell us about our own beliefs and morals?
 
-<figure><img alt="Earth-10 Superheros" height="512" src="media/Screen-Shot-2020-02-07-at-2.05.37-PM.webp" width="429"/><strong>Earth-10 Superheros</strong></figcaption></figure>
+<figure><img alt="Earth-10 Superheros" height="512" src="media/Screen-Shot-2020-02-07-at-2.05.37-PM.webp" width="429"/><figcaption><strong>Earth-10 Superheros</strong></figcaption></figure>
 
 On Earth-23, where every superhero is black, Superman is also the President of the United States. Wonder Woman, who is called Nubia, brought anti-war technology to the world. What can a world where the bonds of slavery don’t exist, tell us about our own social construct? What can Earth-11, the matriarchal world of Superwoman, Batwoman, and Wonder Man tell us about our own sex and gender biases?
 
-<figure><img alt="Earth-23 Superheroes" height="512" src="media/Screen-Shot-2020-02-07-at-2.06.27-PM.webp" width="492"/><strong>Earth-23 Superheroes</strong></figcaption></figure>
+<figure><img alt="Earth-23 Superheroes" height="512" src="media/Screen-Shot-2020-02-07-at-2.06.27-PM.webp" width="492"/><figcaption><strong>Earth-23 Superheroes</strong></figcaption></figure>
 
 As machines get better at appearing human, these computer-verse artifacts start to feel less like something from the Bizarro-verse and more like something from a universe indistinguishable to our own. We are moving from a world where computer-generated media is interesting because of what it can tell us about us, to a world where it is interchangeable with our own. How simultaneously wondrous and horrifying. Any technology subject to the whims of its practitioner can be bent to their will. What ethical AI entails is an ongoing and important conversation, so the topic of ethics in AI will be addressed when appropriate. It’s important to reflect on the implications of this technology and how it has been or could be, weaponized.
 
-## **So, what am I trying to do again, or: Where do I even start?**
+## So, what am I trying to do again, or: Where do I even start?
 
 _When breaking down any machine learning task, I like to ask myself: as a human, how would I do this thing, step-by-step?_
 

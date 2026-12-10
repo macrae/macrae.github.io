@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inverse Modeling COVID-19 — Sean MacRae</title><link rel="canonical" href="https://seanmacrae.com/inverse-modeling-covid-19/"><link rel="stylesheet" href="/site.css?v=e8a7e13b"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513"><meta property="og:site_name" content="Sean MacRae"><meta property="og:title" content="Inverse Modeling COVID-19"><meta property="og:type" content="article"><meta property="og:url" content="https://seanmacrae.com/inverse-modeling-covid-19/"><meta name="twitter:card" content="summary"><meta property="og:image" content="https://seanmacrae.com/assets/share-default.png"></head>
 <body><a class="sm-skip" href="#main">Skip to content</a><header class="sm-head"><div class="sm-head-inner"><a class="sm-wordmark" href="/">Sean MacRae</a><nav class="sm-nav" aria-label="Site"><a href="/work/" aria-current="page">Work</a></nav></div></header><main class="sm-trim" id="main"><article class="sm-prose"><h1 class="sm-title">Inverse Modeling COVID-19</h1><p class="sm-dateline"><time datetime="2020-03-31">31 March 2020</time> &middot; <a href="/writing/data-science/">Data Science</a> &middot; revised May 2020 &middot; <span class="sm-mark" data-mark="no-ai">Written without AI</span></p><h2 id="introduction">Introduction<a class="sm-anchor" href="#introduction" aria-label="Link to this section">¶</a></h2><p>I have mixed feelings about Data Scientists sharing ad-hoc COVID-19 analyses and models across social media.</p>
-<p>On the one hand, I’ve seen people fit exponential curves through the data and extrapolate it out a month, giving no consideration to how a virus actually spreads through a population, or people using AutoML (autonomous machine learning) to train models that evaluate wellbut don’t deliver any insight or actionable findings.</p>
+<p>On the one hand, I’ve seen people fit exponential curves through the data and extrapolate it out a month, giving no consideration to how a virus actually spreads through a population, or people using AutoML (autonomous machine learning) to train models that evaluate well but don’t deliver any insight or actionable findings.</p>
 <p>On the other hand, I’ve come across many compelling data visualizations and statistical models that effectively communicate the impact of <a href="https://www.theatlantic.com/family/archive/2020/03/coronavirus-what-does-social-distancing-mean/607927/" rel="noopener" class="sm-external">social distancing</a>, like this nifty simulation by the <a href="https://www.washingtonpost.com/graphics/2020/world/corona-simulator/" rel="noopener" class="sm-external">Washington Post</a>, or this <a href="https://towardsdatascience.com/social-distancing-to-slow-the-coronavirus-768292f04296" rel="noopener" class="sm-external">article</a> by Christian Hubbs that uses an epidemiological model to visualize flattening of the curve.</p>
 <p>Considering the state of the world, I wanted to learn more about how to properly make sense of this data, so while in quarantine, I read up on epidemiological models and tried applying my learnings to <a href="https://coronavirus.jhu.edu/" rel="noopener" class="sm-external">John Hopkins University’s</a> open COVID-19 dataset.</p>
 <p>My intent here is for my own edification. I will not extrapolate any findings or make predictions about the final number of confirmed cases or deaths. I don’t claim to be an expert in this field, and none of this has been peer reviewed yet, so please question every bit of it.</p>
@@ -18,7 +18,7 @@
 <p>According to the chief epidemiologist of the <a href="https://www.the-hospitalist.org/hospitalist/article/218769/coronavirus-updates/covid-19-update-transmission-5-or-less-among-close" rel="noopener" class="sm-external">Chinese Centers for Disease Control and Prevention</a>, at the outset of the epidemic, the transmission rate of COVID-19 was 10% among family members and 1%-5% among people who came in close contact with infected patients. Assuming a transmission rate somewhere between 5%-10%, an infected person would need to <strong>come in close contact</strong> <strong>with between 7 and 10 people per day.</strong></p>
 <p>The estimated <strong>infectious period</strong> <strong>of 14 days</strong> aligns reasonably well with the of the CDC’s upper-bound of the time that it takes a person to become symptomatic (between 2 and 14 days), which was a nice result to get.</p>
 <p>The estimated <strong>incubation period</strong> <strong>of 3.5 days</strong> is a measure I cannot find evidence to support or refute. If you happen to know of any research on the incubation rate of COVID-19, please reach out to me.</p>
-<p>The estimated <strong>reproductive rate</strong> <strong>of 7.1</strong>is nearly three times what the CDC estimates. I haven’t been able to resolve this discrepancy, yet interestingly, I found an article from the <a href="https://academic.oup.com/jtm/advance-article/doi/10.1093/jtm/taaa030/5766334" rel="noopener" class="sm-external">Journal of Travel Medicine</a> that measured the reproductive rate (without any interventions) on the Diamond Princess Cruise Ship at a whopping 14.8! The number was revised to 1.8 after including interventions like isolation and quarantine – and so I suspect my model is simply more naive than what the professionals are using.</p>
+<p>The estimated <strong>reproductive rate</strong> <strong>of 7.1</strong> is nearly three times what the CDC estimates. I haven’t been able to resolve this discrepancy, yet interestingly, I found an article from the <a href="https://academic.oup.com/jtm/advance-article/doi/10.1093/jtm/taaa030/5766334" rel="noopener" class="sm-external">Journal of Travel Medicine</a> that measured the reproductive rate (without any interventions) on the Diamond Princess Cruise Ship at a whopping 14.8! The number was revised to 1.8 after including interventions like isolation and quarantine – and so I suspect my model is simply more naive than what the professionals are using.</p>
 <h2 id="the-seir-model">The SEIR Model<a class="sm-anchor" href="#the-seir-model" aria-label="Link to this section">¶</a></h2><p>SEIR stands for <strong>S</strong>usceptible, <strong>E</strong>xposed, <strong>I</strong>nfected, <strong>R</strong>ecovered. The model is described by the rates of change in which individuals move from, at first being susceptible to a virus, to exposed, then infected, and finally recovered.</p>
 <p><img src="media/SEIR-SEIRS.webp" alt="The SEIR and SEIRS compartment models, as flow diagrams" width="837" height="205" loading="lazy" decoding="async"></p>
 <p><img src="media/SEIR-1.webp" alt="Flow between the Susceptible, Exposed, Infectious and Recovered compartments" width="528" height="255" loading="lazy" decoding="async"></p>
@@ -27,7 +27,7 @@
 <ul>
 <li><em>β</em> is the <em>transmission rate</em></li>
 <li>γ is the <em>recovery rate</em></li>
-<li>α is the_incubation rate (note, the notation I will use for this parameter is_𝛿)</li>
+<li>α is the <em>incubation rate (note, the notation I will use for this parameter is</em> 𝛿)</li>
 </ul>
 <hr />
 <p>To calculate <em>β</em>, γ, and 𝛿 we need to make four assumptions about the dynamics between a population and the virus:</p>
@@ -39,15 +39,17 @@
 </ol>
 <p>If we make some assumptions about these four measures, then we can calculate model parameters <em>β</em>, γ, and 𝛿 as:</p>
 <hr />
-<pre><code>beta = contact_rate * transmission_probability
-gamma = 1 / infectious_period
-delta = 1 / latent_period
-</code></pre><hr />
+<div class="hl"><pre><span></span><code><span class="n">beta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">contact_rate</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">transmission_probability</span>
+<span class="n">gamma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">infectious_period</span>
+<span class="n">delta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">latent_period</span>
+</code></pre></div>
+<hr />
 <p>An interesting parameter that falls out based on our assumptions is R0 (R naught), the <em>reproductive number</em>. It estimates the number of secondary cases that stem from a single infected individual. For example, if R0 is two, then each infected person infects about two other people before recovering. The reproductive number is essentially a measure of virality and how quickly a virus can spread within a population.</p>
 <p>Depending upon the epidemiological model, the method to calculate R0 varies, but for the relatively straightforward model we are using it generalizes nicely to:</p>
 <hr />
-<pre><code>R0 = beta / gamma
-</code></pre><hr />
+<div class="hl"><pre><span></span><code><span class="n">R0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">beta</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">gamma</span>
+</code></pre></div>
+<hr />
 <p>Many of the initial conditions and model parameters cannot be measured, or they may be completely unknowable. For example, the John Hopkins data has “confirmed cases” (e.g. “infected individuals”), but it does not have “susceptible” or “exposed” individuals, because we can’t measure those things in practice. Similarly, we may have some research that supports a strong belief about the infectious period, because that measurement is better suited to a controlled experiment. Still, something like the transmission probability may be a factor of many different social or environmental causes and vary from region to region. In essence, somethings, we can only have a belief or make an assumption about.</p>
 <h2 id="inverse-modeling-covid-19">Inverse Modeling COVID-19<a class="sm-anchor" href="#inverse-modeling-covid-19" aria-label="Link to this section">¶</a></h2><p>The hypothesis I want to test is that the number of infected individuals in China can be described over time using an SEIR model. But what if instead of <em>working forward</em> by making some (possibly arbitrary) assumptions about initial conditions and model parameters, we <em>worked backward</em> by deriving the initial conditions and optimal set of model parameters that best describe some data?</p>
 <p><img src="media/covid-19_infected.webp" alt="Reported COVID-19 infections over time" width="563" height="586" loading="lazy" decoding="async"></p>
@@ -59,89 +61,96 @@ delta = 1 / latent_period
 <p>Having identified my hypothesis and a library that supports the task, it’s time to blow the dust of my R Studio install and start modeling!</p>
 <h2 id="model-definition">Model Definition<a class="sm-anchor" href="#model-definition" aria-label="Link to this section">¶</a></h2><p>The first step is to define an SEIR function consistent with the model described above.</p>
 <hr />
-<pre><code>SEIR &lt;- function (pars, S_0 = 120000, E_0 = 3000, I_0 = 500, R_0 = 0) {
+<div class="hl"><pre><span></span><code><span class="n">SEIR</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="kr">function</span><span class="w"> </span><span class="p">(</span><span class="n">pars</span><span class="p">,</span><span class="w"> </span><span class="n">S_0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">120000</span><span class="p">,</span><span class="w"> </span><span class="n">E_0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">3000</span><span class="p">,</span><span class="w"> </span><span class="n">I_0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">500</span><span class="p">,</span><span class="w"> </span><span class="n">R_0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 
-  derivs &lt;- function (time, y, pars) {
-  with (as.list(c(pars, y)), {
-      dS &lt;- (-beta * S * I)
-      dE &lt;- (beta * S * I) - (delta * E)
-      dI &lt;- (delta * E) - (gamma * I)
-      dR &lt;- (gamma * I)
+<span class="w">  </span><span class="n">derivs</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="kr">function</span><span class="w"> </span><span class="p">(</span><span class="n">time</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">pars</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nf">with </span><span class="p">(</span><span class="nf">as.list</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="n">pars</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">)),</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">dS</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="p">(</span><span class="o">-</span><span class="n">beta</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">I</span><span class="p">)</span>
+<span class="w">      </span><span class="n">dE</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="p">(</span><span class="n">beta</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">I</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">delta</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">E</span><span class="p">)</span>
+<span class="w">      </span><span class="n">dI</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="p">(</span><span class="n">delta</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">E</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">gamma</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">I</span><span class="p">)</span>
+<span class="w">      </span><span class="n">dR</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="p">(</span><span class="n">gamma</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">I</span><span class="p">)</span>
 
-  return(list(c(dS, dE, dI, dR), infected = I * N))
-  })
-  }
+<span class="w">  </span><span class="kr">return</span><span class="p">(</span><span class="nf">list</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="n">dS</span><span class="p">,</span><span class="w"> </span><span class="n">dE</span><span class="p">,</span><span class="w"> </span><span class="n">dI</span><span class="p">,</span><span class="w"> </span><span class="n">dR</span><span class="p">),</span><span class="w"> </span><span class="n">infected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">N</span><span class="p">))</span>
+<span class="w">  </span><span class="p">})</span>
+<span class="w">  </span><span class="p">}</span>
 
-  # calc. total population
-  N &lt;- S_0 + E_0 + I_0 + R_0
+<span class="w">  </span><span class="c1"># calc. total population</span>
+<span class="w">  </span><span class="n">N</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">S_0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">E_0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">I_0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">R_0</span>
 
-  # initial conditions
-  y &lt;- c(S = S_0/N, E = E_0/N, I = I_0/N, R = R_0/N)
+<span class="w">  </span><span class="c1"># initial conditions</span>
+<span class="w">  </span><span class="n">y</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="n">S</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S_0</span><span class="o">/</span><span class="n">N</span><span class="p">,</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">E_0</span><span class="o">/</span><span class="n">N</span><span class="p">,</span><span class="w"> </span><span class="n">I</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">I_0</span><span class="o">/</span><span class="n">N</span><span class="p">,</span><span class="w"> </span><span class="n">R</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">R_0</span><span class="o">/</span><span class="n">N</span><span class="p">)</span>
 
-  times &lt;- seq(0, 58, by=1)
-  out &lt;- ode(y = y, parms = pars, times = times, func = derivs)
+<span class="w">  </span><span class="n">times</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">seq</span><span class="p">(</span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="m">58</span><span class="p">,</span><span class="w"> </span><span class="n">by</span><span class="o">=</span><span class="m">1</span><span class="p">)</span>
+<span class="w">  </span><span class="n">out</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">ode</span><span class="p">(</span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">parms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pars</span><span class="p">,</span><span class="w"> </span><span class="n">times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">times</span><span class="p">,</span><span class="w"> </span><span class="n">func</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">derivs</span><span class="p">)</span>
 
-  as.data.frame(out)
-  }
-</code></pre><hr />
+<span class="w">  </span><span class="nf">as.data.frame</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+<span class="w">  </span><span class="p">}</span>
+</code></pre></div>
+<hr />
 <p>The <code>SEIR</code> function is defined with some initial conditions, <code>S_0, E_0, I_0, R_0</code>, and an object <code>derivs</code> containing the derivatives of variables S, E, I, and R with respect to time.</p>
 <p>The heavy lifting is performed by the <code>ode</code> method, which stands for “ordinary differential equation.” It takes some dependent variable <code>y</code> (here it is the incidence rates of S, E, I, and R), the derivative of <code>y</code> with respect to time, some model parameters (<em>β</em>, γ, 𝛿), and a sequence of times. The set of differential equations is then solved, and we return a dataframe of all S, E, I, R incidence rates over time.</p>
 <h2 id="parameter-optimization-with-fme">Parameter Optimization with FME<a class="sm-anchor" href="#parameter-optimization-with-fme" aria-label="Link to this section">¶</a></h2><p>To run the optimization algorithm and find an optimal set of model parameters, we need to first set some, e.g., any parameters. These assumptions are just the starting point for the optimization algorithm; they are not that important.</p>
 <hr />
-<pre><code># population &amp; virus assumptions
-contact_rate = 10                     # number of contacts per day
-transmission_probability = 0.10       # transmission probability
-infectious_period = 5                 # infectious period
-latent_period = 2                     # latent period
+<div class="hl"><pre><span></span><code><span class="c1"># population &amp; virus assumptions</span>
+<span class="n">contact_rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">10</span><span class="w">                     </span><span class="c1"># number of contacts per day</span>
+<span class="n">transmission_probability</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.10</span><span class="w">       </span><span class="c1"># transmission probability</span>
+<span class="n">infectious_period</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">5</span><span class="w">                 </span><span class="c1"># infectious period</span>
+<span class="n">latent_period</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="w">                     </span><span class="c1"># latent period</span>
 
-# beta (tranmission rate), gamma (recovery rate), and delta (incubation rate)
-beta_value = contact_rate * transmission_probability
-gamma_value = 1 / infectious_period
-delta_value = 1 / latent_period
+<span class="c1"># beta (tranmission rate), gamma (recovery rate), and delta (incubation rate)</span>
+<span class="n">beta_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">contact_rate</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">transmission_probability</span>
+<span class="n">gamma_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">infectious_period</span>
+<span class="n">delta_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">latent_period</span>
 
-# Ro (reproductive rate)
-Ro = beta_value / gamma_value
+<span class="c1"># Ro (reproductive rate)</span>
+<span class="n">Ro</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">beta_value</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">gamma_value</span>
 
-# model hyperparameters
-pars = c(beta = beta_value, gamma = gamma_value, delta = delta_value)
-</code></pre><hr />
+<span class="c1"># model hyperparameters</span>
+<span class="n">pars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="n">beta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">beta_value</span><span class="p">,</span><span class="w"> </span><span class="n">gamma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gamma_value</span><span class="p">,</span><span class="w"> </span><span class="n">delta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">delta_value</span><span class="p">)</span>
+</code></pre></div>
+<hr />
 <p>Lastly, we need to define the cost function relating the model parameters to the model output. The FME library has a <code>modcost</code> function that handles updating the residual error for each iteration of the optimization run.</p>
 <hr />
-<pre><code>SEIRcost &lt;- function(pars) {
-  out &lt;- SEIR(pars = pars)
-  return(modCost(model = out, obs = ChinaInfected, err = &quot;sd&quot;))
-  }
-</code></pre><p>The FME function <code>modFit</code> does a lot of sophisticated optimization under the hood. If you’re interested, check out their vignettes for more information; the authors have written them very well. Luckily for me, their API is as simple as:</p>
+<div class="hl"><pre><span></span><code><span class="n">SEIRcost</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="kr">function</span><span class="p">(</span><span class="n">pars</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">out</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">SEIR</span><span class="p">(</span><span class="n">pars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pars</span><span class="p">)</span>
+<span class="w">  </span><span class="kr">return</span><span class="p">(</span><span class="nf">modCost</span><span class="p">(</span><span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">obs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChinaInfected</span><span class="p">,</span><span class="w"> </span><span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;sd&quot;</span><span class="p">))</span>
+<span class="w">  </span><span class="p">}</span>
+</code></pre></div>
+<p>The FME function <code>modFit</code> does a lot of sophisticated optimization under the hood. If you’re interested, check out their vignettes for more information; the authors have written them very well. Luckily for me, their API is as simple as:</p>
 <hr />
-<pre><code>Fit &lt;- modFit(f = SEIRcost, p = pars)
-</code></pre><hr />
+<div class="hl"><pre><span></span><code><span class="n">Fit</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">modFit</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SEIRcost</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pars</span><span class="p">)</span>
+</code></pre></div>
+<hr />
 <p>And that’s it! We’ve written all the code we need to inversely model a set of optimal SEIR parameters to fit the observed infection curve for China. When we call <code>modFit</code> on <code>SEIRcost</code> with some initial parameters, <code>pars</code>, the algorithm will optimize parameters <em>β</em>, γ, 𝛿 in such a way to minimize the error between our SEIR model and the following data points:</p>
 <p><img src="media/infected_china.webp" alt="Reported infections in China, the series the model is fitted to" width="563" height="586" loading="lazy" decoding="async"></p>
 <p>So how well does an SEIR model the COVID-19 infection curve for China? Below is a graph comparing the initial curve, based on some arbitrary assumptions, to the fit curve, after parameter optimization. Visually, the fit curve does a decent job of describing the observed data. It’s a little underestimated at the peak and overestimated at the tail, but it appears to do a pretty good job.</p>
 <p><img src="media/seir_initial_v_fitted.webp" alt="The SEIR model before and after fitting, against the reported infections" width="563" height="586" loading="lazy" decoding="async"></p>
 <p>To retrieve the parameter values of the fit curve, we call <code>coef</code>.</p>
-<pre><code>coef(Fit)
+<div class="hl"><pre><span></span><code><span class="nf">coef</span><span class="p">(</span><span class="n">Fit</span><span class="p">)</span>
 
-beta       gamma       delta
-0.50510    0.07098     0.28953
-</code></pre><p>And there we have it, the parameter values of <em>β</em>, γ, 𝛿 that give an optimal SEIR model on China’s confirmed COVID-19 infections data.</p>
+<span class="n">beta</span><span class="w">       </span><span class="n">gamma</span><span class="w">       </span><span class="n">delta</span>
+<span class="m">0.50510</span><span class="w">    </span><span class="m">0.07098</span><span class="w">     </span><span class="m">0.28953</span>
+</code></pre></div>
+<p>And there we have it, the parameter values of <em>β</em>, γ, 𝛿 that give an optimal SEIR model on China’s confirmed COVID-19 infections data.</p>
 <h2 id="reasoning-about-model-parameters">Reasoning about Model Parameters<a class="sm-anchor" href="#reasoning-about-model-parameters" aria-label="Link to this section">¶</a></h2><p>With a set of optimal parameters <em>β</em>, γ, and 𝛿 identified, we can now reason about model assumptions that we otherwise would have had to rely on some combination of research, intuition, or good-old-fashioned guessing to set.</p>
 <p><strong>Beta</strong></p>
 <p>Recall that <em>β</em> is the transmission rate. It is calculated as the product of the contact rate between people and the probability of virus transmission from an infected person to a susceptible person, upon contact.</p>
 <p>With an estimate of <em>β</em> = 0.505, we can explore the related contact rates at different transmission probabilities. The relationship between these two variables is plotted below, giving a visual indication of the tradeoff between how many people the average person comes into contact with as it relates to the virus’s likelihood of being transmitted. It’s basically the infectious force of the virus at <em>β</em> = 0.505 across two dimensions that are very challenging to measure in practice.</p>
-<figure><img alt="If the transmission probability is 5%, or about 1 out of every 20 people exposed to an infected person also gets infected, then the average contact rate would need to be about ten people to generate an infection curve like the one we see for China." src="media/infectious_force.webp"/>If the transmission probability is 5%, or about 1 out of every 20 people exposed to an infected person also gets infected, then the average contact rate would need to be about ten people to generate an infection curve like the one we see for China.</figcaption>
+<figure><img alt="If the transmission probability is 5%, or about 1 out of every 20 people exposed to an infected person also gets infected, then the average contact rate would need to be about ten people to generate an infection curve like the one we see for China." src="media/infectious_force.webp"/><figcaption>If the transmission probability is 5%, or about 1 out of every 20 people exposed to an infected person also gets infected, then the average contact rate would need to be about ten people to generate an infection curve like the one we see for China.</figcaption>
 </figure>
 <p><strong>Gamma</strong></p>
 <p>The recovery rate, γ, is defined as:</p>
 <hr />
-<pre><code>gamma = 1 / infectious_period
-</code></pre><hr />
+<div class="hl"><pre><span></span><code><span class="n">gamma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">infectious_period</span>
+</code></pre></div>
+<hr />
 <p>Since we have an estimate that γ = 0.071, we can solve for the infectious period, or, for how long an infected individual is contagious. Solving for the infectious period, we estimate that an individual is contagious for approximately 14 days. This estimate is well-aligned with the upper-bound of the CDC’s estimates of 2 – 14 days for a person to show symptoms of COVID-19.</p>
 <p><strong>Delta</strong></p>
 <p>The incubation rate, 𝛿, or the rate at which an exposed individual becomes infectious, is defined as:</p>
 <hr />
-<pre><code>delta_value = 1 / latent_period
-</code></pre><hr />
+<div class="hl"><pre><span></span><code><span class="n">delta_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">latent_period</span>
+</code></pre></div>
+<hr />
 <p>Solving for the latent period using 𝛿 = 0.290, we estimate that a susceptible individual could be exposed to COVID-19, but not become infectious for more than three days.</p>
 <p><strong>Reproductive Number</strong></p>
 <p>The model that we fit estimates <em>β</em> = 0.505 and γ = 0.071, which yields an R0 of 7.1, more than three times greater than what most health organizations and academic researchers estimate it to be.</p>
@@ -157,17 +166,18 @@ beta       gamma       delta
 <h2 id="bayesian-methods">Bayesian Methods<a class="sm-anchor" href="#bayesian-methods" aria-label="Link to this section">¶</a></h2><p>Having identified a set of optimal, discrete parameters, I will now explore the data-dependent probability distribution of the parameter space. We will estimate the probability distribution around each parameter (the marginal probability) as well as the probability distributions between parameter estimates (the joint probabilities).</p>
 <h3 id="mcmc">MCMC<a class="sm-anchor" href="#mcmc" aria-label="Link to this section">¶</a></h3><p>The function <code>modMCMC</code> implements a Markov chain Monte Carlo (MCMC) method to sample from probability distributions by constructing a Markov chain with the desired distribution, and building a posterior distribution about the parameter space.</p>
 <hr />
-<pre><code>MCMC &lt;- modMCMC(f = SEIRcost, p = Fit$par, niter = 2000, jump = cov0,
-                var0 = var0, wvar0 = 0.1, updatecov = 50)
-</code></pre><hr />
+<div class="hl"><pre><span></span><code><span class="n">MCMC</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">modMCMC</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SEIRcost</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Fit</span><span class="o">$</span><span class="n">par</span><span class="p">,</span><span class="w"> </span><span class="n">niter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2000</span><span class="p">,</span><span class="w"> </span><span class="n">jump</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cov0</span><span class="p">,</span>
+<span class="w">                </span><span class="n">var0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">var0</span><span class="p">,</span><span class="w"> </span><span class="n">wvar0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.1</span><span class="p">,</span><span class="w"> </span><span class="n">updatecov</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">50</span><span class="p">)</span>
+</code></pre></div>
+<hr />
 <p>Calling <code>pairs(MCMC, nsample = 1000)</code> on the MCMC object yields a pair plot showing the pairwise relationship between parameter values.</p>
-<figure><img alt="The pairwise relationship is shown in the lower panels, the correlation coefficients in the upper panel, and the marginal distribution for each parameter on the diagonal." src="media/mcmc_param_estimates.webp"/>The pairwise relationship is shown in the lower panels, the correlation coefficients in the upper panel, and the marginal distribution for each parameter on the diagonal.</figcaption>
+<figure><img alt="The pairwise relationship is shown in the lower panels, the correlation coefficients in the upper panel, and the marginal distribution for each parameter on the diagonal." src="media/mcmc_param_estimates.webp"/><figcaption>The pairwise relationship is shown in the lower panels, the correlation coefficients in the upper panel, and the marginal distribution for each parameter on the diagonal.</figcaption>
 </figure>
 <p>The marginal probabilities estimate the range and likelihood of values for each parameter. You can see that <em>β</em> is likely to range anywhere from 0.40 to 0.65, but is most likely near 0.50, while γ is likely constrained to a range of somewhere between 0.068 and 0.074.</p>
 <p>The strong negative correlation between <em>β</em> and 𝛿 is a product of their proximity in the SEIR flow diagram and a consequence of the tradeoff between the rate at which a virus is transmitted, and the time it takes for a person to become infectious. To fit a curve through the observed data, the higher the transmission rate, the longer the virus can incubate, but as the transmission rate drops, the incubation rate needs to increase if we are to still to fit the curve.</p>
 <h2 id="final-seir-model">Final SEIR Model<a class="sm-anchor" href="#final-seir-model" aria-label="Link to this section">¶</a></h2><p>By inversely modeling a system of differential equations and using Bayesian methods to construct a posterior belief about the likelihood of possible parameter values, a final SEIR model emerges.</p>
 <p>The below graph shows the rate of incidence of susceptibles, exposed, infected, and recovered individuals over time in China, with 90% confidence bounds.</p>
-<figure><img alt="Note the most uncertainty in this model is about the Exposed incidence rate. My intuition is that the Susceptible, Infected, and Recovered rates become relatively well defined given the shape of the infection curve we are fitting a model against. The Exposed rate, however, has a larger potential for a tradeoff between things like contact rate, transmission rate, and incubation rate, which creates latency between exposure and becoming infectious allowing for many more potential exposure scenarios that would still adequately describe the data." src="media/china_seir_fitted.webp"/>Note the most uncertainty in this model is about the <strong>E</strong>xposed incidence rate. My intuition is that the <strong>S</strong>usceptible, <strong>I</strong>nfected, and <strong>R</strong>ecovered rates become relatively well defined given the shape of the infection curve we are fitting a model against. The <strong>E</strong>xposed rate, however, has a larger potential for a tradeoff between things like contact rate, transmission rate, and incubation rate, which creates latency between exposure and becoming infectious allowing for many more potential exposure scenarios that would still adequately describe the data.</figcaption>
+<figure><img alt="Note the most uncertainty in this model is about the Exposed incidence rate. My intuition is that the Susceptible, Infected, and Recovered rates become relatively well defined given the shape of the infection curve we are fitting a model against. The Exposed rate, however, has a larger potential for a tradeoff between things like contact rate, transmission rate, and incubation rate, which creates latency between exposure and becoming infectious allowing for many more potential exposure scenarios that would still adequately describe the data." src="media/china_seir_fitted.webp"/><figcaption>Note the most uncertainty in this model is about the <strong>E</strong>xposed incidence rate. My intuition is that the <strong>S</strong>usceptible, <strong>I</strong>nfected, and <strong>R</strong>ecovered rates become relatively well defined given the shape of the infection curve we are fitting a model against. The <strong>E</strong>xposed rate, however, has a larger potential for a tradeoff between things like contact rate, transmission rate, and incubation rate, which creates latency between exposure and becoming infectious allowing for many more potential exposure scenarios that would still adequately describe the data.</figcaption>
 </figure>
 <ul class="sm-pills"><li><a href="/tags/covid-19/">covid-19</a></li></ul></article><nav class="sm-read-next" aria-label="More reading"><h2 class="sm-section-head">Read next</h2><ul><li><a href="/web-scraping-by-a-data-scientist/">Web Scraping by a Data Scientist</a><span class="sm-next-meta">May 2020 &middot; Data Science</span></li><li><a href="/hyperreality-a-primer/">Hyperreality: A Primer</a><span class="sm-next-meta">March 2025 &middot; Culture</span></li><li><a href="/explorations-in-gameboy-latent-space/">Explorations in GameBoy Latent Space</a><span class="sm-next-meta">January 2023 &middot; Culture</span></li></ul></nav></main><footer class="sm-foot"><div class="sm-foot-inner"><span>© 2020–2026 Sean MacRae</span><a href="https://github.com/macrae/macrae.github.io/blob/main/LICENSE" rel="license noopener">CC BY 4.0</a><a href="https://github.com/macrae" rel="noopener">GitHub</a></div></footer></body>
 </html>

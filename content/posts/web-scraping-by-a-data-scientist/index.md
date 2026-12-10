@@ -16,7 +16,7 @@ disclosure: [summary]
 mark: no-ai
 ---
 
-Here I present the lessons I learned while creating a web-scraper module for my [ComicsNet](https://seanmacrae.com/tag/comicsnet/) project. I don’t consider this module to be a _proper_ Python package at all yet; maybe ever. It is the mildewing tech debt of Data Science. Tech debt, like financial debt, has many forms and, depending on conditions, can be either responsible or ill-advised. For example, taking out a small business loan to grow inventory and scale distribution can be considered good debt. However, financing a shopping spree at Manolo Blahnik on a 30% APR line of credit is terrible debt (well, if you don’t pay it off that month).
+Here I present the lessons I learned while creating a web-scraper module for my [ComicsNet](/comicsnet/) project. I don’t consider this module to be a _proper_ Python package at all yet; maybe ever. It is the mildewing tech debt of Data Science. Tech debt, like financial debt, has many forms and, depending on conditions, can be either responsible or ill-advised. For example, taking out a small business loan to grow inventory and scale distribution can be considered good debt. However, financing a shopping spree at Manolo Blahnik on a 30% APR line of credit is terrible debt (well, if you don’t pay it off that month).
 
 A similar argument can be made for data science – and why I’m never going to obsess over making the web scraping component of ComicsNet robust. It’s kludgey at times, showing a great disregard for proper software development. But, my aim is not to support a web scraping module for people who want to scrape a custom dataset from [https://www.comics.org](https://www.comics.org). My goal is to curate an extensive and exciting dataset that I can publish and refer to as an artifact in my modeling efforts. As such, this is tech debt that may pay dividends down the road in terms of the most essential piece to any data science project: labeled data. So I will accept and pay interest on that tech debt, and if the payments prove too high, I’ll just have to pay it down. But it’s a cost I’m willing to incur for now.
 
@@ -36,7 +36,7 @@ This is a pro-tip that I had to learn the hard way. If the script you are runnin
 
 Here’s an example of a single record in the scraped dataset. Each row in the JSONL file contains an object like this.
 
-```
+```json
 {
     "series_name": "Action Comics",
     "title": "Action Comics #1",
@@ -79,7 +79,7 @@ And the value of the `save_to` key points to a path containing the comic book co
 The grappling hook of the `comcics_net.webscraper` utility belt is
 this method takes a URL and returns a BS4 object. It is the workhorse of the whole module.
 
-```
+```python
 def get_soup(url: str) -> BeautifulSoup:
     """
     Given a url returns a tree-based interface for parsing HTML.
@@ -94,7 +94,7 @@ If you’re web-scraping in Python, start with BeautifulSoup. It parses HTML (a 
 
 A standard URL consists of a schema (http:// or https://), subdomain (google, stackoverflow, etc.), top-level domain (.com, .edu, .io) and subdirectory. The subdirectory defines the particular page or section of a webpage you’re on. Some website subdirectory structure design is highly interpretable. If so, it may be straight forward to navigate the site programmatically by generating URLs on the fly. After poking around the site a bit, I decided to use the publisher and page subdirectory keys as the URL entry-point. The publisher page is what the web-scraper would be configured to at the start of programmatically traversing a page, clicking into links, and pulling down data.
 
-```
+```text
 https://www.comics.org/publisher/54/?page=1
 ```
 
@@ -104,7 +104,7 @@ The above URL is for publisher 54 (Detective Comics, or DC), page 1. Each publis
 
 The “Covers” field on the Publisher’s page contains a link that can be followed to a Series page. When you click through, you’ll see that the URL subdirectory changes, reflecting the different subdirectory you are now in.
 
-```
+```text
 https://www.comics.org/series/3370/covers/
 ```
 
@@ -112,7 +112,7 @@ https://www.comics.org/series/3370/covers/
 
 From the Series page, it was an exercise in mapping over each issue, collecting the links, and following each to their Issues page. Once again, clicking through an Issue link takes you to a new subdirectory.
 
-```
+```text
 https://www.comics.org/issue/42256/
 ```
 
@@ -120,7 +120,7 @@ https://www.comics.org/issue/42256/
 
 I then scraped the cover metadata from the issue page and follow the issue page link to the cover image:
 
-```
+```text
 https://www.comics.org/issue/42256/cover/4/
 ```
 
@@ -130,19 +130,19 @@ And download the attached jpeg and log the issue metadata and image to the logge
 
 To perform the above navigation required parsing many different HTML tree structs. I found it easier to think about each page as a class object with defined attributes. I then wrote methods that take this class type. For example, an issue page would be referred to as an `issue_soup` object. Knowing the attributes of `issue_soup`, I could then do something particular with that object, like parse it for the title. I wrote many methods that take a `BS4` object and return some features of that class type. For example:
 
-```
+```python
 def get_issue_title(issue_soup: BeautifulSoup) -> str:
- """
- Return the title of the issue page.
- """
- return (
- issue_soup.find("title")
- .contents[0]
- .replace("\n", "")
- .strip()
- .split(" :: ")[-1]
- .replace("/", "|")
- )
+    """
+    Return the title of the issue page.
+    """
+    return (
+        issue_soup.find("title")
+        .contents[0]
+        .replace("\n", "")
+        .strip()
+        .split(" :: ")[-1]
+        .replace("/", "|")
+    )
 ```
 
 This is a typical pattern I repurposed as I poked around and deduced what meta-data features I could extract, and how.
@@ -151,11 +151,11 @@ There’s some real nasty stuff in the webscraper methods that I look back on no
 
 ## Save Yourself Some Time w/ a `main()`
 
-If you thought `comics_net.webscraper` had some tech debt, you ain’t seen `comics _net.webscraper_main` yet. It takes all of the relatively well-named methods in the `webscraper` module and composes them into a teetering collection of nested if/else statements that each address some one-off, not well-documented detail of the statically-generated website. This was developed through a sheer process of elimination after much debugging and failed runs. Thomas Edison’s old quote about a million-ways that don’t work is true.
+If you thought `comics_net.webscraper` had some tech debt, you ain’t seen `comics_net.webscraper_main` yet. It takes all of the relatively well-named methods in the `webscraper` module and composes them into a teetering collection of nested if/else statements that each address some one-off, not well-documented detail of the statically-generated website. This was developed through a sheer process of elimination after much debugging and failed runs. Thomas Edison’s old quote about a million-ways that don’t work is true.
 
 By URL. How are your URLs structured? I converged on a pattern around issue URLs early. I regretted not using a more generic interface for web scraping and parameterizing the `main()` to run on an artist or search results pages. Parameterize Your `main()`.
 
-```
+```bash
 python3 comics_net/webscraper_main.py\
  --publisher_id 78\
  --publisher_page 84\

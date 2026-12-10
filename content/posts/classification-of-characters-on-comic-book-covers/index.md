@@ -21,7 +21,7 @@ To hone my understanding of deep learning, and because I think it would be aweso
 
 ## Eighty-percent of Data Science Is
 
-As always the case, before I get to do any fun data science, I have to first procure a dataset that can support training a machine learner for the given task. For any new task, like reasoning about comic books, obtaining a dataset can be a real grind_._
+As always the case, before I get to do any fun data science, I have to first procure a dataset that can support training a machine learner for the given task. For any new task, like reasoning about comic books, obtaining a dataset can be a real grind.
 
 I spent a couple of months developing (but mostly debugging) a web-scraper to pull comic book covers and metadata from [The Grand Comics Database](https://www.comics.org/). Eventually, I had a battle-hardened Python script that could programmatically traverse the site, allowing me to queue up jobs that would pull down thousands of issues with the push of a button.
 
@@ -37,19 +37,19 @@ There are 79K issues with a non-empty `cover_characters` field, identifying whic
 
 ![](media/Screen-Shot-2020-05-15-at-6.29.52-PM.webp)
 
-```
+```text
 Pencils: Mark Buckingham
 Colors: Mark Buckingham
 Colors: ?
 
 Characters: ['Strange', 'The Brilliant One']
 
-Synopsis: Strange searches for the next piece of Earth Magic, the Corel Crab, in the cave of The Brilliant One a Leviathan near Namor's Aquaria. On land, Salomâ€š gives us a brief glimpse of her new servant, Wong!
+Synopsis: Strange searches for the next piece of Earth Magic, the Corel Crab, in the cave of The Brilliant One a Leviathan near Namor's Aquaria. On land, Salomé gives us a brief glimpse of her new servant, Wong!
 ```
 
 ---
 
-If you want to download the dataset, you can grab it from this public [s3](https://comics-net.s3-us-west-1.amazonaws.com/all_data/covers.tgz) location, just cite [me](https://github.com/macrae/comics-net) in anything you publish.
+If you want to download the dataset, you can grab it from this public s3 location, just cite [me](https://github.com/macrae/comics-net) in anything you publish.
 
 ## Designing an ML Task
 
@@ -59,7 +59,7 @@ But why start with `cover_characters` and not `cover_pencils`, `genre`, or `syno
 
 Another reason that I prioritized `cover_characters` as a first attempt is that many other `cover_` fields, like `cover_pencils` or `cover_colors`, don’t have as robust a distribution of labels. For example, the most frequently occurring artist is Gil Kane, with 1,095 covers followed by Jack Kirby with 1,074. Yet, Batman is the most frequently occurring character featured on 5,263 covers, followed by Archie with 4,427.
 
-<figure><img alt="The distribution of Character labels is more robust than other metadata labels." height="395" src="media/Screen-Shot-2020-05-17-at-10.01.55-AM.webp" width="512"/>The distribution of Character labels is more robust than other metadata labels.</figcaption></figure>
+<figure><img alt="The distribution of Character labels is more robust than other metadata labels." height="395" src="media/Screen-Shot-2020-05-17-at-10.01.55-AM.webp" width="512"/><figcaption>The distribution of Character labels is more robust than other metadata labels.</figcaption></figure>
 
 ## The Multiverse
 
@@ -108,7 +108,7 @@ The Justice League dataset contains 12,445 images, each of 400 x 600 resolution.
 
 ---
 
-```
+```text
 Train: LabelList (9956 items)
 x: ImageList
 Image (3, 300, 200),Image (3, 300, 200),Image (3, 300, 200),Image (3, 300, 200),Image (3, 300, 200)
@@ -155,7 +155,7 @@ A lot of success in deep learning on image-based tasks is attributed to creating
 
 But the deeper a CNN gets, a problem emerges related to how networks learn and weights get updated. Basically, all those chain-rule updates cause the gradient to vanish due to the distance between the loss function and the input layer.
 
-<figure><img alt="Resnet34 Arcitecture" height="240" src="media/The-architecture-of-Residual-Attention-U-Net-ResNet34-pre-trained-on-the-ImageNet-is.webp" width="850"/>Resnet34 Arcitecture</figcaption></figure>
+<figure><img alt="Resnet34 Arcitecture" height="240" src="media/The-architecture-of-Residual-Attention-U-Net-ResNet34-pre-trained-on-the-ImageNet-is.webp" width="850"/><figcaption>Resnet34 Arcitecture</figcaption></figure>
 
 The novel design element of a ResNet is the skip connection to deal with very deep networks where the gradient may disappear. The residual block was introduced to address the vanishing gradient problem. It’s a simple and powerful concept. As a convolutional network goes deeper, the gradients quickly shrink to zero, and hence no learning occurs. The skip connection in a ResNet allows the gradient to flow backward more readily, acting as a kind of a gate, allowing information to flow through the entire network.
 
@@ -183,7 +183,7 @@ While looking at the reported model metrics during training, I may be led to fee
 
 <div class="sm-gallery"><figure><img alt="" height="300" src="media/Screen-Shot-2020-05-13-at-12.58.50-PM.webp" width="300"/></figure><figure><img alt="" height="300" src="media/Screen-Shot-2020-05-13-at-1.00.43-PM.webp" width="300"/></figure><figure><img alt="" height="300" src="media/Screen-Shot-2020-05-13-at-12.57.03-PM.webp" width="300"/></figure><figure><img alt="" height="300" src="media/Screen-Shot-2020-05-13-at-12.58.05-PM.webp" width="300"/></figure><figure><img alt="" height="300" src="media/Screen-Shot-2020-05-13-at-12.57.30-PM.webp" width="300"/></figure><figure><img alt="" height="300" src="media/Screen-Shot-2020-05-13-at-12.56.50-PM.webp" width="300"/></figure></div>
 
-Overall, _the precision is garbage_. What’s boosting the accuracy and fbeta score is the true-negative rate, which is captured in the upper left quadrant of the confusion matrix. The model is much better at determining if a character is _not_ in an image than if they _are,_but because so many characters appear so infrequently, even a naive model that always guessed that a character _does not appear_ would have a favorable-looking accuracy and fbeta score.
+Overall, _the precision is garbage_. What’s boosting the accuracy and fbeta score is the true-negative rate, which is captured in the upper left quadrant of the confusion matrix. The model is much better at determining if a character is _not_ in an image than if they _are,_ but because so many characters appear so infrequently, even a naive model that always guessed that a character _does not appear_ would have a favorable-looking accuracy and fbeta score.
 
 ## What is the Model Looking at?
 
