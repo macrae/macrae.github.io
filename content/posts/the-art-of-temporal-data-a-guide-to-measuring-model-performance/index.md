@@ -2,7 +2,7 @@
 title: "The Art of Temporal Data: A Guide to Measuring Model Performance"
 slug: the-art-of-temporal-data-a-guide-to-measuring-model-performance
 date: 2023-07-15
-status: published
+status: archived
 wp_id: 3308
 wp_link: "https://seanmacrae.com/the-art-of-temporal-data-a-guide-to-measuring-model-performance/"
 wp_excerpt: "In machine learning, when we work with data that changes over time, like sales numbers that are recorded every day, it’s important to think carefully about how we use this data to train our models and check how well they’re doing. Think of the model as a person trying to predict the next part of […]"

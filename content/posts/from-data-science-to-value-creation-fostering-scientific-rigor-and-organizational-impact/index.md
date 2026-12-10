@@ -2,7 +2,7 @@
 title: From Data Science to Value Creation – Fostering Scientific Rigor and Organizational Impact
 slug: from-data-science-to-value-creation-fostering-scientific-rigor-and-organizational-impact
 date: 2024-02-04
-status: published
+status: archived
 wp_id: 3353
 wp_link: "https://seanmacrae.com/from-data-science-to-value-creation-fostering-scientific-rigor-and-organizational-impact/"
 wp_excerpt: "It is intriguing to observe that even the most technically proficient data scientists often fall short in their scientific approach. These individuals are undoubtedly skilled in their domains—coding, analytics, quantitative analysis, or statistical inference. They bring a wealth of knowledge and expertise to the table, and there is much to learn from them. However, the […]"
