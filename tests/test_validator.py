@@ -62,23 +62,12 @@ def test_a_script_with_no_noscript_is_caught(tree, corpus):
     assert any("no <noscript>" in e for e in run(tree, corpus).errors)
 
 
-def test_a_cname_before_cutover_is_caught(tree, corpus):
-    """A CNAME file IS what tells GitHub the custom domain is live, and from
-    that moment macrae.github.io redirects to seanmacrae.com -- which still
-    serves WordPress. Shipping it early takes the preview down."""
-    from sitegen import spec
-    assert not spec.CUSTOM_DOMAIN_LIVE, "cutover has happened; update this test"
+def test_a_cname_is_caught(tree, corpus):
+    """Cloudflare serves the domain. A CNAME file tells GitHub Pages that IT
+    does, and GitHub then redirects macrae.github.io -- and every project site
+    under the account -- to seanmacrae.com, where none of them exist."""
     (tree / "CNAME").write_text("seanmacrae.com\n")
-    assert any("still serves WordPress" in e for e in run(tree, corpus).errors)
-
-
-def test_a_wrong_cname_is_caught_after_cutover(tree, corpus, monkeypatch):
-    from sitegen import spec, validate
-    monkeypatch.setattr(spec, "CUSTOM_DOMAIN_LIVE", True)
-    (tree / "CNAME").write_text("example.com\n")
-    report = validate.Report()
-    validate.check_tree(tree, corpus, report)
-    assert any("expected" in e for e in report.errors)
+    assert any("served by Cloudflare" in e for e in run(tree, corpus).errors)
 
 
 def test_a_missing_nojekyll_is_caught(tree, corpus):

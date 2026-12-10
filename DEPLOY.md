@@ -1,100 +1,233 @@
-# Deploying
+# Deploying, and moving the domain to Cloudflare
 
-The site is a committed folder of static files. Cloudflare serves `docs/`
-directly, and a Worker handles the two things a static file cannot.
+Two parts. **How it works** is permanent. **The cutover** is a one-time
+runbook for leaving Bluehost, and is deleted from this file once it is done.
+
+## How it works
 
 ```
-seanmacrae.com ──► Worker
-   ├─ /              static assets   (docs/, exactly as committed)
-   ├─ /api/*   ──► D1  the queryable data behind the visualisations
-   └─ /admin   ──► GitHub Contents API, behind Cloudflare Access
+seanmacrae.com, www  ──►  Cloudflare Worker  (wrangler.toml, worker/src/)
+                            ├─ www.*            301 → seanmacrae.com
+                            ├─ /feed, /feed/*   301 → /feed.xml
+                            ├─ /mana-map*       301 → manamap.seanmacrae.com
+                            ├─ /api/*           D1, read-only (nothing calls it yet)
+                            ├─ /admin*          GitHub Contents API, behind Cloudflare Access
+                            └─ everything else  docs/, exactly as committed
+
+manamap.seanmacrae.com  ──►  GitHub Pages, repo macrae/mana-map
+                             DNS-only CNAME. Cloudflare does not touch it.
+
+macrae.github.io        ──►  GitHub Pages, this repo, main /docs
+                             A mirror of docs/. Canonical tags point at the domain.
 ```
 
 **There is no build step between `docs/` and the deploy.** `wrangler.toml`
 points `[assets]` at `docs/`, so the bytes Cloudflare serves are the bytes CI
-byte-diffs. That used to be a `dist/` tree assembled by `tools/assemble.py`,
-because Mana Map was served from this origin at `/mana-map/`; it is not any
-more — see below — and the derived tree went with it.
+byte-diffs.
 
-## Mana Map is a different site now
-
-`manamap.seanmacrae.com`, its own open-source repository, published by GitHub
-Pages from the repo root. Nothing in this repo builds, copies or serves it. The
-only link is `spec.MANAMAP_URL`, and two things depend on that being absolute:
-
-- The **link checker skips `https://` by rule**, so the hand-off is not checked
-  locally and cannot be. It used to be the root-relative `/mana-map/` sitting in
-  an allowlist *so that* it would be skipped — which meant nothing in the repo
-  could catch it breaking.
-- The **scheduled `links` workflow curls it for real**, outside the blocking
-  gate. That is the only thing that will notice the subdomain going dead.
-
-What this retired, all of it Mana Map's and none of it this site's:
-`tools/assemble.py`, `tools/sync_r2.py`, the Worker's `/mana-map/data/*` route,
-its R2 fallback, the `DecompressionStream` workaround for one 26.78 MiB
-artifact, and the R2 binding in `wrangler.toml`.
-
-**Cloudflare's asset limits did not retire with it.** `assemble.py` was
-enforcing them; `sitegen.validate` does now, and `make deploy` depends on
-`validate` for exactly that reason — over either limit a deploy is rejected
-outright, so it is better to hear it locally.
-
-```
-25 MiB   per asset      ASSET_MAX_BYTES
-20,000   assets total   ASSET_MAX_FILES     (205 today)
-```
-
-A gallery publishing run is the realistic way to breach either: ~560 kept
-images, two files each once published.
-
-## First-time setup
-
-```bash
-npx wrangler login                                   # opens a browser
-npx wrangler d1 create seanmacrae                    # paste the id into wrangler.toml
-make db
-
-# A fine-grained GitHub PAT, Contents: read/write, this repo only:
-npx wrangler secret put GITHUB_TOKEN
-
-make deploy
-```
-
-Then, to protect `/admin`: create a Cloudflare Access application for
-`seanmacrae.com/admin*`, and set `ACCESS_TEAM` and `ACCESS_AUD` in
-`wrangler.toml` from it. **Until both are set, `/admin` refuses every
-request** — it fails closed rather than standing open, which is the one
-failure this codebase could not afford.
-
-## Analytics, and why there is still no JavaScript
-
-Cloudflare gives per-path request analytics in the dashboard for any proxied
-domain, **with no client-side code at all**. That is what this uses, because
-it keeps the site's no-script guarantee intact.
-
-Cloudflare Web Analytics (bounce rate, referrers, Core Web Vitals) needs a
-beacon script. It is a real trade and not an obvious one: adding it means every
-page carries JavaScript for the first time. If you want it, declare it
-deliberately rather than pasting a snippet into the template.
-
-## Day to day
+**Pushing is deploying.** On every push to `main`, CI runs the build gate and,
+only if it passes, `wrangler deploy` (`.github/workflows/site.yml`). That needs
+two repository secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`;
+until they exist the deploy job prints a notice and skips. `make deploy` does
+the same thing from a laptop.
 
 ```bash
 make check      # build, validate, test — before any push
-make deploy     # render, validate, ship
+make dev        # the real Worker over docs/ at localhost:8787
+make deploy     # render, validate, ship (needs `npx wrangler login`)
 ```
 
-Writing a post: edit `content/posts/<slug>/index.md` and `make deploy`. Or use
-`/admin` from any browser — it commits to this repo through the GitHub API
-under your Access identity, and the normal build deploys the result. You never
-make the commit; you still get the history.
+### There is no CNAME file, and there must never be one
 
-## The cutover, in order
+This repository is GitHub's *user site* for the `macrae` account. A `CNAME`
+file in `docs/` would tell GitHub that *it* serves `seanmacrae.com`, and GitHub
+would start redirecting `macrae.github.io` — and every project site under the
+account without its own domain — to `seanmacrae.com/<repo>/`, where the Worker
+has nothing to serve. The build never writes one, the prune deletes a stray
+one, and `make validate` fails on one. Do not set a custom domain in this
+repo's Pages settings, either: that writes the same redirect from the UI.
 
-1. Move DNS for `seanmacrae.com` to Cloudflare (nameserver change at Bluehost).
-2. Add the Worker route for the domain and check the site serves.
-3. Set `CUSTOM_DOMAIN_LIVE = True` in `src/sitegen/spec.py`, `make deploy`.
-4. **Drop the MX record.** Irreversible for mail.
-5. **Cancel Bluehost.** Irreversible for everything.
+### Mana Map is a pass-through
 
-Do not reorder. Steps 4 and 5 are the only ones that cannot be undone.
+`manamap.seanmacrae.com` is a **DNS-only** (grey cloud) `CNAME` to
+`macrae.github.io`. GitHub Pages serves it from `macrae/mana-map`, with
+GitHub's own certificate; nothing in this repo or the Worker builds, copies or
+proxies it. The site links to it through `spec.MANAMAP_URL`, and the Worker
+301s `/mana-map*` there for anyone who guesses the path.
+
+Why not proxied (orange cloud): GitHub issues and renews the Pages certificate
+by answering an HTTP challenge itself. Behind Cloudflare's proxy that
+challenge can fail, and the repo's "Enforce HTTPS" box stays greyed out. A
+pass-through has no reason to be proxied.
+
+The **link checker skips `https://` by rule**, so nothing local can see this
+hand-off break. The weekly `links` job in CI curls it, along with the domain
+itself, and fails red if either stops answering 200.
+
+### Cloudflare's asset limits
+
+```
+25 MiB   per asset      ASSET_MAX_BYTES
+20,000   assets total   ASSET_MAX_FILES     (206 today)
+```
+
+`sitegen.validate` enforces both, and `make deploy` depends on `validate`,
+because over either limit a deploy is rejected outright. A gallery publishing
+run is the realistic way to breach one: ~560 kept images, two files each once
+published.
+
+### `/admin` and `/api`
+
+Both are optional, and the site works without them.
+
+- **`/admin`** edits posts from a browser by committing to this repo through
+  the GitHub API; the normal push-deploy ships the result. It **fails closed**:
+  until `ACCESS_TEAM` and `ACCESS_AUD` are set in `wrangler.toml` it refuses
+  every request. To turn it on: create a Cloudflare Access application for
+  `seanmacrae.com/admin*`, copy its team name and AUD tag into `wrangler.toml`,
+  and `npx wrangler secret put GITHUB_TOKEN` (a fine-grained PAT, Contents:
+  read/write, this repo only).
+- **`/api`** is a read-only query API over D1 (`worker/schema.sql`). No page
+  calls it today. It answers 500 until `make db` has applied the schema.
+
+### Analytics
+
+Cloudflare's dashboard has per-path request analytics for any proxied domain,
+with **no client-side code**. That is what this uses. Cloudflare Web Analytics
+(referrers, Core Web Vitals) needs a beacon script on every page, which the
+site does not otherwise have — the only script is the gallery's, on gallery
+pages, with a `<noscript>` fallback. If you want it, add it deliberately in
+`chrome.py`, not by pasting a snippet.
+
+---
+
+## The cutover: Bluehost → Cloudflare
+
+**Starting point, measured 2026-10-02:** Bluehost is both registrar and DNS
+(`ns1/ns2.bluehost.com`). The apex and `www` serve WordPress from
+`162.241.216.212`. MX is `mail.seanmacrae.com` on the same Bluehost server,
+and **nobody uses `@seanmacrae.com` mail** (confirmed 2026-10-02), so the
+domain is moved with no mail at all. No DNSSEC. The domain is transfer-locked
+and expires **2027-02-05**. `manamap.seanmacrae.com` has **no DNS record**.
+
+Four phases. Each is safe to stop after. **Nothing irreversible happens until
+phase 4**, and phase 4 is the only one that loses anything.
+
+### Phase 0 — now, before anything else
+
+1. **Fix Mana Map. It is down today.** GitHub already redirects
+   `macrae.github.io/mana-map/` to `manamap.seanmacrae.com`, and that name
+   resolves to nothing. In Bluehost → Domains → seanmacrae.com → DNS, add:
+
+   ```
+   CNAME   manamap   macrae.github.io
+   ```
+
+   Cloudflare will copy it in phase 1. Then in GitHub → macrae/mana-map →
+   Settings → Pages, check that the custom domain shows a green check, and tick
+   **Enforce HTTPS** once it allows it (up to an hour for the certificate).
+
+2. **Take the WXR export.** wp-admin → Tools → Export → All content. Save it
+   to `archive/wxr/`. This is the only source of raw `post_content`, and it
+   cannot be made once the WordPress install is gone.
+
+### Phase 1 — Cloudflare takes over DNS (no visible change)
+
+1. Cloudflare dashboard → **Add a domain** → `seanmacrae.com` → Free plan.
+   Let it scan the existing records.
+2. Check the imported records against the starting point above. In
+   particular:
+   - `manamap` CNAME → `macrae.github.io`: set it to **DNS only** (grey cloud).
+   - apex `A` and `www`: leave them as imported for now. WordPress keeps
+     serving through Cloudflare until phase 2.
+   - **Mail: delete it all.** Nobody uses `@seanmacrae.com` mail. Delete the
+     `MX` record, the `mail` record, and anything else Bluehost's mail and
+     cPanel left behind (`autodiscover`, `autoconfig`, `webmail`, `cpanel`,
+     `webdisk`, `whm`, `ftp`, `*._domainkey`, if imported). Then replace the
+     SPF `TXT` and add DMARC, which together tell receiving servers that
+     nothing sends as `@seanmacrae.com`, so spoofed mail is rejected:
+
+     ```
+     TXT   @        "v=spf1 -all"
+     TXT   _dmarc   "v=DMARC1; p=reject"
+     ```
+3. Add GitHub's domain verification, which stops anyone else's GitHub Pages
+   site claiming a `*.seanmacrae.com` name. GitHub → your account Settings →
+   Pages → **Add a domain** → `seanmacrae.com`. It shows a `TXT` record named
+   `_github-pages-challenge-macrae`; add it in Cloudflare, then click Verify.
+4. Bluehost → Domains → seanmacrae.com → **Nameservers** → Custom → the two
+   names Cloudflare gave you.
+5. Wait for Cloudflare's "seanmacrae.com is now active" email. Usually under
+   an hour; up to a day.
+
+To undo: put Bluehost's nameservers back.
+
+### Phase 2 — Cloudflare serves the site
+
+1. Locally: `npx wrangler login`, then `npx wrangler d1 list`. If `seanmacrae`
+   is not listed (the id in `wrangler.toml` belongs to another account), run
+   `npx wrangler d1 create seanmacrae`, paste the new id into `wrangler.toml`,
+   and `make db`.
+2. Optional dry run while WordPress still serves: comment out `routes` in
+   `wrangler.toml`, `make deploy`, and read the site at the
+   `seanmacrae-com.<account>.workers.dev` URL it prints. Put `routes` back.
+3. In Cloudflare DNS, **delete the apex `A` record and the `www` record.** A
+   Worker custom domain refuses to replace an existing record. The site is
+   down from here until the next step finishes — about a minute.
+4. `make deploy`. Wrangler attaches both custom domains and Cloudflare issues
+   their certificates.
+5. Verify:
+
+   ```bash
+   curl -sI https://seanmacrae.com/ | head -1                    # 200
+   curl -sI https://www.seanmacrae.com/about/ | grep -i location # https://seanmacrae.com/about/
+   curl -sI https://seanmacrae.com/feed/ | grep -i location      # https://seanmacrae.com/feed.xml
+   curl -sI https://seanmacrae.com/kochs-snowflake/ | head -1    # 200 — a WordPress permalink
+   curl -s  https://seanmacrae.com/ | grep -c wp-content          # 0
+   ```
+
+6. Make pushes deploy. Cloudflare → My Profile → API Tokens → Create Token →
+   **Edit Cloudflare Workers** template, scoped to this account. Then in GitHub
+   → macrae/macrae.github.io → Settings → Secrets and variables → Actions, add
+   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the account id is in the
+   dashboard sidebar). The next push to `main` deploys.
+
+To undo: re-add the `A` record (`162.241.216.212`) and `www` CNAME, and remove
+the custom domains under Workers → seanmacrae-com → Settings → Domains.
+
+If an address at the domain is ever wanted, Cloudflare → Email → **Email
+Routing** forwards to Gmail for free and writes its own MX and SPF records.
+
+### Phase 3 — move the registration to Cloudflare
+
+Cloudflare Registrar charges the wholesale price with no markup, and the
+transfer adds a year (expiry moves to 2028-02-05). The zone must already be
+active on Cloudflare, which phase 1 did.
+
+1. Bluehost → Domains → seanmacrae.com: turn **Domain Lock** off, and request
+   the **EPP / authorization code** (Bluehost emails it).
+2. Cloudflare → Domain Registration → **Transfer Domains** → select
+   `seanmacrae.com` → paste the code → confirm contact details and pay.
+3. Bluehost may email asking to approve the outgoing transfer. Approving it
+   finishes in minutes; ignoring it finishes in about five days.
+4. Done when Cloudflare lists the domain under Manage Domains and
+   `whois seanmacrae.com | grep Registrar` says Cloudflare.
+
+The site does not blink: DNS has been on Cloudflare since phase 1, and a
+registrar change does not touch it.
+
+If the transfer is rejected for contact reasons, turn off Bluehost's domain
+privacy and retry. Cloudflare redacts WHOIS for free afterwards.
+
+### Phase 4 — cancel Bluehost (irreversible)
+
+Only after **all** of these:
+
+- [ ] phase 3 is complete — the registration is at Cloudflare, not Bluehost.
+      Cancelling a Bluehost account with the domain still registered there
+      can take the domain with it
+- [ ] the WXR export is saved in `archive/`, and `archive/` has its second
+      copy (`migrate/MIGRATION.md`)
+- [ ] the site has served from Cloudflare for a week without trouble
+
+Then cancel the hosting plan, and delete this section from `DEPLOY.md`.

@@ -1,5 +1,8 @@
 /**
- * The read-only data API behind the visualisations.
+ * A read-only data API over D1. AS OF THIS WRITING NO PAGE CALLS IT: it was
+ * built for visualisations that moved to Mana Map with everything else, and is
+ * kept because it is small, read-only and costs nothing idle. Until `make db`
+ * has applied worker/schema.sql it answers 500 "no such table".
  *
  * This exists for the one thing a static site genuinely cannot do: let a chart
  * ASK a question of a dataset too large or too many-shaped to ship as a JSON

@@ -12,7 +12,7 @@ PREVIEW_PORT ?= 8765
 
 .DEFAULT_GOAL := help
 .PHONY: help setup site validate test check serve preview preview-serve \
-        migrate clean deploy db
+        migrate clean deploy dev db thumbs themes themes-report
 
 help:  ## Show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -60,10 +60,19 @@ preview-serve: preview  ## Render preview/ (staged included) and serve it
 # deployed are the bytes CI byte-diffs. `validate` is a hard dependency rather
 # than a habit -- it is what enforces Cloudflare's asset limits, and over them
 # a deploy is rejected outright.
+#
+# CI runs the same `wrangler deploy` on every push to main once the Cloudflare
+# secrets exist (.github/workflows/site.yml), so this target is for the first
+# deploy and for shipping without pushing.
 deploy: site validate  ## Ship to Cloudflare (needs `npx wrangler login`)
 	npx wrangler deploy
 
-db:  ## Apply the D1 schema
+# The real Worker -- redirects, directory indexes, the 404 status -- over the
+# real docs/, locally. `make serve` is a plain file server and does none of it.
+dev: site  ## Render, then run the Cloudflare Worker locally on :8787
+	npx wrangler dev
+
+db:  ## Apply the D1 schema (only /api uses it)
 	npx wrangler d1 execute seanmacrae --remote --file worker/schema.sql
 
 migrate:  ## One-shot WordPress capture + convert. NETWORKED; never in CI.

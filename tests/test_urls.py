@@ -71,6 +71,18 @@ def test_the_project_page_link_matches_spec():
         "a root-relative /mana-map/ link survives; it resolves nowhere now")
 
 
+def test_the_worker_redirect_matches_spec():
+    """The Worker 301s seanmacrae.com/mana-map/ to Mana Map, and it is
+    JavaScript, so it holds a third copy of the URL. Same failure as above:
+    move the subdomain, and the redirect keeps sending people to the old one.
+
+    Prove it by re-introducing the bug: change the copy in index.js alone."""
+    worker = (pathlib.Path(__file__).resolve().parent.parent
+              / "worker" / "src" / "index.js").read_text(encoding="utf-8")
+    assert f'const MANAMAP_URL = "{spec.MANAMAP_URL}";' in worker, (
+        f"worker/src/index.js does not redirect to {spec.MANAMAP_URL}")
+
+
 # ---------------------------------------------------------------- the About page
 
 def test_about_is_a_page_and_not_a_project(corpus):

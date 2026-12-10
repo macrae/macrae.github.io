@@ -1,7 +1,8 @@
 /**
  * seanmacrae.com — one Worker in front of everything.
  *
- *   /api/*          -> D1      the queryable data behind the visualisations
+ *   a few old URLs  -> 301     see redirect() below
+ *   /api/*          -> D1      a read-only query API; no page calls it yet
  *   /admin*         -> GitHub  edit and publish, gated by Cloudflare Access
  *   everything else -> assets  the committed static site, served from docs/
  *
@@ -71,9 +72,42 @@ async function serveAsset(request, env, path) {
   });
 }
 
+/**
+ * The only redirects on the site, and each is a URL somebody already holds.
+ *
+ *   www.seanmacrae.com/*  -> seanmacrae.com/*   one canonical host; the
+ *                                               canonical tags already say so
+ *   /feed, /feed/*        -> /feed.xml          WordPress's feed URL, which
+ *                                               every existing subscriber polls
+ *   /mana-map, /mana-map/* -> Mana Map          its own site, on GitHub Pages
+ *
+ * Essay permalinks need none: WordPress served /<slug>/ and so does this.
+ * `feed` and `mana-map` are reserved slugs in spec.py for this reason.
+ */
+function redirect(url) {
+  const to = new URL(url);
+  if (url.hostname.startsWith("www.")) {
+    to.hostname = url.hostname.slice(4);
+    return Response.redirect(to.toString(), 301);
+  }
+  const p = url.pathname;
+  if (p === "/feed" || p.startsWith("/feed/")) {
+    return Response.redirect(`${url.origin}/feed.xml`, 301);
+  }
+  if (p === "/mana-map" || p.startsWith("/mana-map/")) {
+    return Response.redirect(MANAMAP_URL, 301);
+  }
+  return null;
+}
+
+// Mirrors spec.MANAMAP_URL, which is the source of truth for the site's links.
+const MANAMAP_URL = "https://manamap.seanmacrae.com/";
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const moved = redirect(url);
+    if (moved) return moved;
     const path = decodeURIComponent(url.pathname);
 
     if (path === "/api" || path.startsWith("/api/")) {

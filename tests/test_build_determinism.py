@@ -72,19 +72,20 @@ def test_nojekyll_survives_pruning(corpus):
         shutil.rmtree(root)
 
 
-def test_the_cname_follows_the_cutover_switch(corpus, monkeypatch):
-    """The CNAME file IS the thing that makes the custom domain live, so it
-    must not appear until DNS has moved -- otherwise macrae.github.io
-    redirects to a domain still serving WordPress."""
-    from sitegen import spec
+def test_a_stray_cname_is_pruned(corpus):
+    """Cloudflare serves the domain, so a CNAME in the tree would only make
+    GitHub redirect macrae.github.io and its project sites away. The build
+    never writes one, and one left behind -- by hand, or by the old cutover
+    switch -- must not survive a build."""
     root = pathlib.Path(tempfile.mkdtemp())
     try:
         build.write(build.plan(corpus), root=root)
-        assert not (root / "CNAME").exists(), "CNAME shipped before cutover"
+        assert not (root / "CNAME").exists(), "the build wrote a CNAME"
 
-        monkeypatch.setattr(spec, "CUSTOM_DOMAIN_LIVE", True)
-        build.write(build.plan(corpus), root=root)
-        assert (root / "CNAME").read_text().strip() == spec.CNAME
+        (root / "CNAME").write_text("seanmacrae.com\n")
+        _, removed = build.write(build.plan(corpus), root=root)
+        assert "CNAME" in removed
+        assert not (root / "CNAME").exists(), "a stray CNAME survived the prune"
     finally:
         shutil.rmtree(root)
 

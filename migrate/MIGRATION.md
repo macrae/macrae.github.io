@@ -115,14 +115,19 @@ That distinction is the entire rescue.
 ## Where the archive lives
 
 `archive/` is **gitignored** and must never be committed — this repository is
-served by GitHub Pages, so anything in it is public and counts against the
-budget. Git also gives nothing for immutable binary blobs, and Git LFS is ruled
-out on the same grounds the sibling mana-map repo rules it out: Pages serves
-LFS pointer files, not content.
+public, so anything in it is published. Git also gives nothing for immutable
+binary blobs, and Git LFS is ruled out on the same grounds the sibling mana-map
+repo rules it out: Pages serves LFS pointer files, not content.
 
-The archive is a tarball plus `MANIFEST.sha256` in **two physical locations**.
+It is **~2.8 GB** now, almost all of it the Midjourney originals
+(`gallery-source/`, 2.6 GB) — far more than the WordPress capture this section
+was first written for. `MANIFEST.jsonl` records every captured URL and its
+hash; there is no `MANIFEST.sha256` yet.
 
-- [ ] local copy: _record path_
+The plan is a tarball plus `MANIFEST.sha256` in **two physical locations**.
+**Today there is one copy**, on this laptop.
+
+- [x] local copy: `archive/` in this working tree
 - [ ] off-site copy: _record location_
 - [ ] `MANIFEST.sha256` written and the copy verified against it
 
@@ -137,7 +142,9 @@ The archive is a tarball plus `MANIFEST.sha256` in **two physical locations**.
 - [x] all 104 content-referenced files verified present
 - [ ] **WXR export** from `wp-admin → Tools → Export → All content` — the only
       source of raw `post_content`, because `?context=edit` returns 401. Needs
-      a logged-in browser; cannot be scripted.
-- [ ] **Full mirror** including `wp-content/ql-cache/`, with the browser UA
-      (`brew install wget` first)
+      a logged-in browser; cannot be scripted. Save to `archive/wxr/`. This is
+      phase 0 of the cutover in `DEPLOY.md`.
+- [~] **Full mirror**: `archive/mirror/` holds 26 MB of rendered pages, but
+      **none of `wp-content/ql-cache/`**. Not blocking — the equations are
+      recovered as LaTeX — but it is not the full mirror this item asked for.
 - [ ] archive duplicated to a second location and verified

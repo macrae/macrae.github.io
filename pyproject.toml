@@ -1,12 +1,14 @@
 [project]
 name = "seanmacrae-com"
 version = "0.1.0"
-description = "seanmacrae.com — a static site that owns its own data"
+description = "seanmacrae.com — a hand-built static site: essays, projects, and a Midjourney gallery"
+license = { text = "MIT (code); CC BY 4.0 (content) — see LICENSE" }
 requires-python = ">=3.12"
 
 # THESE LIBRARIES PRODUCE COMMITTED BYTES, so they are source, not tooling.
 # A bump that changes one glyph of rendered output turns the byte-diff gate
-# red, which is the system telling the truth. uv.lock is what enforces it.
+# red, which is the system telling the truth. The exact `==` pins are what
+# enforce it; there is no lockfile, so transitive dependencies (mdurl) float.
 dependencies = [
   "markdown-it-py==4.0.0",
   "mdit-py-plugins==0.5.0",

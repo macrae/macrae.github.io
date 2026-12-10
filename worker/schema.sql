@@ -1,4 +1,5 @@
--- D1: the queryable half of the site.
+-- D1, behind the read-only /api (worker/src/api.js). Nothing on the site
+-- queries it yet.
 --
 -- Deliberately NOT the content. Posts stay markdown in git; this holds the
 -- datasets that sit behind a visualisation, where shipping the whole thing as

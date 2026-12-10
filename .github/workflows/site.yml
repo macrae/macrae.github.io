@@ -1,19 +1,31 @@
-# There is NO deploy step here, deliberately.
+# Build gate, deploy, and a weekly check on the one link nothing else can see.
 #
-# GitHub Pages serves this repository's docs/ directory straight from `main`
-# in its "deploy from a branch" mode. The rendered HTML is committed, so
-# pushing IS deploying. Adding an Actions-based Pages deploy would quietly
-# take ownership of the URL away from the committed tree and make the
-# byte-diff gate below meaningless.
+# PUSHING IS DEPLOYING, to two places, and both serve the committed docs/
+# exactly as it is:
+#
+#   seanmacrae.com     Cloudflare. The `deploy` job below runs `wrangler
+#                      deploy`, which uploads docs/ as-is -- there is no build
+#                      step between the byte-diffed tree and what is served.
+#   macrae.github.io   GitHub Pages, "deploy from a branch" mode, main /docs.
+#                      A mirror. Every page's canonical tag names seanmacrae.com.
+#
+# The deploy runs ONLY after the build gate passes, so a tree that does not
+# match its source never reaches the domain.
 name: site
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 9 * * 1"   # Mondays, for the `links` job only
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       # depth 1 is correct here. The sibling mana-map repo needs fetch-depth: 0
@@ -56,20 +68,65 @@ jobs:
 
       - run: make test PYTEST_ARGS=-rs
 
-  # NOT in the blocking gate. The one link this site most wants to be sure of
-  # lives on another origin entirely, and a network check inside a determinism
-  # gate is a flaky gate. This is the ONLY thing that can catch the Mana Map
-  # hand-off going dead: it is an absolute URL, so the link checker skips it by
-  # rule and no amount of local validation will ever touch it.
+  # Ships docs/ and the Worker to Cloudflare. Needs two repository secrets:
+  #   CLOUDFLARE_API_TOKEN   "Edit Cloudflare Workers" template, this account
+  #   CLOUDFLARE_ACCOUNT_ID  from the dashboard sidebar
+  # Until they exist the job says so and succeeds, rather than turning every
+  # push red before the cutover is done.
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Cloudflare credentials
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::CLOUDFLARE_API_TOKEN is not set; skipping the Cloudflare deploy. See DEPLOY.md."
+
+      - uses: actions/checkout@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+
+      - uses: actions/setup-node@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          node-version: '22'
+          cache: npm
+
+      # package-lock.json pins wrangler, so CI deploys with the same version
+      # `make deploy` uses locally.
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm ci
+
+      - name: wrangler deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx wrangler deploy
+
+  # NOT in the blocking gate. A network check inside a determinism gate is a
+  # flaky gate. This is the ONLY thing that can catch the Mana Map hand-off
+  # going dead: it is an absolute URL, so the link checker skips it by rule
+  # and no amount of local validation will ever touch it. A failure here shows
+  # up as a red scheduled run and a GitHub notification email.
   links:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: External links, including the mana-map hand-off
+      - name: The domain, its feed redirect, and the Mana Map hand-off
         run: |
-          set +e
-          for u in https://manamap.seanmacrae.com/ https://github.com/macrae; do
-            code=$(curl -sL -o /dev/null -w '%{http_code}' "$u")
+          fail=0
+          for u in https://seanmacrae.com/ \
+                   https://seanmacrae.com/feed.xml \
+                   https://manamap.seanmacrae.com/ \
+                   https://github.com/macrae; do
+            code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 30 "$u")
             echo "$code  $u"
+            if [ "$code" != "200" ]; then
+              echo "::error::$u answered $code"
+              fail=1
+            fi
           done
+          exit $fail

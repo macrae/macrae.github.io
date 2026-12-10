@@ -2,37 +2,55 @@ name = "seanmacrae-com"
 main = "worker/src/index.js"
 compatibility_date = "2026-09-01"
 
-# THE COMMITTED TREE IS SERVED DIRECTLY. This was `./dist`, an assembled tree
-# that merged docs/ with a sibling repository's viz and handbooks; Mana Map moved
-# to its own subdomain, so the assembly step had nothing left to assemble and
-# tools/assemble.py is gone. Pointing at docs/ means the bytes Cloudflare serves
-# are the bytes CI byte-diffs — there is no derived tree in between that could
-# disagree with either.
+# WHERE THE WORKER ANSWERS. Custom domains, not routes: Cloudflare creates the
+# DNS record and the certificate for each, and serves the Worker as the origin
+# -- there is no server behind it to fall through to.
+#
+# THESE ONLY DEPLOY ONCE THE ZONE IS ACTIVE in this Cloudflare account, and
+# only once the old A/CNAME records for both names have been deleted (a custom
+# domain refuses to replace an existing record). DEPLOY.md has the order.
+# Before then, `npx wrangler dev` serves the same Worker locally.
+#
+# www is attached so it gets a certificate; the Worker 301s it to the apex.
+routes = [
+  { pattern = "seanmacrae.com", custom_domain = true },
+  { pattern = "www.seanmacrae.com", custom_domain = true },
+]
+# Also reachable at seanmacrae-com.<account>.workers.dev, which is handy for
+# checking a deploy before DNS moves and harmless after: every page carries a
+# canonical tag pointing at seanmacrae.com.
+workers_dev = true
+
+# THE COMMITTED TREE IS SERVED DIRECTLY. Pointing at docs/ means the bytes
+# Cloudflare serves are the bytes CI byte-diffs -- there is no derived tree in
+# between that could disagree with either.
 [assets]
 directory = "./docs"
 binding = "ASSETS"
 not_found_handling = "none"
-# NO REDIRECTS. The default ("auto-trailing-slash") rewrites /foo.html to /foo
-# and bounces the browser to get there. Every internal link here is a directory
-# (`/<slug>/`), so the rewrite buys nothing and costs a round trip. Directory
-# indexes and the 404 page are handled explicitly in worker/src/index.js.
+# NO AUTOMATIC REDIRECTS. The default ("auto-trailing-slash") rewrites
+# /foo.html to /foo and bounces the browser to get there. Every internal link
+# here is a directory (`/<slug>/`), so the rewrite buys nothing and costs a
+# round trip. Directory indexes, the 404 page and the handful of deliberate
+# redirects are all in worker/src/index.js.
 html_handling = "none"
+# The Worker runs FIRST on every request, not only on a missed asset. Without
+# this, www.seanmacrae.com/ and /feed/ would be answered by the asset store
+# before the redirect could run.
+run_worker_first = true
 
-# The queryable data behind the visualisations. Content does NOT live here --
-# posts stay markdown in git.
+# D1, for the read-only /api. Content does NOT live here -- posts stay markdown
+# in git -- and as of this writing no page calls /api; the schema is in
+# worker/schema.sql and `make db` applies it.
 [[d1_databases]]
 binding = "DB"
 database_name = "seanmacrae"
 database_id = "e79b0641-4b2e-4d07-a636-b41c755b6534"
 
-# NO R2 BINDING, and no commented-out one waiting to be uncommented. R2 was
-# here for one reason: 237 MiB of Mana Map artifacts with a single file over
-# Cloudflare's 25 MiB per-asset cap. That corpus is served by GitHub Pages from
-# its own repository now, where neither limit applies. If this site ever needs
-# object storage it will be for its own reasons, and those reasons should be
-# written down at the time rather than inherited from a problem that is solved.
-
 [vars]
+# What /admin commits to. The repository is called macrae.github.io for
+# historical reasons -- it is GitHub's user-site name, and the Pages mirror
+# still serves from it -- but it is the seanmacrae.com source.
 GITHUB_REPO = "macrae/macrae.github.io"
 GITHUB_BRANCH = "main"
 # ACCESS_TEAM and ACCESS_AUD are set after the Access application exists.

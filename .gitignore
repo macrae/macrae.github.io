@@ -1,6 +1,7 @@
-# THE CAPTURE. Never served, never committed.
-# ~250 MB of immutable blobs: git gives nothing for these, and Git LFS is ruled
-# out on the same grounds mana-map rules it out — Pages serves LFS pointers, not
+# THE CAPTURE AND THE ORIGINALS. Never served, never committed.
+# ~2.8 GB of immutable blobs (the WordPress capture, the Midjourney originals,
+# the embedding cache): git gives nothing for these, and Git LFS is ruled out
+# on the same grounds mana-map rules it out — Pages serves LFS pointers, not
 # content. Two physical copies + MANIFEST.sha256 is the archive strategy.
 # migrate/MIGRATION.md records where those copies live.
 /archive/

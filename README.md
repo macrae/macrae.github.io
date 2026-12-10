@@ -2,15 +2,19 @@
 
 A hand-built static site: essays, projects, and a gallery of ~2,400 Midjourney
 images that cluster themselves from the text of their own prompts. No
-framework, no CMS, no runtime backend. `content/` is the source, `docs/` is the
-rendered site and is committed, so pushing is deploying.
+framework, no CMS. `content/` is the source, `docs/` is the rendered site and is
+committed, and pushing to `main` deploys it to Cloudflare.
 
 It replaces a WordPress install on Bluehost. The domain stays; the host goes.
+**Until the cutover in `DEPLOY.md` is done, `seanmacrae.com` still serves
+WordPress** and this site is readable at
+[macrae.github.io](https://macrae.github.io/).
 
 ```
-make setup     # .venv + install
+make setup     # .venv + install (needs uv)
 make check     # build, validate, test — run this before pushing
 make serve     # read it at localhost:8000
+make dev       # the same, through the real Cloudflare Worker, at :8787
 ```
 
 ## What is here
@@ -34,14 +38,17 @@ the tool now refuses to name a cluster it cannot justify, so fewer themes carry
 a name and those that do are the confident ones. `make themes-report` prints
 the current figures; `notes/gallery.md` has every measurement behind them.
 
-**Mana Map**, a separate project, served as a wing of the same domain. It is
-what pushed hosting off static Pages and onto Cloudflare: see `DEPLOY.md`.
+**Mana Map**, a separate open-source project at
+[manamap.seanmacrae.com](https://manamap.seanmacrae.com/). It is its own
+repository ([macrae/mana-map](https://github.com/macrae/mana-map)) published
+by GitHub Pages; this site only links to it, and the domain's DNS passes the
+subdomain straight through to GitHub.
 
 ## How the site is built
 
 ```
-content/  ──►  src/sitegen  ──►  docs/  ──►  Cloudflare
-markdown       plan/write/prune     committed HTML
+content/  ──►  src/sitegen  ──►  docs/  ──►  Cloudflare Worker   seanmacrae.com
+markdown       plan/write/prune  committed  └► GitHub Pages     macrae.github.io (mirror)
 ```
 
 `make site` renders every page, then **deletes everything under `docs/` that is
@@ -51,6 +58,12 @@ meaningful if a file that stopped being generated actually disappears.
 
 The renderer is stdlib plus `markdown-it-py`. No network, no numpy, no torch —
 asserted by a test that AST-scans the package for banned imports.
+
+Cloudflare serves `docs/` as static assets through a small Worker
+(`worker/src/`) that adds the few things a file cannot: directory indexes
+without redirects, a real 404 status, 301s for `www` and WordPress's old
+`/feed/`, and an optional browser editor at `/admin`. `DEPLOY.md` has all of
+it.
 
 ## The gallery pipeline
 
@@ -87,5 +100,12 @@ everything downstream is arithmetic on a float32 matrix and runs under
 | `notes/frontend.md` | UI patterns, and the bugs that taught them |
 | `notes/decisions.md` | why the stack is what it is |
 | `notes/PLAN.md` | where things stand, what is next |
-| `DEPLOY.md` | Cloudflare, the Worker, D1 |
+| `DEPLOY.md` | hosting, the Worker, and the Bluehost → Cloudflare cutover runbook |
 | `migrate/MIGRATION.md` | the WordPress capture |
+
+## License
+
+Open. The code is [MIT](LICENSE); the essays, images and other content are
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party
+material quoted for commentary — the comic book covers, mainly — is not
+covered. [`LICENSE`](LICENSE) has the details.
