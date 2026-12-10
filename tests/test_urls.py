@@ -21,7 +21,8 @@ def test_every_migrated_post_keeps_its_wordpress_permalink(corpus):
             f"{entry.slug}: was served at {original}, would now be at "
             f"{expected} — an inbound link would break")
         checked += 1
-    assert checked >= 12, f"only {checked} posts carry a wp_link"
+    migrated = sum(1 for e in corpus.essays if e.meta.get("wp_link"))
+    assert checked == migrated >= 1, f"only {checked} posts carry a wp_link"
 
 
 def test_no_ESSAY_claims_a_reserved_path(corpus):

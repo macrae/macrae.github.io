@@ -25,7 +25,7 @@ On the one hand, I’ve seen people fit exponential curves through the data and 
 
 On the other hand, I’ve come across many compelling data visualizations and statistical models that effectively communicate the impact of [social distancing](https://www.theatlantic.com/family/archive/2020/03/coronavirus-what-does-social-distancing-mean/607927/), like this nifty simulation by the [Washington Post](https://www.washingtonpost.com/graphics/2020/world/corona-simulator/), or this [article](https://towardsdatascience.com/social-distancing-to-slow-the-coronavirus-768292f04296) by Christian Hubbs that uses an epidemiological model to visualize flattening of the curve.
 
-Considering the state of the world, I wanted to learn more about how to properly make sense of this data, so while in quarantine with my wife and two kids, I read up on epidemiological models and tried applying my learnings to [John Hopkins University’s](https://coronavirus.jhu.edu/) open COVID-19 dataset.
+Considering the state of the world, I wanted to learn more about how to properly make sense of this data, so while in quarantine, I read up on epidemiological models and tried applying my learnings to [John Hopkins University’s](https://coronavirus.jhu.edu/) open COVID-19 dataset.
 
 My intent here is for my own edification. I will not extrapolate any findings or make predictions about the final number of confirmed cases or deaths. I don’t claim to be an expert in this field, and none of this has been peer reviewed yet, so please question every bit of it.
 

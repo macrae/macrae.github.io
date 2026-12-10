@@ -5,7 +5,7 @@ date: 2023-01-07
 status: published
 wp_id: 3039
 wp_link: "https://seanmacrae.com/explorations-in-gameboy-latent-space/"
-wp_excerpt: "As a parent, finding a few moments of solitude can be challenging. But in these precious moments — when I could be doing something actually productive – I often find myself exploring the vast and mysterious realm of the Midjourney text-to-image Discord server (a Stable Diffusion algorithm). I recently explored the Gameboy’s latent space for […]"
+wp_excerpt: "Finding a few moments of solitude can be challenging. But in these precious moments — when I could be doing something actually productive – I often find myself exploring the vast and mysterious realm of the Midjourney text-to-image Discord server (a Stable Diffusion algorithm). I recently explored the Gameboy’s latent space for […]"
 wp_categories: [Art]
 wp_tags: []
 source: wordpress-rest-v2
@@ -17,7 +17,7 @@ disclosure: [summary, images]
 mark: no-ai
 ---
 
-As a parent, finding a few moments of solitude can be challenging. But in these precious moments — when I could be doing something actually productive – I often find myself exploring the vast and mysterious realm of the Midjourney text-to-image Discord server (a Stable Diffusion algorithm). I recently explored the Gameboy’s latent space for nostalgia and comfort in this fast-paced, digital world I live within – a much welcome respite.
+Finding a few moments of solitude can be challenging. But in these precious moments — when I could be doing something actually productive – I often find myself exploring the vast and mysterious realm of the Midjourney text-to-image Discord server (a Stable Diffusion algorithm). I recently explored the Gameboy’s latent space for nostalgia and comfort in this fast-paced, digital world I live within – a much welcome respite.
 
 I enjoy taking something familiar and well-known and casting it in a new light, and these Stable Diffusion models can transport me to new and unfamiliar contexts and perspectives with a single prompt. That’s why in this series, I have also included descriptions – written by myself – as an art critic examining each one on its visual merits and my emotional response to the piece.
 

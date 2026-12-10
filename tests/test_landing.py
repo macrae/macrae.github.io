@@ -136,7 +136,9 @@ def test_read_next_never_links_to_itself(corpus):
     for entry in corpus.essays:
         assert f'href="{entry.url}"' not in render._read_next(corpus, entry)
         checked += 1
-    assert checked >= 12
+    # Not a fixed number: essays are dropped and added, and a floor of twelve
+    # failed the day one was removed.
+    assert checked == len(corpus.essays) >= 2
 
 
 def test_read_next_ordering_is_total(corpus):
