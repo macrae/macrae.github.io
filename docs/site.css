@@ -242,6 +242,16 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
               grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
 .sm-gallery figure { margin: 0; }
 
+/* Playing cards. `auto-fill`, not `auto-fit`: a section holding ONE card must
+   not stretch it across the page (the commander did, 1300px wide). */
+.sm-cards { grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+            margin: 1.2rem 0 2.5rem; }
+.sm-cards a { display: block; border-radius: 4.5%/3.2%; overflow: hidden; }
+.sm-cards img { display: block; width: 100%; height: auto; }
+@media (max-width: 30rem) {
+  .sm-cards { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+}
+
 /* A gallery that carries its OWN caption describing the whole grid, as
    distinct from captions on the individual images inside it. */
 .sm-gallery-fig { margin: 2.5rem 0; }
