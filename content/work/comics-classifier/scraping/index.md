@@ -11,29 +11,47 @@ wp_categories: [Data Science]
 wp_tags: [ComicsNet, Web Scraping]
 source: wordpress-rest-v2
 summary: "Lessons from a deliberately scrappy scraper: JSONL over JSON, an append-only log, and why the data-collection code does not deserve to be a proper package."
-disclosure: [summary]
-mark: no-ai
+disclosure: [summary, prose]
+mark: ai-assisted
 ---
 
-Here I present the lessons I learned while creating a web-scraper module for my [ComicsNet](/work/comics-classifier/motivation/) project. I don’t consider this module to be a _proper_ Python package at all yet; maybe ever. It is the mildewing tech debt of Data Science. Tech debt, like financial debt, has many forms and, depending on conditions, can be either responsible or ill-advised. For example, taking out a small business loan to grow inventory and scale distribution can be considered good debt. However, financing a shopping spree at Manolo Blahnik on a 30% APR line of credit is terrible debt (well, if you don’t pay it off that month).
+ComicsNet needed labeled data, and a lot of it. I got it by scraping [https://www.comics.org](https://www.comics.org) with a module I don’t consider a _proper_ Python package at all yet; maybe ever. These are the lessons from building it:
 
-A similar argument can be made for data science – and why I’m never going to obsess over making the web scraping component of ComicsNet robust. It’s kludgey at times, showing a great disregard for proper software development. But, my aim is not to support a web scraping module for people who want to scrape a custom dataset from [https://www.comics.org](https://www.comics.org). My goal is to curate an extensive and exciting dataset that I can publish and refer to as an artifact in my modeling efforts. As such, this is tech debt that may pay dividends down the road in terms of the most essential piece to any data science project: labeled data. So I will accept and pay interest on that tech debt, and if the payments prove too high, I’ll just have to pay it down. But it’s a cost I’m willing to incur for now.
+- store the data as JSONL
+- log every step to an append-only file
+- learn the site’s URLs before writing code
+- treat each kind of page as its own type
+- parameterize your `main()`
+- print what the job is doing
+- don’t get blocked
 
-So, I need labeled data, and I need a lot of it. My bias is to move quickly through the research and development cycle at least once. That way, I can identify any big unknown-unknowns and chart-out the general lay of the land. Over optimizing any part in the R&D cycle – especially the first time through – can come at the cost of how long it takes to form an understanding of the entire problem space; things like, the data, downstream dependencies, integration complexity, or customer requirements. My understanding can change, and I want to expose as much of the problem space as possible to maximize the likelihood that I’m working on the right, or next most valuable, thing. The best way to do that is simply by trying to create the thing I want, end-to-end.
+The module is the first piece of the [ComicsNet](/work/comics-classifier/motivation/) project.
 
-The purpose of this article is to detail how a person interested in web-scraping for the single-minded purpose of hobbling together a semi-reproducible, set of data and labels may go about that.
+## Tech debt, on purpose
 
-## JSONL
+This scraper is the mildewing tech debt of Data Science. Tech debt, like financial debt, has many forms and can be responsible or ill-advised depending on conditions. Taking out a small business loan to grow inventory and scale distribution is good debt. Financing a shopping spree at Manolo Blahnik on a 30% APR line of credit is terrible debt (well, if you don’t pay it off that month).
 
-JavaScript Object Notation (JSON) is a standard data exchange format. It replaced XML in the mid-aughts as the preferred standard for sending and receiving data. JSON (sans L) is array-formatted and requires the entire array is parsed to return selected entries from some JSON file. JSONL is new-line delimited, and there’s no need to load the whole dataset into memory to index it. You can easily append new records to JSONL, which is why I selected this data standard. I wanted to log the events of the web scraper at runtime, where there’s a high frequency of I/O. Using standard JSON, I would have to read the entire JSON dataset, add the new record, and then write it back to JSON.
+I’m never going to obsess over making this component robust. It’s kludgey at times and shows a great disregard for proper software development. My aim is not to support a scraping module for other people. My goal is to curate an extensive and exciting dataset that I can publish and refer to in my modeling work. Labeled data is the most essential piece of any data science project, so this is debt that may pay dividends. I’ll pay the interest, and if the payments get too high, I’ll pay it down.
 
-There are other benefits to JSONL. For machine learning, JSONL can be treated as an iterable, and selecting a single row can be performed without the requirement of loading the complete dataset into memory. For batch training models on large data, it’s desirable to be able to select the index of the next batch from the file.
+My bias is to move quickly through the research and development cycle at least once. That way I can find the big unknown-unknowns and chart the general lay of the land. Over-optimizing any one part, especially the first time through, delays understanding the whole problem: the data, the downstream dependencies, the integration complexity, the customer requirements. The best way to expose all of that is to build the thing I want, end-to-end.
 
-## The Append-only Log
+So this is for a person who wants to scrape for one purpose: hobbling together a semi-reproducible set of data and labels.
 
-This is a pro-tip that I had to learn the hard way. If the script you are running does a bunch of things repeatedly, don’t wait until you’ve collected a bunch of stuff in memory to write it to disk. Log each step to a file as you go. Whenever you invariably get snagged by some corner case that fails halfway through the job, you won’t lose all the information you’ve already collected. If you build your application in a way to reason about the log, then you can configure it to kick off the job again, picking back up where it failed before.
+## Store it as JSONL
 
-Here’s an example of a single record in the scraped dataset. Each row in the JSONL file contains an object like this.
+JavaScript Object Notation (JSON) is a standard data exchange format. A plain JSON file is one array, and the whole array has to be parsed to get at any entry. JSONL is new-line delimited: one record per line.
+
+I picked JSONL because appending is cheap. I wanted to log the scraper’s events at runtime, with a high frequency of I/O. With plain JSON, I would have to read the entire dataset, add the new record, and write it all back.
+
+It helps later, too. For machine learning, JSONL can be treated as an iterable, and one row can be selected without loading the complete dataset into memory. When batch training on large data, it’s useful to pick the next batch straight from the file.
+
+## Keep an append-only log
+
+This is a pro-tip I had to learn the hard way. If your script does a bunch of things repeatedly, don’t wait until you’ve collected everything in memory to write it to disk. Log each step to a file as you go.
+
+You will invariably get snagged by some corner case that fails halfway through the job. With a log, you don’t lose what you’ve already collected. And if you build the application to reason about the log, you can kick the job off again and pick up where it failed.
+
+Here’s a single record in the scraped dataset. Each row in the JSONL file contains an object like this.
 
 ```json
 {
@@ -69,14 +87,15 @@ Here’s an example of a single record in the scraped dataset. Each row in the J
 }
 ```
 
-And the value of the `save_to` key points to a path containing the comic book cover image:
+The value of the `save_to` key points to a path containing the cover image:
 
 ![](media/Screen-Shot-2020-02-09-at-2.36.16-PM.webp)
 
-## Beautiful Soup
+## Start with Beautiful Soup
 
-The grappling hook of the `comcics_net.webscraper` utility belt is
-this method takes a URL and returns a BS4 object. It is the workhorse of the whole module.
+If you’re web-scraping in Python, start with BeautifulSoup. It parses HTML (a tree-like data structure) into Python objects. Navigating, searching and modifying parse trees is far more ergonomic than reasoning about strings.
+
+The grappling hook of the `comics_net.webscraper` utility belt is this method. It takes a URL and returns a BS4 object, and it is the workhorse of the whole module.
 
 ```python
 def get_soup(url: str) -> BeautifulSoup:
@@ -87,21 +106,21 @@ def get_soup(url: str) -> BeautifulSoup:
     return BeautifulSoup(html, "html.parser")
 ```
 
-If you’re web-scraping in Python, start with BeautifulSoup. It parses HTML (a tree-like data structure) into Python objects. Navigating, searching, and modifying parse trees is far more ergonomic than reasoning about strings.
+## Learn the site’s URLs
 
-### Understand the URL Subdirectory
+A URL has a scheme (http:// or https://), a domain (google, stackoverflow, etc.), a top-level domain (.com, .edu, .io) and a path. The path says which page or section of the site you’re on. On some sites the paths are highly interpretable, and then it’s straightforward to navigate programmatically by generating URLs on the fly.
 
-A standard URL consists of a schema (http:// or https://), subdomain (google, stackoverflow, etc.), top-level domain (.com, .edu, .io) and subdirectory. The subdirectory defines the particular page or section of a webpage you’re on. Some website subdirectory structure design is highly interpretable. If so, it may be straight forward to navigate the site programmatically by generating URLs on the fly. After poking around the site a bit, I decided to use the publisher and page subdirectory keys as the URL entry-point. The publisher page is what the web-scraper would be configured to at the start of programmatically traversing a page, clicking into links, and pulling down data.
+After poking around comics.org, I used the publisher and page as the entry point. The scraper starts on a publisher page, then clicks into links and pulls down data.
 
 ```text
 https://www.comics.org/publisher/54/?page=1
 ```
 
-The above URL is for publisher 54 (Detective Comics, or DC), page 1. Each publisher page contains a table of their published Series with some metadata.
+That is publisher 54 (Detective Comics, or DC), page 1. Each publisher page has a table of its published Series with some metadata.
 
 ![](media/Screen-Shot-2020-02-09-at-2.07.03-PM.webp)
 
-The “Covers” field on the Publisher’s page contains a link that can be followed to a Series page. When you click through, you’ll see that the URL subdirectory changes, reflecting the different subdirectory you are now in.
+The “Covers” field links to a Series page. Click through and the path changes.
 
 ```text
 https://www.comics.org/series/3370/covers/
@@ -109,7 +128,7 @@ https://www.comics.org/series/3370/covers/
 
 ![](media/Screen-Shot-2020-02-09-at-2.16.02-PM.webp)
 
-From the Series page, it was an exercise in mapping over each issue, collecting the links, and following each to their Issues page. Once again, clicking through an Issue link takes you to a new subdirectory.
+From the Series page, it was an exercise in mapping over each issue, collecting the links, and following each to its Issue page.
 
 ```text
 https://www.comics.org/issue/42256/
@@ -117,7 +136,7 @@ https://www.comics.org/issue/42256/
 
 ![](media/Screen-Shot-2020-02-09-at-2.23.08-PM.webp)
 
-I then scraped the cover metadata from the issue page and follow the issue page link to the cover image:
+I scraped the cover metadata from the Issue page, then followed its link to the cover image:
 
 ```text
 https://www.comics.org/issue/42256/cover/4/
@@ -125,9 +144,11 @@ https://www.comics.org/issue/42256/cover/4/
 
 ![](media/Screen-Shot-2020-02-09-at-2.25.20-PM.webp)
 
-And download the attached jpeg and log the issue metadata and image to the logger.
+Last, download the attached jpeg and log the issue metadata and the image.
 
-To perform the above navigation required parsing many different HTML tree structs. I found it easier to think about each page as a class object with defined attributes. I then wrote methods that take this class type. For example, an issue page would be referred to as an `issue_soup` object. Knowing the attributes of `issue_soup`, I could then do something particular with that object, like parse it for the title. I wrote many methods that take a `BS4` object and return some features of that class type. For example:
+## Treat each page as a type
+
+All that navigation meant parsing many different HTML trees. I found it easier to think about each page as a class object with defined attributes, and to write methods that take that type. An issue page is an `issue_soup` object. Knowing what an `issue_soup` has, I could do something particular with it, like parse it for the title. I wrote many methods that take a `BS4` object and return some feature of that page type. For example:
 
 ```python
 def get_issue_title(issue_soup: BeautifulSoup) -> str:
@@ -144,15 +165,15 @@ def get_issue_title(issue_soup: BeautifulSoup) -> str:
     )
 ```
 
-This is a typical pattern I repurposed as I poked around and deduced what meta-data features I could extract, and how.
+I repurposed this pattern over and over as I poked around and worked out which metadata I could extract, and how.
 
-There’s some real nasty stuff in the webscraper methods that I look back on now and shudder—making heads or tails out of any of these methods now? No way! But once again, that’s OK, because this isn’t designed to be reusable software – it’s all a one-time effort to curate a dataset and do some deep learning.
+There’s some real nasty stuff in the webscraper methods that I look back on now and shudder. Making heads or tails of them now? No way! Once again, that’s OK. This isn’t designed to be reusable software. It’s a one-time effort to curate a dataset and do some deep learning.
 
-## Save Yourself Some Time w/ a `main()`
+## Parameterize your `main()`
 
-If you thought `comics_net.webscraper` had some tech debt, you ain’t seen `comics_net.webscraper_main` yet. It takes all of the relatively well-named methods in the `webscraper` module and composes them into a teetering collection of nested if/else statements that each address some one-off, not well-documented detail of the statically-generated website. This was developed through a sheer process of elimination after much debugging and failed runs. Thomas Edison’s old quote about a million-ways that don’t work is true.
+If you thought `comics_net.webscraper` had some tech debt, you ain’t seen `comics_net.webscraper_main` yet. It takes the relatively well-named methods in the `webscraper` module and composes them into a teetering collection of nested if/else statements, each one handling some one-off, poorly documented detail of the site. It was developed by sheer process of elimination, after much debugging and many failed runs. Edison’s line about finding ways that don’t work is true.
 
-By URL. How are your URLs structured? I converged on a pattern around issue URLs early. I regretted not using a more generic interface for web scraping and parameterizing the `main()` to run on an artist or search results pages. Parameterize Your `main()`.
+Think about how your URLs are structured before you write it. I converged on a pattern around issue URLs early, and I regret it. A more generic interface would have let the same `main()` run on an artist page or a search results page.
 
 ```bash
 python3 comics_net/webscraper_main.py\
@@ -161,10 +182,10 @@ python3 comics_net/webscraper_main.py\
  --issue_count 2
 ```
 
-## Use std out
+## Print what the job is doing
 
-So you see what’s happening. Just hitting execute and then waiting in the dark for your computer to return what you asked it to – especially if it takes more than minutes. Add a progress bar. Add an index count. Add some logging messages just saying what you did – like: “Loaded 378 records from s3://comics-net/avengers”. You’ll be thankful you did once you start cranking your web scraper to run all night.
+Hitting execute and waiting in the dark for your computer to return is no good, especially when the job takes more than a few minutes. Add a progress bar. Add an index count. Add logging messages that just say what you did, like: “Loaded 378 records from s3://comics-net/avengers”. You’ll be thankful once you start cranking your web scraper to run all night.
 
 ## And don’t get blocked!
 
-Add a `wait()` statement. I added `random.random(2, 5)`, so that on average, the request would wait somewhere before 2 and 5 seconds before proceeding to the next request.
+Wait between requests. I added a random pause of 2 to 5 seconds before each one, which in Python is `time.sleep(random.uniform(2, 5))`.
