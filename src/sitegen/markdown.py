@@ -29,7 +29,10 @@ from mdit_py_plugins.footnote import footnote_plugin
 
 from . import _imgsize, spec
 
-MATH_RE = re.compile(r"(?<!\\)\$([^$\n]+?)(?<!\\)\$")
+# Pandoc's rule for telling maths from money: the opening `$` is followed by
+# a non-space, the closing one follows a non-space and is NOT followed by a
+# digit. Without it "$95 in art and $271 in printing" was set as an equation.
+MATH_RE = re.compile(r"(?<!\\)\$(?!\s)([^$\n]+?)(?<![\\\s])\$(?!\d)")
 
 
 class MarkdownError(ValueError):
