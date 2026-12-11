@@ -23,7 +23,8 @@ them.
 SITE_URL = "https://seanmacrae.com"
 AUTHOR = "Sean MacRae"
 TITLE = "Sean MacRae"
-TAGLINE = "Data science, mathematics, and things I have been thinking about."
+# No tagline here: the front page's description, like every other sentence a
+# visitor reads, is in content/site.toml (see words.py). This file is structure.
 
 # NOT date.today().year. A computed year is the commonest way a static site
 # silently loses byte-identical rebuild, and it does it at midnight on 1 January

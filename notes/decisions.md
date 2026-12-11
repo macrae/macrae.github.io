@@ -333,3 +333,39 @@ What that decided:
 What it does not do: hide anything from someone who reads the public
 repository or the GitHub Pages mirror. The withholding is an editorial choice
 about what the page offers, not access control.
+
+## Content management is the repository (December 2026)
+
+Sean asked for a way to edit and publish the writing himself. The answer is
+not a CMS product and not a database: **the files under `content/` are the
+content store, and everything else is a way of editing those files.**
+
+- **Why not a database or a hosted CMS.** The site's guarantees (full history,
+  byte-identical rebuild, a mirror that needs no server, a build that refuses
+  an unmarked page) all come from content being files in git. A second store
+  would make the repository a stale copy of the real site. An off-the-shelf
+  git-based editor was considered and left as a later option: it can be
+  pointed at the same files without undoing anything here.
+- **Every visitor-facing sentence is content.** Fixed phrases moved out of
+  Python into `content/site.toml`. The line drawn: words are content;
+  addresses, navigation, the mark and category vocabularies are structure and
+  stay in `spec.py`, where tests and the Worker hold copies.
+- **CI is the publisher on `main`.** `docs/` stays committed (the mirror and
+  the determinism gate need it), so CI renders and commits it after the
+  checks pass and deploys that exact commit. Committing after the checks is
+  deliberate: a refused edit reaches neither the domain nor the mirror. Other
+  branches keep the strict "docs must match" gate.
+- **Three ways in, one way out.** `make write` + `make publish` locally, a
+  plain push, or `/admin` in a browser; all end in a commit on `main` that CI
+  publishes. `make publish` refuses anything that is not content so that code
+  never rides along with a typo fix.
+- **The browser editor is deliberately small.** A text box over a closed list
+  of files, a commit under the Access identity, and a report of what CI did.
+  It holds a token that can write to the repository, so what it may touch is
+  a short list of patterns in one function, tested against traversal.
+- **What no tool does: the mark.** `make new` writes a page with no mark, and
+  the editor reminds rather than decides. How a page was made is the
+  author's statement.
+- **Accepted costs.** Publishing takes a minute or two. CI writes to `main`,
+  so a local clone must pull after a browser edit. Pictures, new pages and
+  previews of unsaved text are local-only.

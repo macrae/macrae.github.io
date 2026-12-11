@@ -13,7 +13,7 @@ tools/activity.py for why it is not a commit count.
 import json
 from pathlib import Path
 
-from . import spec
+from . import spec, words
 from .chrome import esc
 
 PATH = Path(__file__).resolve().parent.parent.parent / "content" / "activity" / "activity.json"
@@ -102,15 +102,17 @@ def render(corpus, data, human_date, gallery_live=True):
         f'<tr><th scope="row"><a href="{esc(url)}">{esc(title)}</a></th>'
         f'<td class="sm-recent-spark">{sparkline(item["weekly"])}</td>'
         f'<td class="sm-recent-n">{item["days"]} '
-        f'{"day" if item["days"] == 1 else "days"}</td>'
+        f'{words.get("landing.day") if item["days"] == 1 else words.get("landing.days")}</td>'
         f'<td class="sm-recent-when"><time datetime="{esc(item["latest"])}">'
         f'{esc(human_date(item["latest"]))}</time></td></tr>'
         for title, url, item in listed)
     return (
-        '<h2 class="sm-section-head">Recently updated</h2>'
+        f'<h2 class="sm-section-head">{words.get("landing.recent_heading")}</h2>'
         f'<table class="sm-recent">'
         # The caption is the chart's subtitle: the unit, the window, the date.
-        f'<caption>Days with changes in each of the {weeks} weeks to '
-        f'<time datetime="{esc(data["as_of"])}">{esc(human_date(data["as_of"]))}'
-        f'</time>, and the latest.</caption>'
+        + "<caption>" + words.get(
+            "landing.recent_caption", weeks=weeks,
+            date=f'<time datetime="{esc(data["as_of"])}">'
+                 f'{esc(human_date(data["as_of"]))}</time>') + "</caption>"
+        +
         f'<tbody>{body}</tbody></table>')

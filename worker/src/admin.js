@@ -1,18 +1,65 @@
 /**
  * The admin: edit and publish from a browser, without ever touching git.
  *
- * THE DATABASE IS NOT THE SITE. Posts stay markdown files in the repository;
- * this writes to them through the GitHub Contents API and lets the normal
- * build deploy the result. You never make a commit — the Worker makes it for
- * you, under your Access identity — and in exchange you keep every guarantee
- * the static build has: full history, rollback, byte-identical rebuild, and a
- * site that keeps serving even if this Worker is broken.
+ * THE DATABASE IS NOT THE SITE. Every page stays a file in the repository;
+ * this writes to those files through the GitHub Contents API and lets the
+ * normal pipeline publish the result: CI renders, checks and deploys. You
+ * never make a commit; the Worker makes it for you, under your Access
+ * identity, and in exchange you keep every guarantee the static build has:
+ * full history, rollback, byte-identical rebuild, and a site that keeps
+ * serving even if this Worker is broken.
  *
- * The cost, stated honestly: publishing takes about a minute rather than being
- * instant, because a real build and deploy happen in between.
+ * The cost, stated honestly: publishing takes a minute or two, because a
+ * real build and deploy happen in between, and a save the build refuses is
+ * reported here afterwards, not prevented beforehand.
+ *
+ * WHAT IT CAN TOUCH IS A CLOSED LIST (`editable`): the words. Pieces, their
+ * chapters, essays, the fragments and site.toml. Never code, never images,
+ * never a path the list does not match, whatever the request says.
  */
 
 const API = "https://api.github.com";
+
+// One file per page. Slugs are lower-case words and hyphens, as the build
+// requires; anything else (.., a second extension, an upper-case letter) is
+// simply not editable.
+const SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*";
+const EDITABLE = [
+  [new RegExp(`^content/work/(${SLUG})/index\\.md$`), "Pieces", (m) => `/work/${m[1]}/`],
+  [new RegExp(`^content/work/(${SLUG})/(${SLUG})/index\\.md$`), "Pieces", (m) => `/work/${m[1]}/${m[2]}/`],
+  [new RegExp(`^content/posts/(${SLUG})/index\\.md$`), "Essays", (m) => `/${m[1]}/`],
+  [/^content\/fragments\/home\.md$/, "Site words", () => "/"],
+  [/^content\/fragments\/musings\.md$/, "Site words", () => "/gallery/"],
+  [new RegExp(`^content/fragments/(${SLUG})\\.md$`), "Site words", () => "/"],
+  [/^content\/site\.toml$/, "Site words", () => "/"],
+];
+
+/** {group, live} for a path this admin may edit, or null. */
+export function editable(path) {
+  if (typeof path !== "string") return null;
+  for (const [re, group, live] of EDITABLE) {
+    const m = re.exec(path);
+    if (m) return { group, live: live(m) };
+  }
+  return null;
+}
+
+/** What a list row calls the file: the part a person recognises. */
+export function label(path) {
+  return path.replace(/^content\//, "").replace(/\/index\.md$/, "");
+}
+
+/** status and mark, read off the front matter, for display only. */
+export function facts(text) {
+  const fm = /^---\n([\s\S]*?)\n---/.exec(text);
+  const out = {};
+  if (!fm) return out;
+  for (const line of fm[1].split("\n")) {
+    const m = /^(status|mark|title):\s*(.*)$/.exec(line);
+    if (m) out[m[1]] = m[2].replace(/^"|"$/g, "");
+  }
+  return out;
+}
 
 function gh(env, path, init = {}) {
   return fetch(`${API}${path}`, {
@@ -27,55 +74,70 @@ function gh(env, path, init = {}) {
   });
 }
 
-const repoPath = (env, p) =>
-  `/repos/${env.GITHUB_REPO}/contents/${p}?ref=${env.GITHUB_BRANCH || "main"}`;
+const branch = (env) => env.GITHUB_BRANCH || "main";
+const b64decode = (s) => decodeURIComponent(escape(atob(s.replace(/\n/g, ""))));
+const b64encode = (s) => btoa(unescape(encodeURIComponent(s)));
 
-async function listPosts(env) {
-  const res = await gh(env, repoPath(env, "content/posts"));
-  if (!res.ok) throw new Error(`listing posts: HTTP ${res.status}`);
-  const dirs = (await res.json()).filter((e) => e.type === "dir");
+/** Every editable file, from ONE call (the whole tree), sorted for the list. */
+async function listFiles(env) {
+  const res = await gh(env, `/repos/${env.GITHUB_REPO}/git/trees/${branch(env)}?recursive=1`);
+  if (!res.ok) throw new Error(`listing the repository: HTTP ${res.status}`);
   const out = [];
-  for (const d of dirs) {
-    const f = await gh(env, repoPath(env, `content/posts/${d.name}/index.md`));
-    if (!f.ok) continue;
-    const meta = await f.json();
-    const text = decodeURIComponent(escape(atob(meta.content.replace(/\n/g, ""))));
-    const fm = Object.fromEntries(
-      text.split("---")[1].trim().split("\n")
-        .map((l) => [l.slice(0, l.indexOf(":")).trim(),
-                     l.slice(l.indexOf(":") + 1).trim()]),
-    );
-    out.push({ slug: d.name, title: (fm.title || d.name).replace(/^"|"$/g, ""),
-               date: fm.date, status: fm.status, sha: meta.sha });
+  for (const e of (await res.json()).tree || []) {
+    if (e.type !== "blob") continue;
+    const hit = editable(e.path);
+    if (hit) out.push({ path: e.path, ...hit });
   }
-  out.sort((a, b) => (a.date < b.date ? 1 : -1));
+  out.sort((a, b) => (a.path < b.path ? -1 : 1));
   return out;
 }
 
-async function getPost(env, slug) {
-  const res = await gh(env, repoPath(env, `content/posts/${slug}/index.md`));
-  if (!res.ok) throw new Error(`reading ${slug}: HTTP ${res.status}`);
+async function getFile(env, path) {
+  const res = await gh(env, `/repos/${env.GITHUB_REPO}/contents/${path}?ref=${branch(env)}`);
+  if (!res.ok) throw new Error(`reading ${path}: HTTP ${res.status}`);
   const meta = await res.json();
-  return {
-    sha: meta.sha,
-    text: decodeURIComponent(escape(atob(meta.content.replace(/\n/g, "")))),
-  };
+  return { sha: meta.sha, text: b64decode(meta.content) };
 }
 
-async function savePost(env, slug, text, sha, email) {
+class Stale extends Error {}
+
+async function saveFile(env, path, text, sha, email) {
   const body = {
-    message: `${slug}: edited from the admin`,
-    content: btoa(unescape(encodeURIComponent(text))),
+    message: `${label(path)}: edited in the browser`,
+    content: b64encode(text),
     sha,
-    branch: env.GITHUB_BRANCH || "main",
-    // The commit is attributed to whoever Access authenticated, so the
-    // history says who actually published rather than "the Worker".
+    branch: branch(env),
+    // Attributed to whoever Access authenticated, so the history says who
+    // published rather than "the Worker".
     committer: { name: "seanmacrae.com admin", email: email || "noreply@seanmacrae.com" },
   };
-  const res = await gh(env, `/repos/${env.GITHUB_REPO}/contents/content/posts/${slug}/index.md`,
+  const res = await gh(env, `/repos/${env.GITHUB_REPO}/contents/${path}`,
                        { method: "PUT", body: JSON.stringify(body) });
-  if (!res.ok) throw new Error(`saving ${slug}: HTTP ${res.status} ${await res.text()}`);
+  // 409: the file changed since this page loaded it. Never overwrite.
+  if (res.status === 409 || res.status === 422) throw new Stale(path);
+  if (!res.ok) throw new Error(`saving ${path}: HTTP ${res.status} ${await res.text()}`);
   return (await res.json()).commit.sha;
+}
+
+/** What CI did with a commit: {state, url, detail}. */
+async function runFor(env, sha) {
+  const res = await gh(env, `/repos/${env.GITHUB_REPO}/actions/runs?head_sha=${sha}&per_page=5`);
+  if (!res.ok) return { state: "unknown", detail: `GitHub answered ${res.status}` };
+  const run = ((await res.json()).workflow_runs || [])[0];
+  if (!run) return { state: "waiting", detail: "The build has not started yet." };
+  if (run.status !== "completed") return { state: "running", url: run.html_url,
+                                           detail: "Rendering, checking and deploying." };
+  if (run.conclusion === "success") return { state: "live", url: run.html_url,
+                                             detail: "Checked and deployed." };
+  let detail = "The build refused this edit, so it is NOT live. The site is unchanged.";
+  const jobs = await gh(env, `/repos/${env.GITHUB_REPO}/actions/runs/${run.id}/jobs`);
+  if (jobs.ok) {
+    for (const job of (await jobs.json()).jobs || []) {
+      const step = (job.steps || []).find((s) => s.conclusion === "failure");
+      if (step) { detail += ` Failed at: ${step.name}.`; break; }
+    }
+  }
+  return { state: "refused", url: run.html_url, detail };
 }
 
 const CSS = `
@@ -83,6 +145,7 @@ const CSS = `
 font:16px/1.55 ui-sans-serif,-apple-system,system-ui,sans-serif}
 .w{max-width:860px;margin:0 auto;padding:1.5rem 1rem 4rem}
 h1{font:600 1.5rem/1.2 ui-serif,Georgia,serif;margin:0 0 .2rem}
+h2{font:600 .8rem/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b8474;margin:2rem 0 .3rem}
 .sub{color:#8b8474;font-size:.85rem;margin:0 0 1.8rem}
 a{color:#e0937c;text-decoration:none}a:hover{text-decoration:underline}
 ul{list-style:none;padding:0;margin:0}
@@ -101,21 +164,23 @@ button:hover{background:#9a3a26}
 .ok{color:#7ec77e}.err{color:#e0937c;white-space:pre-wrap}
 `;
 
-const page = (title, body) =>
+const page = (title, body, extraHead = "") =>
   new Response(
     `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">${extraHead}
 <title>${title}</title><style>${CSS}</style></head><body><div class="w">${body}</div></body></html>`,
-    { headers: { "content-type": "text/html; charset=utf-8" } },
+    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+const back = '<p><a href="/admin">&larr; everything</a></p>';
+
 export async function handle(request, env, email) {
   const url = new URL(request.url);
-  const slug = url.searchParams.get("slug");
 
   if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
     return page("Admin", `<h1>Not configured</h1><p class="err">GITHUB_TOKEN or
@@ -124,44 +189,83 @@ export async function handle(request, env, email) {
   }
 
   if (request.method === "POST") {
+    // A form on another site must not be able to post an edit with your
+    // Access cookie attached.
+    if (request.headers.get("origin") !== url.origin) {
+      return new Response("cross-site post refused", { status: 403 });
+    }
     const form = await request.formData();
+    const path = form.get("path");
+    if (!editable(path)) return new Response("not an editable file", { status: 400 });
     try {
-      const commit = await savePost(env, form.get("slug"), form.get("text"),
-                                    form.get("sha"), email);
-      return page("Saved", `<h1>Saved</h1>
-        <p class="ok">Committed <code>${esc(commit.slice(0, 7))}</code>.
-        The site rebuilds and redeploys in about a minute.</p>
-        <p><a href="/admin">&larr; all posts</a></p>`);
+      const commit = await saveFile(env, path, form.get("text"), form.get("sha"), email);
+      return Response.redirect(`${url.origin}/admin?done=${commit}&path=${encodeURIComponent(path)}`, 303);
     } catch (e) {
-      return page("Error", `<h1>Not saved</h1><p class="err">${esc(e.message)}</p>
-        <p><a href="/admin">&larr; back</a></p>`);
+      if (e instanceof Stale) {
+        const now = await getFile(env, path);
+        return page("Not saved", `<h1>Not saved</h1>
+          <p class="err">${esc(label(path))} changed since you opened it, so your
+          version was not written over it. Both are below: copy what you need
+          from yours into the current one, then save.</p>
+          <form method="POST">
+            <input type="hidden" name="path" value="${esc(path)}">
+            <input type="hidden" name="sha" value="${esc(now.sha)}">
+            <p class="sub">The current version (this is what saving writes)</p>
+            <textarea name="text" spellcheck="true">${esc(now.text)}</textarea>
+            <p class="sub">Yours, not saved</p>
+            <textarea readonly>${esc(form.get("text"))}</textarea>
+            <div class="bar"><button type="submit">Save</button></div>
+          </form>${back}`);
+      }
+      return page("Error", `<h1>Not saved</h1><p class="err">${esc(e.message)}</p>${back}`);
     }
   }
 
-  if (slug) {
-    const { text, sha } = await getPost(env, slug);
-    return page(`Edit ${slug}`, `
-      <h1>${esc(slug)}</h1>
-      <p class="sub"><a href="/admin">&larr; all posts</a> &middot;
-        <a href="/${esc(slug)}/">view</a></p>
+  const done = url.searchParams.get("done");
+  const path = url.searchParams.get("path");
+
+  if (done && /^[0-9a-f]{40}$/.test(done)) {
+    const run = await runFor(env, done);
+    const hit = editable(path);
+    const settled = run.state === "live" || run.state === "refused";
+    return page("Saved", `<h1>Saved</h1>
+      <p class="sub">Committed <code>${esc(done.slice(0, 7))}</code>${hit ? ` to ${esc(label(path))}` : ""}.</p>
+      <p class="${run.state === "refused" ? "err" : "ok"}"><b>${esc(run.state)}</b>: ${esc(run.detail)}
+      ${run.url ? `<a href="${esc(run.url)}">the build</a>` : ""}</p>
+      ${settled ? "" : '<p class="sub">This page checks again every 15 seconds.</p>'}
+      <p>${hit ? `<a href="/admin?path=${encodeURIComponent(path)}">edit again</a> &middot;
+         <a href="${esc(hit.live)}">the page</a> &middot; ` : ""}<a href="/admin">everything</a></p>`,
+      settled ? "" : '<meta http-equiv="refresh" content="15">');
+  }
+
+  if (path) {
+    const hit = editable(path);
+    if (!hit) return new Response("not an editable file", { status: 400 });
+    const { text, sha } = await getFile(env, path);
+    const f = facts(text);
+    return page(`Edit ${label(path)}`, `
+      <h1>${esc(f.title || label(path))}</h1>
+      <p class="sub"><a href="/admin">&larr; everything</a> &middot;
+        <a href="${esc(hit.live)}">the page</a>
+        ${f.status ? `&middot; <span class="badge ${esc(f.status)}">${esc(f.status)}</span>` : ""}
+        ${f.mark ? `&middot; mark: ${esc(f.mark)}` : ""}</p>
       <form method="POST">
-        <input type="hidden" name="slug" value="${esc(slug)}">
+        <input type="hidden" name="path" value="${esc(path)}">
         <input type="hidden" name="sha" value="${esc(sha)}">
         <textarea name="text" spellcheck="true">${esc(text)}</textarea>
-        <div class="bar"><button type="submit">Commit</button>
-        <span class="sub" style="margin:0">Change <code>status: staged</code> to
-        <code>status: published</code> to publish. Publishing also needs
-        <code>summary</code>, <code>category</code> and <code>tags</code> —
-        the build refuses without them.</span></div>
+        <div class="bar"><button type="submit">Save and publish</button>
+        <span class="sub" style="margin:0">Saving commits to the site. If the
+        mark above is no longer true of these words, change it in the same edit.</span></div>
       </form>`);
   }
 
-  const posts = await listPosts(env);
-  const rows = posts.map((p) => `<li>
-      <b><a href="/admin?slug=${esc(p.slug)}">${esc(p.title)}</a></b>
-      <span class="badge ${esc(p.status)}">${esc(p.status)}</span>
-      <span class="d">${esc(p.date)}</span></li>`).join("");
-  return page("Admin", `<h1>Posts</h1>
-    <p class="sub">${posts.length} in the repository &middot; signed in as
-    ${esc(email || "unknown")}</p><ul>${rows}</ul>`);
+  const files = await listFiles(env);
+  const groups = {};
+  for (const f of files) (groups[f.group] ||= []).push(f);
+  const section = (name) => (groups[name] || []).length ? `<h2>${esc(name)}</h2><ul>${
+    groups[name].map((f) => `<li><b><a href="/admin?path=${encodeURIComponent(f.path)}">${
+      esc(label(f.path))}</a></b><a class="d" href="${esc(f.live)}">view</a></li>`).join("")}</ul>` : "";
+  return page("Admin", `<h1>Edit</h1>
+    <p class="sub">${files.length} files &middot; signed in as ${esc(email || "unknown")}</p>
+    ${section("Pieces")}${section("Essays")}${section("Site words")}`);
 }

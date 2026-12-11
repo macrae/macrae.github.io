@@ -1,0 +1,107 @@
+"""worker/src/admin.js: the browser editor. Run through node, when node is here.
+
+It holds a token that can write to the repository, so the tests are about
+what it will NOT do: write outside the closed list of text files, overwrite
+an edit made since the page loaded, or accept a post from another site.
+"""
+import json
+import pathlib
+import shutil
+import subprocess
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ADMIN = ROOT / "worker" / "src" / "admin.js"
+
+pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+
+HARNESS = r"""
+import { handle, editable } from %(admin)s;
+const calls = [];
+const TREE = { tree: [
+  { type: "blob", path: "content/work/fambam/index.md" },
+  { type: "blob", path: "content/work/fambam/making/index.md" },
+  { type: "blob", path: "content/work/fambam/cards/001.webp" },
+  { type: "blob", path: "content/posts/kochs-snowflake/index.md" },
+  { type: "blob", path: "content/fragments/home.md" },
+  { type: "blob", path: "content/site.toml" },
+  { type: "blob", path: "src/sitegen/spec.py" },
+  { type: "blob", path: "wrangler.toml" },
+] };
+globalThis.fetch = async (url, init = {}) => {
+  calls.push([init.method || "GET", url.replace("https://api.github.com", "")]);
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status });
+  if (url.includes("/git/trees/")) return json(TREE);
+  if ((init.method || "GET") === "PUT") return %(put)s;
+  if (url.includes("/contents/")) return json({ sha: "abc", content: btoa("---\nstatus: staged\n---\nhi") });
+  if (url.includes("/actions/runs")) return json({ workflow_runs: [] });
+  return json({}, 404);
+};
+const env = { GITHUB_TOKEN: "t", GITHUB_REPO: "o/r" };
+const post = (fields, origin) => {
+  const body = new URLSearchParams(fields);
+  return new Request("https://site.test/admin", { method: "POST", body,
+    headers: { "content-type": "application/x-www-form-urlencoded", ...(origin ? { origin } : {}) } });
+};
+const out = {};
+const list = await handle(new Request("https://site.test/admin"), env, "me@x");
+out.list = await list.text();
+const ok = await handle(post({ path: "content/site.toml", text: "x", sha: "abc" }, "https://site.test"), env, "me@x");
+out.ok = [ok.status, ok.headers.get("location")];
+out.okBody = ok.status === 200 ? await ok.text() : "";
+const cross = await handle(post({ path: "content/site.toml", text: "x", sha: "abc" }, "https://evil.test"), env, "me@x");
+out.cross = cross.status;
+const none = await handle(post({ path: "content/site.toml", text: "x", sha: "abc" }), env, "me@x");
+out.none = none.status;
+const code = await handle(post({ path: "src/sitegen/spec.py", text: "x", sha: "abc" }, "https://site.test"), env, "me@x");
+out.code = code.status;
+const read = await handle(new Request("https://site.test/admin?path=wrangler.toml"), env, "me@x");
+out.read = read.status;
+out.puts = calls.filter((c) => c[0] === "PUT").map((c) => c[1]);
+out.traversal = editable("content/work/../../wrangler.toml");
+console.log(JSON.stringify(out));
+"""
+
+SAVED = 'json({ commit: { sha: "a".repeat(40) } })'
+CONFLICT = 'json({ message: "conflict" }, 409)'
+
+
+def _run(put=SAVED):
+    script = HARNESS % {"admin": json.dumps(ADMIN.as_uri()), "put": put}
+    run = subprocess.run(["node", "--input-type=module", "-e", script],
+                         capture_output=True, text=True, cwd=ROOT)
+    assert run.returncode == 0, run.stderr
+    return json.loads(run.stdout.strip().splitlines()[-1])
+
+
+def test_the_list_is_the_words_and_nothing_else():
+    out = _run()
+    for shown in ("work/fambam", "work/fambam/making", "posts/kochs-snowflake",
+                  "fragments/home.md", "site.toml"):
+        assert shown in out["list"], shown
+    for hidden in ("spec.py", "wrangler.toml", "001.webp"):
+        assert hidden not in out["list"], f"{hidden} is offered for editing"
+
+
+def test_it_writes_only_to_the_closed_list():
+    """Prove it by making `editable` return a value for any path."""
+    out = _run()
+    assert out["ok"][0] == 303 and "/admin?done=" + "a" * 40 in out["ok"][1]
+    assert out["code"] == 400 and out["read"] == 400 and out["traversal"] is None
+    assert out["puts"] == ["/repos/o/r/contents/content/site.toml"], (
+        "a save reached GitHub for a path outside the list")
+
+
+def test_a_post_from_another_site_is_refused():
+    out = _run()
+    assert out["cross"] == 403 and out["none"] == 403
+
+
+def test_a_stale_edit_is_shown_back_and_never_forced():
+    out = _run(put=CONFLICT)
+    assert out["ok"][0] == 200, "a conflict must come back as a page, not a redirect"
+    assert "changed since you opened it" in out["okBody"]
+    assert "Yours, not saved" in out["okBody"], "the unsaved text was thrown away"
+    source = ADMIN.read_text(encoding="utf-8")
+    assert "force" not in source.split("*/", 1)[1].lower()

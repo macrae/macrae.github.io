@@ -1,9 +1,9 @@
 # seanmacrae.com
 
 A hand-built portfolio: freeform pieces, essays, and a gallery that shows one
-Midjourney image at random, with the prompt that made it. No
-framework, no CMS. `content/` is the source, `docs/` is the rendered site and is
-committed, and pushing to `main` deploys it to Cloudflare.
+Midjourney image at random, with the prompt that made it. No framework and no
+database: every page is a text file under `content/`, `docs/` is the rendered
+site and is committed, and pushing to `main` publishes it to Cloudflare.
 
 It replaced a WordPress install on Bluehost: the domain stayed and the host
 went. [macrae.github.io](https://macrae.github.io/) is a mirror.
@@ -13,11 +13,33 @@ make setup     # .venv + install (needs uv)
 make check     # build, validate, test — run this before pushing
 make serve     # read it at localhost:8000
 make dev       # the same, through the real Cloudflare Worker, at :8787
+
+make write                        # edit: live preview, staged pages included
+make publish MSG="what changed"   # check, commit, push
 ```
+
+## Editing
+
+The content management is the repository. Every sentence a visitor reads is a
+markdown or TOML file under `content/`; there is no second copy in a database
+to drift from it. [`EDITING.md`](EDITING.md) is the guide.
+
+- **Locally:** `make write` rebuilds the preview on every save and shows a
+  refused edit as a bar over the last good page. `make publish` runs the
+  checks, lists what will change, and pushes.
+- **On `main`, CI is the publisher.** It renders, validates, tests, commits
+  the rendering and deploys that commit. An edit that fails a check never
+  goes live.
+- **From a browser:** `/admin`, behind Cloudflare Access, edits the same files
+  by committing through the GitHub API and reports what CI did. It may write
+  only a closed list of text files.
+- **Every page says how it was made.** The provenance mark is required to
+  publish, and no tool sets it for the author.
 
 ## What is here
 
-**Twelve essays**, migrated from WordPress with their permalinks intact. The
+**Essays** migrated from WordPress (twelve came over; some are now chapters of
+a piece, and their old addresses redirect). The
 migration recovered **102 distinct QuickLaTeX equations** as LaTeX — they
 render as 147 MathML elements, sharper than the original bitmaps and
 selectable — and **rescued 15 images that existed nowhere else** from the
@@ -61,8 +83,7 @@ asserted by a test that AST-scans the package for banned imports.
 Cloudflare serves `docs/` as static assets through a small Worker
 (`worker/src/`) that adds the few things a file cannot: directory indexes
 without redirects, a real 404 status, 301s for `www` and for pages that
-moved, and an optional browser editor at `/admin`. `DEPLOY.md` has all of
-it.
+moved, and the browser editor at `/admin`. `DEPLOY.md` has all of it.
 
 ## The gallery pipeline
 

@@ -318,7 +318,11 @@ def test_a_fragment_that_declares_nothing_gets_no_mark(corpus):
     stripped = dataclasses.replace(corpus, fragments={"home": quiet})
     html = render.render_home(stripped)
     assert "hello" in html
-    assert "sm-intro-mark" not in html and "data-mark" not in html.split("sm-strip")[0]
+    # The pieces listed under the introduction carry their own marks; the
+    # claim here is about the introduction, which ends where they begin.
+    intro = html.split('class="sm-featured"')[0]
+    assert intro != html, "no list of work follows the introduction"
+    assert "sm-intro-mark" not in intro and "data-mark" not in intro
 
 
 def test_a_fragment_may_declare_only_its_provenance_and_its_slots():

@@ -1,0 +1,48 @@
+# The site's own words: every heading, label and sentence a visitor reads
+# that is not part of a piece, a chapter, an essay or a fragment.
+#
+# Edit the text between the quotes. Keep the keys. A {name} in braces is
+# filled in by the build (a number, a date, a label): keep it, move it freely.
+# The build refuses a missing key, and a test refuses one nothing uses.
+
+[landing]
+# <meta name="description"> for the front page: what a search result shows.
+description = "Data science, mathematics, and things I have been thinking about."
+recent_heading = "Recently updated"
+recent_caption = "Days with changes in each of the {weeks} weeks to {date}, and the latest."
+day = "day"
+days = "days"
+all_work = "All work →"
+
+[work]
+title = "Work"
+description = "Everything released here: things built, pictures, and essays."
+essays_heading = "Essays"
+# The row for Midjourney Musings. It gives no count, on purpose.
+musings_row = "One picture at random."
+
+[musings]
+another = "Another →"
+show_prompt = "Show the prompt"
+hide_prompt = "Hide the prompt"
+
+[reading]
+read_next = "Read next"
+# "revised December 2026" in a dateline.
+revised = "revised {when}"
+
+[tags]
+title = "Tags"
+description = "Every tag on the site, with its posts."
+empty = "Nothing tagged yet."
+tag_description = "Posts tagged {tag}."
+category_description = "Posts about {label}."
+
+[notfound]
+title = "Not found"
+lede = "There is nothing at this address."
+all_work = "All work"
+home = "Home"
+
+[chrome]
+skip = "Skip to content"

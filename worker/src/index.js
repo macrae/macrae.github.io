@@ -3,7 +3,8 @@
  *
  *   a few old URLs  -> 301     see redirect() below
  *   /api/*          -> D1      a read-only query API; no page calls it yet
- *   /admin*         -> GitHub  edit and publish, gated by Cloudflare Access
+ *   /admin*         -> GitHub  edit the site's text files and publish, gated by
+ *                              Cloudflare Access; closed until that is configured
  *   /gallery/       -> one     a picture at random; see oneAtRandom() below
  *   everything else -> assets  the committed static site, served from docs/
  *

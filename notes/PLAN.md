@@ -47,6 +47,17 @@ From Sean's requirements. Steps 1 and the structural half of 2 are done.
   holds a `[…]` placeholder and wrong pets-benchmark figures; chapter 2's last
   third is notes; about 40 covers and two borrowed diagrams carry no credit;
   the named comic shop in chapters 1 and 3; chapter 1 shares the piece's title.
+- **Fambam the First** (`content/work/fambam/`, `status: staged` on all three
+  pages): 100 cards grouped by role, plus `mechanics/` and `making/`, drafted
+  for Sean to edit. Releasing it is his word: it puts the family's names and
+  likenesses in a public repo for good. Open: section names, whether the
+  printer is named, the ending (did the cards arrive), the featured slot.
+- **Editing without Claude** (branch `editing`): `content/site.toml`,
+  `make write` / `publish` / `new`, `EDITING.md`, CI that renders on main, and
+  a rewritten `/admin`. Waiting on Sean: the two Cloudflare secrets (push =
+  live), and the Access application plus GitHub token (`/admin`). Unverified
+  until the first real push: the CI render-and-commit step, and whether the
+  Pages mirror rebuilds after it.
 - **The words for Midjourney Musings.** Write them in
   `content/fragments/musings.md` with a `mark:` and `disclosure:` in its front
   matter; they appear under every picture. Until then the page has none.

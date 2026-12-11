@@ -29,33 +29,48 @@ def _with_featured(corpus, slugs):
         "home": dataclasses.replace(home, meta={**home.meta, "featured": slugs})})
 
 
-def test_the_featured_slots_are_the_ones_set_by_hand(released, site):
-    """`featured:` in fragments/home.md, in that order, each a page the build
-    writes."""
-    want = released.fragments["home"].meta.get("featured", [])
-    assert want, "nothing is featured; the landing page leads with nothing"
+def test_every_released_piece_is_on_the_landing_page_without_being_listed(released, site):
+    """Nobody edits a list to surface a piece. The pinned ones lead, in the
+    order `featured:` gives; every other piece in the build follows, newest
+    first. Prove it by dropping the `picks.extend` line in render.featured."""
+    pinned = released.fragments["home"].meta.get("featured", [])
     picks = render.featured(released)
-    assert [e.slug for e in picks] == want
+    slugs = [e.slug for e in picks]
+    assert slugs[:len(pinned)] == pinned
+    rest = [p.slug for p in released.pieces if p.slug not in pinned]
+    assert slugs[len(pinned):] == rest
+    assert {p.slug for p in released.pieces} <= set(slugs)
     html = site["index.html"].decode("utf-8")
     block = html.split('class="sm-featured"')[1].split("</ul>")[0]
     last = -1
     for entry in picks:
-        assert entry.output_path in site, f"{entry.slug} is featured and not built"
+        assert entry.output_path in site, f"{entry.slug} is on the landing page and not built"
         at = block.find(f'href="{entry.url}"')
-        assert at > last, f"{entry.slug} is missing from the slots or out of order"
+        assert at > last, f"{entry.slug} is missing from the landing page or out of order"
         last = at
+    assert len(picks) == len(set(slugs)) >= 1
 
 
-def test_a_featured_slug_that_is_not_released_fails_the_build(released):
-    """The slot is set by hand, so a renamed or withdrawn piece would otherwise
-    leave the landing page quietly featuring nothing."""
+def test_a_piece_added_to_the_corpus_appears_with_no_other_change(released):
+    new = _entry("brand-new", "2030-01-01", kind="piece")
+    grown = dataclasses.replace(released, pieces=(new,) + tuple(released.pieces))
+    assert f'href="{new.url}"' in render.render_home(grown)
+
+
+def test_a_pinned_slug_that_is_not_released_fails_the_build(released):
+    """A pin is set by hand, so a renamed or withdrawn piece would otherwise
+    drop off the top of the landing page quietly."""
     with pytest.raises(content.ContentError, match="no-such-piece"):
         render.render_home(_with_featured(released, ["no-such-piece"]))
-    # A real essay is a legal choice, and so is choosing nothing.
+    # A real essay is a legal pin, and it leads.
     essay = released.essays[0]
-    assert f'href="{essay.url}"' in render.render_home(
-        _with_featured(released, [essay.slug]))
-    assert "sm-featured" not in render.render_home(_with_featured(released, []))
+    html = render.render_home(_with_featured(released, [essay.slug]))
+    assert f'href="{essay.url}"' in html
+    # Pinning nothing still shows every piece.
+    bare = render.render_home(_with_featured(released, []))
+    for piece in released.pieces:
+        assert f'href="{piece.url}"' in bare
+    assert len(released.pieces) >= 1
 
 
 def test_a_staged_piece_cannot_be_featured(corpus, released):

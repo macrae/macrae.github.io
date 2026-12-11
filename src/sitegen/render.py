@@ -10,7 +10,7 @@ so regenerating a list can never overwrite an edited sentence. That is the
 whole of the authored/generated escape hatch.
 """
 
-from . import _imgsize, activity, chrome, content, gallery, markdown, spec
+from . import _imgsize, activity, chrome, content, gallery, markdown, spec, words
 from .chrome import esc
 
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
@@ -103,7 +103,8 @@ def _dateline(entry, link_category=True):
         bits.append(f'<a href="{esc(spec.url_for("category", category=entry.category))}">'
                     f'{esc(spec.CATEGORY_LABELS[entry.category])}</a>')
     if entry.meta.get("updated"):
-        bits.append(f"revised {esc(month_year(entry.meta['updated']))}")
+        bits.append(words.get("reading.revised",
+                              when=esc(month_year(entry.meta['updated']))))
     if _mark(entry):
         bits.append(_mark(entry))
     return f'<p class="sm-dateline">{" &middot; ".join(bits)}</p>'
@@ -158,7 +159,7 @@ def _read_next(corpus, entry, limit=3):
         + '</span></li>'
         for o in picks)
     return (f'<nav class="sm-read-next" aria-label="More reading">'
-            f'<h2 class="sm-section-head">Read next</h2>'
+            f'<h2 class="sm-section-head">{words.get("reading.read_next")}</h2>'
             f'<ul>{items}</ul></nav>')
 
 
@@ -296,7 +297,7 @@ def _gallery_row(include_unpublished=False):
     return (f'<li class="sm-item">'
             f'<h2><a href="{esc(spec.url_for("gallery"))}">{esc(spec.GALLERY_NAME)}</a></h2>'
             f'<p class="sm-meta">{chrome.mark("ai-generated")}</p>'
-            f'<p>One picture at random.</p></li>')
+            f'<p>{words.get("work.musings_row")}</p></li>')
 
 
 def _entry_list(entries, extra=""):
@@ -308,12 +309,15 @@ def _entry_list(entries, extra=""):
 
 
 def featured(corpus):
-    """The landing page's hand-set slots, resolved to entries.
+    """What the landing page leads with: EVERY PIECE IN THIS BUILD, without
+    anyone listing it. A new piece appears here the moment it is in the corpus
+    (staged work in the preview, released work on the site).
 
-    `featured: [slug, ...]` in fragments/home.md. A SLUG THAT IS NOT A RELEASED
-    ENTRY FAILS THE BUILD: the slot is set by hand, so the day a featured piece
-    is renamed or pulled back into staging, the landing page would otherwise
-    quietly feature nothing.
+    `featured: [slug, ...]` in fragments/home.md only PINS: those entries come
+    first, in that order, and the remaining pieces follow, newest first. An
+    essay appears only if pinned. A PINNED SLUG THAT IS NOT IN THE BUILD FAILS
+    IT: it was set by hand, so a renamed or withdrawn piece would otherwise
+    drop off the top of the page without a word.
     """
     home = corpus.fragments.get("home")
     picks = []
@@ -324,6 +328,8 @@ def featured(corpus):
                 f"fragments/home.md: featured names {slug!r}, which is not a "
                 "released essay or piece")
         picks.append(entry)
+    pinned = {e.slug for e in picks}
+    picks.extend(p for p in corpus.pieces if p.slug not in pinned)
     return picks
 
 
@@ -365,9 +371,10 @@ def render_home(corpus, include_unpublished=False):
         corpus, activity.load(), human_date,
         gallery_live=bool(gallery.load(include_unpublished))))
     body.append(f'<p class="sm-meta sm-all-work">'
-                f'<a href="{esc(spec.url_for("work"))}">All work &rarr;</a></p>')
+                f'<a href="{esc(spec.url_for("work"))}">{words.get("landing.all_work")}</a></p>')
     return chrome.page(title=spec.TITLE, body="".join(body),
-                       description=spec.TAGLINE, url=spec.url_for("home"))
+                       description=words.raw("landing.description"),
+                       url=spec.url_for("home"))
 
 
 def render_work(corpus, include_unpublished=False):
@@ -381,16 +388,15 @@ def render_work(corpus, include_unpublished=False):
         f'<li><a href="{esc(spec.url_for("category", category=c))}">'
         f'{esc(spec.CATEGORY_LABELS[c])} ({len(v)})</a></li>'
         for c, v in cats.items())
-    body = (f'<h1 class="sm-title">Work</h1>'
+    body = (f'<h1 class="sm-title">{words.get("work.title")}</h1>'
             + intro
             + _entry_list(corpus.pieces, extra=_gallery_row(include_unpublished)))
     if corpus.essays:
-        body += ('<h2 class="sm-section-head" id="essays">Essays</h2>'
+        body += (f'<h2 class="sm-section-head" id="essays">{words.get("work.essays_heading")}</h2>'
                  + (f'<ul class="sm-pills">{pills}</ul>' if pills else "")
                  + f'<div class="sm-essays">{_entry_list(corpus.essays)}</div>')
-    return chrome.page(title="Work", body=body, current="work",
-                       description="Everything released here: things built, "
-                                   "pictures, and essays.",
+    return chrome.page(title=words.raw("work.title"), body=body, current="work",
+                       description=words.raw("work.description"),
                        url=spec.url_for("work"))
 
 
@@ -403,7 +409,7 @@ def render_category_index(corpus, category):
             f'<a href="{esc(spec.url_for("work"))}">all work</a></p>'
             + _entry_list(entries))
     return chrome.page(title=label, body=body, current="work",
-                       description=f"Posts about {label.lower()}.",
+                       description=words.raw("tags.category_description", label=label.lower()),
                        url=spec.url_for("category", category=category))
 
 
@@ -419,7 +425,7 @@ def render_tag_index(corpus, tag):
             f'<a href="{esc(spec.url_for("work"))}">all work</a></p>'
             + _entry_list(entries))
     return chrome.page(title=title, body=body, current="work",
-                       description=f"Posts tagged {tag}.",
+                       description=words.raw("tags.tag_description", tag=tag),
                        url=spec.url_for("tag", tag=tag))
 
 
@@ -431,21 +437,21 @@ def render_tags_index(corpus):
     pills = "".join(
         f'<li><a href="{esc(spec.url_for("tag", tag=t))}">{esc(t)} ({len(v)})</a></li>'
         for t, v in sorted(tags.items(), key=lambda kv: (-len(kv[1]), kv[0])))
-    body = (f'<h1 class="sm-title">Tags</h1>'
+    body = (f'<h1 class="sm-title">{words.get("tags.title")}</h1>'
             f'<p class="sm-dateline">{len(tags)} tags &middot; '
             f'<a href="{esc(spec.url_for("work"))}">all work</a></p>'
             + (f'<ul class="sm-pills">{pills}</ul>' if pills else
-               '<p class="sm-meta">Nothing tagged yet.</p>'))
-    return chrome.page(title="Tags", body=body, current="work",
-                       description="Every tag on the site, with its posts.",
+               f'<p class="sm-meta">{words.get("tags.empty")}</p>'))
+    return chrome.page(title=words.raw("tags.title"), body=body, current="work",
+                       description=words.raw("tags.description"),
                        url=spec.url_for("tags"))
 
 
 def render_404(corpus):
-    body = ('<h1 class="sm-title">Not found</h1>'
-            '<p class="sm-lede">There is nothing at this address.</p>'
-            f'<p><a href="{esc(spec.url_for("work"))}">All work</a> '
+    body = (f'<h1 class="sm-title">{words.get("notfound.title")}</h1>'
+            f'<p class="sm-lede">{words.get("notfound.lede")}</p>'
+            f'<p><a href="{esc(spec.url_for("work"))}">{words.get("notfound.all_work")}</a> '
             f'&middot; <a href="{esc(spec.url_for("gallery"))}">{esc(spec.GALLERY_NAME)}</a> '
-            f'&middot; <a href="{esc(spec.url_for("home"))}">Home</a></p>')
-    return chrome.page(title="Not found", body=body, url=spec.url_for("notfound"),
+            f'&middot; <a href="{esc(spec.url_for("home"))}">{words.get("notfound.home")}</a></p>')
+    return chrome.page(title=words.raw("notfound.title"), body=body, url=spec.url_for("notfound"),
                        noindex=True)

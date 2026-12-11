@@ -33,6 +33,7 @@ import re
 from pathlib import Path
 
 from . import chrome, facets, spec
+from . import words as site_words   # `words` is a parameter name below
 from .chrome import esc
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -485,13 +486,13 @@ def render_one(image, labels=None, words=""):
         meta.append(_mark(image))
         meta.append(esc(_label(image["collection"])))
     again = (f'<a class="sm-one-again" href="{esc(spec.url_for("gallery"))}">'
-             f'Another &rarr;</a>')
+             f'{site_words.get("musings.another")}</a>')
     reveal = ""
     if prompt or tags:
         reveal = (
             '<details class="sm-one-reveal"><summary>'
-            '<span class="sm-one-show">Show the prompt</span>'
-            '<span class="sm-one-hide">Hide the prompt</span></summary>'
+            f'<span class="sm-one-show">{site_words.get("musings.show_prompt")}</span>'
+            f'<span class="sm-one-hide">{site_words.get("musings.hide_prompt")}</span></summary>'
             + (f'<p class="sm-one-prompt">{esc(prompt)}</p>' if prompt else "")
             + (f'<ul class="sm-one-tags">{tags}</ul>' if tags else "")
             + '</details>')

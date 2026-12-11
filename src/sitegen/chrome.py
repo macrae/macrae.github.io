@@ -15,7 +15,7 @@ import hashlib
 import html as _html
 from pathlib import Path
 
-from . import design, spec
+from . import design, spec, words
 
 ASSETS = Path(__file__).resolve().parent.parent.parent / "content" / "assets"
 
@@ -152,7 +152,7 @@ def nav(current=None):
                          f'rel="noopener">{esc(label)}</a>')
     # The skip link is the first thing in the tab order and invisible until
     # it has focus; `#main` is the <main> every page renders.
-    return (f'<a class="sm-skip" href="#{MAIN_ID}">Skip to content</a>'
+    return (f'<a class="sm-skip" href="#{MAIN_ID}">{words.get("chrome.skip")}</a>'
             f'<header class="sm-head"><div class="sm-head-inner">'
             f'<a class="sm-wordmark" href="{esc(spec.url_for("home"))}">'
             f'{esc(spec.TITLE)}</a>'

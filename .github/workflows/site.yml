@@ -27,6 +27,16 @@ jobs:
   build:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    # ON MAIN, CI RENDERS. An edit that changes only content/ (from the
+    # browser editor, or a push from a machine that did not run `make site`)
+    # is rendered here and docs/ is committed back, so pushing main is
+    # publishing. That commit is made with the workflow's own token, and a
+    # push made with that token starts no new run: there is no loop.
+    # Everywhere else the strict gate below still applies.
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.rendered.outputs.sha }}
     steps:
       # depth 1 is correct here. The sibling mana-map repo needs fetch-depth: 0
       # because it derives artifacts from a git walk; nothing here does, so
@@ -48,14 +58,16 @@ jobs:
       # `git diff --exit-code` is blind to UNTRACKED files, so on its own a
       # brand-new page — which is exactly what adding an essay produces —
       # builds green in CI and is never committed. The second step closes it.
-      - name: docs/ must match what content/ renders to
+      - name: docs/ must match what content/ renders to (every branch but main)
+        if: github.ref != 'refs/heads/main' || github.event_name != 'push'
         run: |
           git diff --exit-code -- docs/ || {
             echo "::error::docs/ is out of date. Run 'make site' and commit docs/."
             exit 1
           }
 
-      - name: no new or orphaned files left behind
+      - name: no new or orphaned files left behind (every branch but main)
+        if: github.ref != 'refs/heads/main' || github.event_name != 'push'
         run: |
           if [ -n "$(git status --porcelain -- docs/)" ]; then
             git status --porcelain -- docs/
@@ -67,6 +79,25 @@ jobs:
         run: make validate
 
       - run: make test PYTEST_ARGS=-rs
+
+      # AFTER the checks, never before: a render that fails validation or a
+      # test is not committed, so it reaches neither the domain nor the
+      # GitHub Pages mirror. `git status --porcelain` and not `git diff`: a
+      # diff is blind to a page that is new.
+      - name: Commit the rendering (main only)
+        id: rendered
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          if [ -n "$(git status --porcelain -- docs/)" ]; then
+            git config user.name "seanmacrae.com build"
+            git config user.email "noreply@seanmacrae.com"
+            git add -- docs/
+            git commit --quiet -m "site: render ${GITHUB_SHA::7}"
+            # A plain push. If main has moved on, this fails and the newer
+            # push's own run renders and deploys instead.
+            git push origin HEAD:main
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   # Ships docs/ and the Worker to Cloudflare. Needs two repository secrets:
   #   CLOUDFLARE_API_TOKEN   "Edit Cloudflare Workers" template, this account
@@ -88,8 +119,12 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN == ''
         run: echo "::notice::CLOUDFLARE_API_TOKEN is not set; skipping the Cloudflare deploy. See DEPLOY.md."
 
+      # The commit the build job ended on: the push itself, or the rendering
+      # it committed on top. Never "whatever main is now".
       - uses: actions/checkout@v4
         if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          ref: ${{ needs.build.outputs.sha }}
 
       - uses: actions/setup-node@v4
         if: env.CLOUDFLARE_API_TOKEN != ''

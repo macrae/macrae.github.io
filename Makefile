@@ -82,6 +82,19 @@ migrate:  ## One-shot WordPress capture + convert. NETWORKED; never in CI.
 	$(PY) migrate/fetch_wp.py all
 	$(PY) migrate/convert.py
 
+write:  ## EDIT AND SEE: live preview (staged included), rebuilt on every save
+	$(PY) tools/write.py $(PREVIEW_PORT)
+
+publish:  ## Check, commit content/ + docs/, push main. make publish MSG="what changed"
+	$(PY) tools/publish.py $(MSG)
+
+new:  ## A valid staged page. make new KIND=piece|chapter|essay SLUG=my-thing [IN=piece]
+	$(PY) tools/new.py "$(KIND)" "$(SLUG)" "$(IN)"
+
+fambam:  ## Import the printed Fambam cards. HAND-RUN: make fambam SRC=<the private folder>
+	@test -n "$(SRC)" || (echo "usage: make fambam SRC=<path to the fambam folder>"; exit 2)
+	$(PY) tools/fambam_import.py "$(SRC)"
+
 thumbs:  ## Rewrite every thumbnail at the current THUMB_WIDTH. HAND-RUN.
 	$(PY) tools/gallery_ingest.py --regenerate-thumbs
 	@echo

@@ -87,13 +87,38 @@ published.
 
 Both are optional, and the site works without them.
 
-- **`/admin`** edits posts from a browser by committing to this repo through
-  the GitHub API; the normal push-deploy ships the result. It **fails closed**:
-  until `ACCESS_TEAM` and `ACCESS_AUD` are set in `wrangler.toml` it refuses
-  every request. To turn it on: create a Cloudflare Access application for
-  `seanmacrae.com/admin*`, copy its team name and AUD tag into `wrangler.toml`,
-  and `npx wrangler secret put GITHUB_TOKEN` (a fine-grained PAT, Contents:
-  read/write, this repo only).
+- **`/admin`** edits the site's text files from a browser (pieces, chapters,
+  essays, fragments, `content/site.toml`: a closed list, nothing else) by
+  committing to this repo through the GitHub API; CI publishes the result and
+  the page reports what CI did. It **fails closed**: until `ACCESS_TEAM` and
+  `ACCESS_AUD` are set in `wrangler.toml` it refuses every request. To turn it
+  on, once:
+  1. Cloudflare Zero Trust → Access → Applications → add a self-hosted
+     application for `seanmacrae.com/admin*`, with a policy that allows only
+     your own identity.
+  2. Copy its team name and AUD tag into `ACCESS_TEAM` and `ACCESS_AUD` in
+     `wrangler.toml`.
+  3. Create a fine-grained GitHub token for this repository only, with
+     Contents: read and write, and Actions: read. Store it with
+     `npx wrangler secret put GITHUB_TOKEN`. Never commit it.
+  4. Deploy, then open `/admin`.
+
+### Push = live (the two secrets)
+
+On `main`, CI renders `docs/`, runs every check, commits the rendering and
+deploys that exact commit. The deploy step needs two repository secrets and
+is skipped, with a notice, until both exist:
+
+```bash
+gh secret set CLOUDFLARE_API_TOKEN    # Cloudflare → My Profile → API Tokens →
+                                      # "Edit Cloudflare Workers" template, this account only
+gh secret set CLOUDFLARE_ACCOUNT_ID   # the dashboard sidebar, or `npx wrangler whoami`
+```
+
+`make deploy` from a machine with `npx wrangler login` remains the fallback.
+The rendering commit is made with the workflow's own token, which starts no
+new run. If the GitHub Pages mirror does not rebuild after such a commit,
+that is the known limit of that token; the domain is unaffected.
 - **`/api`** is a read-only query API over D1 (`worker/schema.sql`). No page
   calls it today. It answers 500 until `make db` has applied the schema.
 
