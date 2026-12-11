@@ -19,6 +19,8 @@
  */
 
 const API = "https://api.github.com";
+// The workflow whose verdict is the site's: it renders, checks and deploys.
+const WORKFLOW = ".github/workflows/site.yml";
 
 // One file per page. Slugs are lower-case words and hyphens, as the build
 // requires; anything else (.., a second extension, an upper-case letter) is
@@ -123,7 +125,12 @@ async function saveFile(env, path, text, sha, email) {
 async function runFor(env, sha) {
   const res = await gh(env, `/repos/${env.GITHUB_REPO}/actions/runs?head_sha=${sha}&per_page=5`);
   if (!res.ok) return { state: "unknown", detail: `GitHub answered ${res.status}` };
-  const run = ((await res.json()).workflow_runs || [])[0];
+  // ONLY THIS SITE'S WORKFLOW. GitHub also starts its own "pages build and
+  // deployment" run for every commit (the mirror), and cancels it when CI's
+  // rendering commit lands a moment later. Taking the first run in the list
+  // reported that cancellation as "refused" on an edit that was live.
+  const run = ((await res.json()).workflow_runs || [])
+    .find((r) => (r.path || "").endsWith(WORKFLOW));
   if (!run) return { state: "waiting", detail: "The build has not started yet." };
   if (run.status !== "completed") return { state: "running", url: run.html_url,
                                            detail: "Rendering, checking and deploying." };

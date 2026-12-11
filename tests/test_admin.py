@@ -35,7 +35,8 @@ globalThis.fetch = async (url, init = {}) => {
   if (url.includes("/git/trees/")) return json(TREE);
   if ((init.method || "GET") === "PUT") return %(put)s;
   if (url.includes("/contents/")) return json({ sha: "abc", content: btoa("---\nstatus: staged\n---\nhi") });
-  if (url.includes("/actions/runs")) return json({ workflow_runs: [] });
+  if (url.includes("/jobs")) return json({ jobs: [{ steps: [{ name: "make test", conclusion: "failure" }] }] });
+  if (url.includes("/actions/runs")) return json({ workflow_runs: %(runs)s });
   return json({}, 404);
 };
 const env = { GITHUB_TOKEN: "t", GITHUB_REPO: "o/r" };
@@ -58,6 +59,8 @@ const code = await handle(post({ path: "src/sitegen/spec.py", text: "x", sha: "a
 out.code = code.status;
 const read = await handle(new Request("https://site.test/admin?path=wrangler.toml"), env, "me@x");
 out.read = read.status;
+const done = await handle(new Request("https://site.test/admin?done=" + "a".repeat(40) + "&path=content/site.toml"), env, "me@x");
+out.done = await done.text();
 out.puts = calls.filter((c) => c[0] === "PUT").map((c) => c[1]);
 out.traversal = editable("content/work/../../wrangler.toml");
 console.log(JSON.stringify(out));
@@ -67,8 +70,13 @@ SAVED = 'json({ commit: { sha: "a".repeat(40) } })'
 CONFLICT = 'json({ message: "conflict" }, 409)'
 
 
-def _run(put=SAVED):
-    script = HARNESS % {"admin": json.dumps(ADMIN.as_uri()), "put": put}
+PAGES_CANCELLED = ('{ id: 1, path: "dynamic/pages/pages-build-deployment", status: "completed", '
+                   'conclusion: "cancelled" }')
+SITE = '{ id: 2, path: ".github/workflows/site.yml", status: "%s", conclusion: %s }'
+
+
+def _run(put=SAVED, runs="[]"):
+    script = HARNESS % {"admin": json.dumps(ADMIN.as_uri()), "put": put, "runs": runs}
     run = subprocess.run(["node", "--input-type=module", "-e", script],
                          capture_output=True, text=True, cwd=ROOT)
     assert run.returncode == 0, run.stderr
@@ -105,3 +113,17 @@ def test_a_stale_edit_is_shown_back_and_never_forced():
     assert "Yours, not saved" in out["okBody"], "the unsaved text was thrown away"
     source = ADMIN.read_text(encoding="utf-8")
     assert "force" not in source.split("*/", 1)[1].lower()
+
+
+def test_the_verdict_is_this_sites_workflow_and_not_githubs_pages_run():
+    """The first real browser edit was reported "refused" while it was live:
+    GitHub's own Pages run for the commit had been cancelled, and it was first
+    in the list. Prove it by taking workflow_runs[0] again."""
+    live = _run(runs=f"[{PAGES_CANCELLED}, {SITE % ('completed', '\"success\"')}]")["done"]
+    assert "<b>live</b>" in live and "refused" not in live
+    refused = _run(runs=f"[{SITE % ('completed', '\"failure\"')}, {PAGES_CANCELLED}]")["done"]
+    assert "<b>refused</b>" in refused and "Failed at: make test" in refused
+    running = _run(runs=f"[{PAGES_CANCELLED}, {SITE % ('in_progress', 'null')}]")["done"]
+    assert "<b>running</b>" in running and 'http-equiv="refresh"' in running
+    waiting = _run(runs=f"[{PAGES_CANCELLED}]")["done"]
+    assert "<b>waiting</b>" in waiting

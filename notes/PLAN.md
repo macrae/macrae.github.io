@@ -57,9 +57,10 @@ From Sean's requirements. Steps 1 and the structural half of 2 are done.
   renders and deploys, and `/admin` behind Cloudflare Access (team
   `orange-bar-c0b5`; the Worker secret `GITHUB_TOKEN` expires 11 March 2027).
   Verified for real: a push to main deploys; `/admin` sends anyone unsigned to
-  the sign-in; Sean can sign in and see the list. **Not yet seen for real: a
-  save from `/admin`, and CI committing a rendering on its own** (no
-  content-only commit has reached main yet). Watch the first one.
+  the sign-in; a save from `/admin` (49b8e75, the landing words) was
+  rendered and committed by CI (4898eaa), deployed, and reached the Pages
+  mirror too. That first save was REPORTED as refused while it was live: the
+  editor read GitHub's cancelled Pages run as the verdict. Fixed, with a test.
 - **The words for Midjourney Musings.** Write them in
   `content/fragments/musings.md` with a `mark:` and `disclosure:` in its front
   matter; they appear under every picture. Until then the page has none.
