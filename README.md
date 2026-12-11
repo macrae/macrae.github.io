@@ -33,8 +33,8 @@ to drift from it. [`EDITING.md`](EDITING.md) is the guide.
 - **From a browser:** `/admin`, behind Cloudflare Access, edits the same files
   by committing through the GitHub API and reports what CI did. It may write
   only a closed list of text files.
-- **Every page says how it was made.** The provenance mark is required to
-  publish, and no tool sets it for the author.
+- **Provenance marks** ("Written without AI", "AI-assisted") are switched off
+  while the scheme is reconsidered; the machinery is behind one switch.
 
 ## What is here
 

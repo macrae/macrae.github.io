@@ -49,6 +49,7 @@ def test_every_file_the_guide_points_at_exists():
     assert checked >= 3
 
 
+@pytest.mark.needs_marks
 def test_the_guide_lists_the_marks_an_author_may_choose():
     from sitegen import spec
     for mark in spec.AUTHORED_MARKS:
@@ -57,6 +58,7 @@ def test_the_guide_lists_the_marks_an_author_may_choose():
         assert f"`{status}`" in GUIDE
 
 
+@pytest.mark.needs_marks
 def test_the_guide_says_first_that_the_mark_is_the_authors():
     head = GUIDE.split("## Where the words are")[0]
     assert "mark" in head and "yours" in head.lower()
@@ -137,3 +139,11 @@ def test_a_refused_build_shows_on_the_page_and_the_last_good_page_stays(tmp_path
     finally:
         write.state["error"] = ""
         server.shutdown()
+
+
+def test_the_guide_says_marks_are_off_while_they_are():
+    from sitegen import spec
+    if spec.MARKS_SHOWN:
+        pytest.skip("marks are shown again")
+    head = GUIDE.split("## Where the words are")[0]
+    assert "switched off" in head and "MARKS_SHOWN" in head

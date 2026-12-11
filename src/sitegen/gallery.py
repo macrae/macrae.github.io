@@ -409,7 +409,7 @@ def _provenance(images):
 
 def _collection_mark(images):
     """The gallery header's mark, shown only when it is true of every picture."""
-    if images and all(_mark(i) for i in images):
+    if spec.MARKS_SHOWN and images and all(_mark(i) for i in images):
         return f'<p class="sm-meta sm-gallery-mark">{chrome.mark("ai-generated")}</p>'
     return ""
 

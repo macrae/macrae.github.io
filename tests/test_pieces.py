@@ -52,6 +52,7 @@ def test_a_piece_may_not_invent_a_tag_or_a_category():
     assert meta["tags"] == ["proof"]
 
 
+@pytest.mark.needs_marks
 def test_the_page_renders_only_what_the_piece_has(tmp_path):
     """No lede without a summary, no tag list without tags, and never the
     essay furniture: a category link, a byline, "read next"."""
@@ -256,6 +257,7 @@ def test_a_staged_pages_files_do_not_ship(shelf):
     assert "work/book/middle/media/middle.webp" in preview
 
 
+@pytest.mark.needs_marks
 def test_the_piece_lists_its_released_pages_and_each_page_finds_its_way(shelf):
     pages = build.plan(content.load())
     book = pages["work/book/index.html"].decode("utf-8")
@@ -309,6 +311,7 @@ def test_pages_are_in_the_sitemap(shelf):
     assert "middle" not in xml
 
 
+@pytest.mark.needs_marks
 def test_a_page_declares_its_own_mark():
     """Not inherited from the piece. A chapter nobody decided about must not be
     published as though somebody had."""

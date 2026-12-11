@@ -48,6 +48,7 @@ def test_every_published_page_declares(corpus):
     assert checked == len(_published(corpus)) >= 1
 
 
+@pytest.mark.needs_marks
 @pytest.mark.parametrize("kind", ["essay", "piece"])
 def test_publishing_without_a_mark_is_refused(kind):
     """The gate, driven through the production parser, on every authored kind."""
@@ -58,6 +59,7 @@ def test_publishing_without_a_mark_is_refused(kind):
     assert meta["mark"] == "no-ai"
 
 
+@pytest.mark.needs_marks
 def test_publishing_without_a_declaration_is_refused():
     with pytest.raises(frontmatter.FrontMatterError, match="disclosure"):
         frontmatter.parse(BASE + "mark: no-ai\n---\nbody\n", kind="essay")
@@ -162,6 +164,7 @@ def test_an_essay_holding_midjourney_downloads_declares_images(corpus):
 
 # ------------------------------------------------------------- what is rendered
 
+@pytest.mark.needs_marks
 def test_the_mark_sits_with_the_title_on_every_authored_page(corpus):
     """In the line directly under the <h1>, not at the foot of the article
     where it used to be a note after the tags."""
@@ -179,6 +182,7 @@ def test_the_mark_sits_with_the_title_on_every_authored_page(corpus):
     assert checked == len(_published(corpus)) >= 1
 
 
+@pytest.mark.needs_marks
 def test_a_mark_qualifies_only_what_a_reader_can_see():
     """Generated images and assisted code are on the page, so the mark says so.
     A flagged summary is hidden and `prose` IS the mark; neither adds words."""
@@ -188,6 +192,7 @@ def test_a_mark_qualifies_only_what_a_reader_can_see():
     assert chrome.mark("ai-assisted", ["prose"]).count(",") == 0
 
 
+@pytest.mark.needs_marks
 def test_the_mark_links_to_the_standing_piece_once_it_exists(corpus, monkeypatch):
     """Plain text until Sean has written that piece; a link from then on."""
     if spec.PROVENANCE_PIECE is None:
@@ -253,6 +258,7 @@ def test_a_summary_its_author_wrote_is_shown(corpus):
 
 # ------------------------------------------------------------------ the gallery
 
+@pytest.mark.needs_marks
 def test_the_gallery_states_its_provenance_from_the_records(corpus):
     """Derived, not asserted. If a non-generative collection is ever added, the
     page must stop claiming everything was machine-generated."""
@@ -271,12 +277,14 @@ def test_the_gallery_states_its_provenance_from_the_records(corpus):
         "the header marks the whole gallery AI-generated with a photograph in it")
 
 
+@pytest.mark.needs_marks
 def test_the_gallery_page_carries_its_mark_beside_the_title(site):
     html = site["gallery/index.html"].decode("utf-8")
     main = html.split("<main")[1].split("</main>")[0]
     assert "<h1" in main and 'data-mark="ai-generated"' in main
 
 
+@pytest.mark.needs_marks
 def test_a_generated_picture_shows_its_mark_its_tool_and_its_prompt(corpus):
     """What `AI-generated` promises: the prompt is shown and the tool is named.
     Held on the page a visitor is given, for every published picture."""
@@ -302,6 +310,7 @@ def test_a_generated_picture_shows_its_mark_its_tool_and_its_prompt(corpus):
 
 # ------------------------------------------------- the landing page's own claim
 
+@pytest.mark.needs_marks
 def test_the_landing_page_marks_its_introduction(corpus):
     home = corpus.fragments["home"]
     assert home.meta.get("mark") in spec.AUTHORED_MARKS

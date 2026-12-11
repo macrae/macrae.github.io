@@ -176,6 +176,7 @@ def test_a_page_is_the_picture_its_prompt_its_tags_and_its_mark():
     assert checked == len(gallery.load()) >= 1
 
 
+@pytest.mark.needs_marks
 def test_the_prompt_is_closed_until_the_visitor_opens_it():
     """A HERO SHOT. The page is the picture; the words that made it are for
     whoever asks. The prompt and the tags are inside a <details> that is not
@@ -203,6 +204,7 @@ def test_the_prompt_is_closed_until_the_visitor_opens_it():
         assert "<details" not in gallery.render_one(bare, labels), "an empty reveal"
 
 
+@pytest.mark.needs_marks
 def test_his_words_appear_with_their_own_mark_or_not_at_all(released, site):
     """content/fragments/musings.md is optional. Absent: no words, no heading,
     no placeholder. Present: under every picture, with a mark of its own,

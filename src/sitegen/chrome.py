@@ -127,6 +127,8 @@ def mark(name, disclosure=()):
     It links to the standing piece on how the site uses AI once that exists
     (spec.PROVENANCE_PIECE), and is plain text until then.
     """
+    if not spec.MARKS_SHOWN:
+        return ""     # suspended; see spec.MARKS_SHOWN. Every caller drops "".
     label = esc(spec.MARK_LABELS[name])
     if spec.PROVENANCE_PIECE:
         href = spec.url_for("piece", slug=spec.PROVENANCE_PIECE)

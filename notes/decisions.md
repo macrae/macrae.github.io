@@ -369,3 +369,16 @@ content store, and everything else is a way of editing those files.**
 - **Accepted costs.** Publishing takes a minute or two. CI writes to `main`,
   so a local clone must pull after a browser edit. Pictures, new pages and
   previews of unsaved text are local-only.
+
+## Provenance marks suspended (11 December 2026)
+
+Sean: "remove all the 'Written without AI' or AI tagging mechanisms ... I
+will need to think about how to best handle those". The trigger was his own
+edits: once he could rewrite a page from a browser, a mark set weeks earlier
+by someone else was a claim nobody was keeping true.
+
+Done as one switch, `spec.MARKS_SHOWN = False`, and not as a deletion:
+nothing is shown, nothing is required, and every declaration already in the
+files is kept, so whatever he decides next starts from what was recorded.
+The summary flag still hides model-drafted summaries; showing eleven of them
+overnight was not what he asked for. Principle 3 is suspended, not withdrawn.

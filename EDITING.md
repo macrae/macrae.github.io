@@ -8,16 +8,18 @@ make write                         # live preview, staged work included
 make publish MSG="what changed"    # check, commit, push: live in a minute or two
 ```
 
-**One rule before anything else: the mark is yours to keep true.** Every page
-says how it was made (`mark:`). Nothing can check that for you. If a model
-helps you draft or edit a paragraph, change the mark in the same edit.
+**Provenance marks are switched off** (11 December 2026). No page shows
+"Written without AI", "AI-assisted" or any other label, and `mark:` and
+`disclosure:` are not needed to publish. Pages that already carry them keep
+them, unused, until you decide what replaces the scheme. The switch is
+`MARKS_SHOWN` in `src/sitegen/spec.py`.
 
 ## Where the words are
 
 | You want to change | Edit |
 |---|---|
 | The landing page's opening | `content/fragments/home.md` |
-| The words under every Midjourney Musings picture | `content/fragments/musings.md` (optional; must carry its own `mark:`) |
+| The words under every Midjourney Musings picture | `content/fragments/musings.md` (optional) |
 | A piece (Mana Map, ComicsNet, Fambam) | `content/work/<slug>/index.md` |
 | A chapter of a piece | `content/work/<slug>/<chapter>/index.md` |
 | An essay | `content/posts/<slug>/index.md` |
@@ -39,8 +41,8 @@ date: 2026-12-09
 updated: 2026-12-20         # optional; shows as "revised December 2026"
 status: staged              # staged | published | archived
 summary: "One sentence."    # shown under the title and in lists
-mark: ai-assisted           # see below
-disclosure: [prose, images] # the evidence for the mark
+mark: ai-assisted           # optional; shown nowhere while marks are off
+disclosure: [prose, images] # optional; `summary` here hides the summary
 layout: full                # pieces only: prose | wide | full
 order: 2                    # chapters only: its place in the piece
 category: machine-learning  # essays only
@@ -50,21 +52,13 @@ tags: [comics]              # essays only
 
 **Status.** `staged` shows in `make write` and nowhere public. `published` is
 live. `archived` is kept in the repository and shown nowhere. To release a
-page, change `staged` to `published`; the build then insists on `mark` and
-`disclosure` (and `summary`, `category`, `tags` for an essay).
+page, change `staged` to `published` (an essay also needs `summary`,
+`category` and `tags`).
 
-**Mark and disclosure.** They must agree, and the build refuses a pair that
-does not.
-
-| `mark` | True when | `disclosure` |
-|---|---|---|
-| `typewritten` | written on a typewriter; no spell-check, no model | `[]` |
-| `no-ai` | no language model was involved in the words | `[]`, or `[images]` / `[code]` if those were generated |
-| `ai-assisted` | your content; a model helped draft or edit; you read every word | must include `prose` |
-
-`summary` in `disclosure` means a model drafted the summary line. **A summary
-flagged that way is shown nowhere.** Rewrite the summary yourself, remove
-`summary` from the list, and it appears.
+**`mark` and `disclosure`** are optional and shown nowhere while marks are
+off. One part still acts: `summary` listed in `disclosure` means a model
+drafted the summary line, and **a summary flagged that way is shown nowhere**.
+Rewrite the summary yourself, remove `summary` from the list, and it appears.
 
 ## Writing
 
@@ -84,7 +78,7 @@ make new KIND=chapter SLUG=part-two IN=my-thing
 make new KIND=essay SLUG=an-essay
 ```
 
-It starts staged, with no mark: only you can say how it was made.
+It starts staged.
 
 **Fambam's cards.** The grids between the `<!-- cards:… -->` markers are
 written by `make fambam SRC=<the private folder>`. Edit the headings and

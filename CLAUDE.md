@@ -26,8 +26,10 @@ arguments about what to build:
    exception is the cards; the prose around them adds nothing further.
 2. **No slop.** Nothing is published to fill space: no empty index, no
    placeholder page, no nav link to "Nothing here yet".
-3. **Say how it was made.** Every item carries one provenance mark, with its
-   title.
+3. **Say how it was made.** SUSPENDED 11 December 2026 at Sean's word, while
+   he rethinks it: no page shows a provenance mark and none is required
+   (`spec.MARKS_SHOWN = False`). Do not re-enable, extend or replace the
+   scheme without him.
 4. **Flexible, not templated.** A piece takes the shape that suits it. No
    required sections, no status labels.
 5. **Look and leave.** No comments, contact form, `mailto:`, feed or
@@ -289,7 +291,14 @@ Each of these cost something. The full record is in `notes/`.
   screenshot.
 
 
-### Every published item carries a provenance mark
+### Every published item carries a provenance mark (SUSPENDED)
+
+**`spec.MARKS_SHOWN` is `False`.** `chrome.mark()` returns nothing, `mark` and
+`disclosure` are optional, and the sixteen tests of shown or required marks
+are tagged `needs_marks` and skipped; `tests/test_marks_suspended.py` holds
+the current state. Declared values stay in the files. **Still acting: a
+summary flagged `summary` is rendered nowhere.** Everything below describes
+the scheme as it is when the switch is on.
 
 `mark` is a closed vocabulary (`spec.MARKS`), **required to publish on every
 authored kind**, and rendered directly under the title by `chrome.mark()`:

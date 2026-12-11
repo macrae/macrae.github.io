@@ -56,16 +56,17 @@ def musings(corpus):
     frag = corpus.fragments.get(spec.GALLERY_FRAGMENT)
     if frag is None or not frag.body.strip():
         return ""
-    if not frag.meta.get("mark"):
+    if spec.MARKS_SHOWN and not frag.meta.get("mark"):
         raise content.ContentError(
             f"content/fragments/{spec.GALLERY_FRAGMENT}.md: needs `mark:` (and "
             "`disclosure:`). It is shown beside an AI-generated picture; "
             "absent must never mean human.")
+    shown = (chrome.mark(frag.meta["mark"], frag.meta.get("disclosure", ()))
+             if frag.meta.get("mark") else "")
     return ('<div class="sm-one-musing">'
             f'<div class="sm-prose">{_fragment_html(corpus, spec.GALLERY_FRAGMENT)}</div>'
-            '<p class="sm-meta">'
-            + chrome.mark(frag.meta["mark"], frag.meta.get("disclosure", ()))
-            + '</p></div>')
+            + (f'<p class="sm-meta">{shown}</p>' if shown else "")
+            + '</div>')
 
 
 def shown_summary(entry):
@@ -296,7 +297,8 @@ def _gallery_row(include_unpublished=False):
         return ""
     return (f'<li class="sm-item">'
             f'<h2><a href="{esc(spec.url_for("gallery"))}">{esc(spec.GALLERY_NAME)}</a></h2>'
-            f'<p class="sm-meta">{chrome.mark("ai-generated")}</p>'
+            + (f'<p class="sm-meta">{chrome.mark("ai-generated")}</p>'
+               if spec.MARKS_SHOWN else "") +
             f'<p>{words.get("work.musings_row")}</p></li>')
 
 
@@ -360,7 +362,7 @@ def render_home(corpus, include_unpublished=False):
         body.append(f'<div class="sm-prose sm-intro">{_fragment_html(corpus, "home")}</div>')
         # ONLY IF THE FRAGMENT DECLARES. A fragment with no front matter has
         # said nothing, and silence must not be promoted into a claim.
-        if home.meta.get("mark"):
+        if home.meta.get("mark") and spec.MARKS_SHOWN:
             body.append('<p class="sm-meta sm-intro-mark">'
                         + chrome.mark(home.meta["mark"], home.meta.get("disclosure", ()))
                         + '</p>')

@@ -110,6 +110,7 @@ def test_work_never_lists_staged_work(corpus, released, site):
             assert f'href="{entry.url}"' not in html, f"{entry.slug} leaked"
 
 
+@pytest.mark.needs_marks
 def test_the_gallery_row_gives_no_count(corpus):
     """The page it opens shows one picture and never says how many there are.
     A row that did would be the first thing to tell a visitor the size of what

@@ -259,14 +259,14 @@ export async function handle(request, env, email) {
       <p class="sub"><a href="/admin">&larr; everything</a> &middot;
         <a href="${esc(hit.live)}">the page</a>
         ${f.status ? `&middot; <span class="badge ${esc(f.status)}">${esc(f.status)}</span>` : ""}
-        ${f.mark ? `&middot; mark: ${esc(f.mark)}` : ""}</p>
+</p>
       <form method="POST">
         <input type="hidden" name="path" value="${esc(path)}">
         <input type="hidden" name="sha" value="${esc(sha)}">
         <textarea name="text" spellcheck="true">${esc(text)}</textarea>
         <div class="bar"><button type="submit">Save and publish</button>
-        <span class="sub" style="margin:0">Saving commits to the site. If the
-        mark above is no longer true of these words, change it in the same edit.</span></div>
+        <span class="sub" style="margin:0">Saving commits to the site and
+        publishes it once the checks pass.</span></div>
       </form>`);
   }
 

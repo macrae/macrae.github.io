@@ -3,7 +3,8 @@
 KIND is piece, chapter (needs IN=<piece slug>) or essay. The page starts
 staged, so it shows in `make write` and nowhere public. It carries NO mark
 and NO disclosure: those say how the words were made, and only the person
-who made them can say. The build asks for both when you publish.
+who made them can say. (Marks are suspended, spec.MARKS_SHOWN; when they are
+on, the build asks for both at publication.)
 """
 import datetime
 import pathlib

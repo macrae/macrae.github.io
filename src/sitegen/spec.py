@@ -244,6 +244,16 @@ STATUSES = ("published", "staged", "archived")
 #   ai-generated  made by a model from his prompt, and the prompt is shown
 MARKS = ("typewritten", "no-ai", "ai-assisted", "ai-generated")
 
+# PROVENANCE MARKS ARE SUSPENDED (Sean, 11 December 2026): "remove all the
+# 'Written without AI' or AI tagging mechanisms ... I will need to think about
+# how to best handle those". While this is False:
+#   - no page shows a mark, a qualifier or a disclosure sentence;
+#   - `mark` and `disclosure` are not required to publish;
+#   - front matter that still declares them is accepted and kept, so nothing
+#     anyone decided is lost while he decides what replaces them.
+# Turning it back on restores every rule and every test as they were.
+MARKS_SHOWN = False
+
 MARK_LABELS = {
     "typewritten":  "Typewritten",
     "no-ai":        "Written without AI",

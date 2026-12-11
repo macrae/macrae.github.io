@@ -253,6 +253,8 @@ def validate(data, where, kind="essay"):
         if (required == "published" and key not in EVERY_KIND
                 and kind not in CURATED_KINDS):
             continue
+        if key in EVERY_KIND and not spec.MARKS_SHOWN:
+            continue      # suspended with the marks; see spec.MARKS_SHOWN
         if required == "published" and status == "published" and key not in data:
             raise FrontMatterError(
                 f"{where}: {key!r} is required to publish. A staged post may go "
@@ -276,7 +278,10 @@ def validate(data, where, kind="essay"):
                     "tag page — which is how the WordPress taxonomy ended up with "
                     "16 tags used exactly once.")
 
-    if status == "published":
+    # While marks are suspended a page may publish declaring nothing; one that
+    # still declares is held to the same rules as before, so what is kept in
+    # the files stays coherent for the day the switch goes back on.
+    if status == "published" and (spec.MARKS_SHOWN or "mark" in data):
         declared = data.get("disclosure", [])
         if not isinstance(declared, list):
             raise FrontMatterError(
