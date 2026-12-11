@@ -52,12 +52,14 @@ From Sean's requirements. Steps 1 and the structural half of 2 are done.
   for Sean to edit. Releasing it is his word: it puts the family's names and
   likenesses in a public repo for good. Open: section names, whether the
   printer is named, the ending (did the cards arrive), the featured slot.
-- **Editing without Claude** (branch `editing`): `content/site.toml`,
-  `make write` / `publish` / `new`, `EDITING.md`, CI that renders on main, and
-  a rewritten `/admin`. Waiting on Sean: the two Cloudflare secrets (push =
-  live), and the Access application plus GitHub token (`/admin`). Unverified
-  until the first real push: the CI render-and-commit step, and whether the
-  Pages mirror rebuilds after it.
+- **Editing without Claude is live** (11 December 2026). On `main`:
+  `content/site.toml`, `make write` / `publish` / `new`, `EDITING.md`, CI that
+  renders and deploys, and `/admin` behind Cloudflare Access (team
+  `orange-bar-c0b5`; the Worker secret `GITHUB_TOKEN` expires 11 March 2027).
+  Verified for real: a push to main deploys; `/admin` sends anyone unsigned to
+  the sign-in; Sean can sign in and see the list. **Not yet seen for real: a
+  save from `/admin`, and CI committing a rendering on its own** (no
+  content-only commit has reached main yet). Watch the first one.
 - **The words for Midjourney Musings.** Write them in
   `content/fragments/musings.md` with a `mark:` and `disclosure:` in its front
   matter; they appear under every picture. Until then the page has none.

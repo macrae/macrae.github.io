@@ -4,8 +4,8 @@
 migrated from WordPress (four of them now chapters of the ComicsNet piece), and a gallery that shows one Midjourney image
 at random (529 published of ~2,400, curated in a private grid). Python 3.12, no framework. `content/` is the
 source; `docs/` is the rendered output and is **committed** — pushing to `main`
-is deploying once the two Cloudflare secrets are set (`DEPLOY.md`; until then
-`make deploy`), to Cloudflare (the domain) and GitHub Pages (`macrae.github.io`,
+is deploying (CI renders, checks and runs `wrangler deploy`; working since
+11 December 2026, `make deploy` is the fallback), to Cloudflare (the domain) and GitHub Pages (`macrae.github.io`,
 a mirror). A small Worker in `worker/` sits in front of the static files. Mana
 Map is a separate repo with its own Worker at `/manamap/`; this site only links to it. Open
 source: MIT code, CC BY 4.0 content (`LICENSE`).
