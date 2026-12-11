@@ -205,7 +205,11 @@ export async function handle(request, env, email) {
     const path = form.get("path");
     if (!editable(path)) return new Response("not an editable file", { status: 400 });
     try {
-      const commit = await saveFile(env, path, form.get("text"), form.get("sha"), email);
+      // A browser submits a textarea with CRLF line endings, whatever the
+      // file had. The repository's text is LF; the first save from here
+      // rewrote every line of the landing page's words.
+      const text = String(form.get("text") ?? "").replace(/\r\n?/g, "\n");
+      const commit = await saveFile(env, path, text, form.get("sha"), email);
       return Response.redirect(`${url.origin}/admin?done=${commit}&path=${encodeURIComponent(path)}`, 303);
     } catch (e) {
       if (e instanceof Stale) {

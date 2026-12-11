@@ -19,6 +19,7 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is no
 HARNESS = r"""
 import { handle, editable } from %(admin)s;
 const calls = [];
+const out = {};
 const TREE = { tree: [
   { type: "blob", path: "content/work/fambam/index.md" },
   { type: "blob", path: "content/work/fambam/making/index.md" },
@@ -33,7 +34,7 @@ globalThis.fetch = async (url, init = {}) => {
   calls.push([init.method || "GET", url.replace("https://api.github.com", "")]);
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status });
   if (url.includes("/git/trees/")) return json(TREE);
-  if ((init.method || "GET") === "PUT") return %(put)s;
+  if ((init.method || "GET") === "PUT") { out.saved = atob(JSON.parse(init.body).content); return %(put)s; }
   if (url.includes("/contents/")) return json({ sha: "abc", content: btoa("---\nstatus: staged\n---\nhi") });
   if (url.includes("/jobs")) return json({ jobs: [{ steps: [{ name: "make test", conclusion: "failure" }] }] });
   if (url.includes("/actions/runs")) return json({ workflow_runs: %(runs)s });
@@ -45,10 +46,9 @@ const post = (fields, origin) => {
   return new Request("https://site.test/admin", { method: "POST", body,
     headers: { "content-type": "application/x-www-form-urlencoded", ...(origin ? { origin } : {}) } });
 };
-const out = {};
 const list = await handle(new Request("https://site.test/admin"), env, "me@x");
 out.list = await list.text();
-const ok = await handle(post({ path: "content/site.toml", text: "x", sha: "abc" }, "https://site.test"), env, "me@x");
+const ok = await handle(post({ path: "content/site.toml", text: "one\r\ntwo\r\n", sha: "abc" }, "https://site.test"), env, "me@x");
 out.ok = [ok.status, ok.headers.get("location")];
 out.okBody = ok.status === 200 ? await ok.text() : "";
 const cross = await handle(post({ path: "content/site.toml", text: "x", sha: "abc" }, "https://evil.test"), env, "me@x");
@@ -127,3 +127,8 @@ def test_the_verdict_is_this_sites_workflow_and_not_githubs_pages_run():
     assert "<b>running</b>" in running and 'http-equiv="refresh"' in running
     waiting = _run(runs=f"[{PAGES_CANCELLED}]")["done"]
     assert "<b>waiting</b>" in waiting
+
+
+def test_a_save_keeps_the_repositorys_line_endings():
+    """A form posts CRLF. Prove it by saving form.get("text") unchanged."""
+    assert _run()["saved"] == "one\ntwo\n"
