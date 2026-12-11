@@ -53,8 +53,13 @@ database_id = "e79b0641-4b2e-4d07-a636-b41c755b6534"
 # still serves from it -- but it is the seanmacrae.com source.
 GITHUB_REPO = "macrae/macrae.github.io"
 GITHUB_BRANCH = "main"
-# ACCESS_TEAM and ACCESS_AUD are set after the Access application exists.
-# Until they are, /admin refuses every request rather than standing open.
+# The Cloudflare Access application in front of /admin (Zero Trust -> Access ->
+# Applications -> "seanmacrae.com admin"). Neither value is a secret: the team
+# name is where the Worker fetches the signing keys, and the AUD tag is which
+# application a sign-in must have been issued for. The Worker verifies the
+# signature on every request; with either unset, /admin refuses everyone.
+ACCESS_TEAM = "orange-bar-c0b5"
+ACCESS_AUD = "b49382639ec07770a89adbc4071d341f4850006127d862787f851cdb392dd776"
 
 # Secrets, set once and never committed:
 #   npx wrangler secret put GITHUB_TOKEN     a fine-grained PAT for this repo only:
