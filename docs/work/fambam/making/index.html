@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Making it, and getting it printed by Christmas — Fambam the First — Sean MacRae</title><link rel="canonical" href="https://seanmacrae.com/work/fambam/making/"><link rel="stylesheet" href="/site.css?v=9488c83c"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513"><meta property="og:site_name" content="Sean MacRae"><meta property="og:title" content="Making it, and getting it printed by Christmas — Fambam the First"><meta property="og:type" content="article"><meta property="og:url" content="https://seanmacrae.com/work/fambam/making/"><meta name="twitter:card" content="summary"><meta property="og:image" content="https://seanmacrae.com/assets/share-default.png"></head>
+<body><a class="sm-skip" href="#main">Skip to content</a><header class="sm-head"><div class="sm-head-inner"><a class="sm-wordmark" href="/">Sean MacRae</a><nav class="sm-nav" aria-label="Site"><a href="/work/" aria-current="page">Work</a></nav></div></header><main class="sm-trim" id="main"><article class="sm-prose sm-piece sm-piece-prose"><h1 class="sm-title">Making it, and getting it printed by Christmas</h1><p class="sm-dateline"><time datetime="2026-12-09">9 December 2026</time></p><p>The art for all 100 cards was painted by an image model from my own photos, between 30 November and 9 December 2026, when the files went to the printer. I picked every picture. Code set every letter. The recorded cost was about $95 in image generation and $271.14 in printing.</p>
+<h2 id="the-numbers">The numbers<a class="sm-anchor" href="#the-numbers" aria-label="Link to this section">¶</a></h2><ul>
+<li><strong>100 cards and a card back</strong>, each a different painting.</li>
+<li><strong>About 225 rounds of generation</strong>, usually four candidates a round, on OpenAI’s <code>gpt-image-2.6-sunburst</code>.</li>
+<li><strong>About $95 in image calls:</strong> $76 for art, $14.56 for polish, $4.06 for touch-ups, $0.55 for the back. A round of four ran $0.25 to $0.45.</li>
+<li><strong>$271.14 for printing and shipping:</strong> three decks plus extras for the grandparents, 310 cards in all.</li>
+</ul>
+<h2 id="nine-stages-two-sign-offs">Nine stages, two sign-offs<a class="sm-anchor" href="#nine-stages-two-sign-offs" aria-label="Link to this section">¶</a></h2><p>Every card went through the same nine stages. Two of them are mine alone.</p>
+<ol>
+<li><strong>Photos.</strong> Reference photos of who or what is on the card, cropped to faces, with location and camera data stripped.</li>
+<li><strong>Base images.</strong> Photos of the real place or object, to steer the picture.</li>
+<li><strong>A style card.</strong> A written brief for the painting, drafted by a language model from the deck’s story and from the closest real Magic art. I found that art with <a href="/work/mana-map/">Mana Map</a>. The real art is studied, never sent to the image model, and no real artist or card is named in the prompt.</li>
+<li><strong>A dry run.</strong> The exact prompt and attachments, and the price, before anything is paid for.</li>
+<li><strong>Generate.</strong> Four candidates.</li>
+<li><strong>I pick one.</strong> Sign-off one.</li>
+<li><strong>Frame.</strong> Code renders the card: name, cost, rules, flavor, the frame itself.</li>
+<li><strong>Polish.</strong> An image model goes over the frame only.</li>
+<li><strong>QA and print files.</strong> Then I check the print. Sign-off two.</li>
+</ol>
+<h2 id="what-made-the-art-good">What made the art good<a class="sm-anchor" href="#what-made-the-art-good" aria-label="Link to this section">¶</a></h2><p>Each of these cost at least one paid round to learn.</p>
+<p><strong>No base image, no round.</strong> I ran twelve lands from text alone: 48 candidates, $2.48, all rejected. Without one of my photos the model paints a generic postcard. After that, nothing was generated without a real photo attached.</p>
+<p><strong>Let the photo lead.</strong> Three lands changed completely once photos were attached. Three others came back nearly identical to the rejected round, because a long, specific brief written before the photos overpowered them. With a photo, the brief shrinks to a sentence about the scene.</p>
+<p><strong>Not every card in oil.</strong> A warm oil-and-gouache look suits 60 to 70% of the set. The rest break from it on purpose: carved prints, ink line, hyperrealism, graphic posters. Every brief opens by saying which kind it is.</p>
+<p><strong>Paint the grown-ups young.</strong> The first brief said “at their real age” and every wrinkle came through. These are fantasy cards. It now says about thirty.</p>
+<p><strong>No hands unless asked.</strong> Hands with no reference come out old and weathered. An object card is a hero shot of the object.</p>
+<p><strong>Never invent props.</strong> Props come from the card, the story or me.</p>
+<p><strong>Check every reference photo for extras.</strong> One photo showed two knives, and the art painted two.</p>
+<p><strong>A small face in a big picture won’t survive a touch-up.</strong> The fix that worked on the commander: paint a close-up portrait in the card’s technique, blend it in, then repaint the whole image once with the patched version as the only reference.</p>
+<h2 id="one-brief">One brief<a class="sm-anchor" href="#one-brief" aria-label="Link to this section">¶</a></h2><p>This is part of the brief for The Golden Gate, a land. Three of my photos of the bridge went with it.</p>
+<div class="sm-gallery sm-cards"><figure><a href="../cards/074.webp"><img alt="The Golden Gate" height="504" loading="lazy" src="../cards/t/074.webp" width="360"/></a></figure></div>
+<blockquote>
+<p><strong>Treatment (core).</strong> An epic atmospheric oil painting of a landscape: luminous and vast; visible, confident brushwork, matte; soft, glowing edges where the fog meets the light, crisper detail on the nearest tower; deep aerial perspective. Calm, grand and full of air. Not a photograph, no 3D render, no glossy finish.</p>
+<p><strong>Moment.</strong> A clear early morning over the Golden Gate. A thick sea of fog fills the strait from shore to shore and hides the water, the roadway and both ends of the bridge; only the two great towers rise out of it into the sunlight.</p>
+<p><strong>Never.</strong> People, cars, boats or ships; the city skyline in detail; words, letters, numbers or signs; a frame or border; glitter, sparkle, lens flares or sunbursts; neon or a glow effect; a storm or dark sky; a photographic look.</p>
+</blockquote>
+<h2 id="the-type-is-not-ai">The type is not AI<a class="sm-anchor" href="#the-type-is-not-ai" aria-label="Link to this section">¶</a></h2><p>An image model will happily misspell a card. So the model never touches the words.</p>
+<p>Code renders the whole card first: every letter, mana symbol and line of rules text. The polish pass then goes over the frame and the legendary crown only. Everything else is pasted back from the render, black border included, and QA fails the card if a single kept pixel changed.</p>
+<h2 id="print">Print<a class="sm-anchor" href="#print" aria-label="Link to this section">¶</a></h2><ul>
+<li><strong>Size:</strong> 63 x 88 mm, the exact Magic card.</li>
+<li><strong>Files:</strong> 1500 x 2100 pixels at 600 dpi for the trimmed card, plus versions with bleed at 300 and 600 dpi for printers that want it.</li>
+<li><strong>Bleed:</strong> solid black, to match the black border, so a slightly off cut never shows white.</li>
+<li><strong>Check:</strong> a true-size home print with crop marks, at 100%, before approving.</li>
+</ul>
+<p>The 100 fronts and the back were uploaded on 9 December 2026.</p>
+<p class="sm-dateline sm-page-nav"><a href="/work/fambam/mechanics/">&larr; How the deck works</a> &middot; <a href="/work/fambam/">Fambam the First</a></p></article></main><footer class="sm-foot"><div class="sm-foot-inner"><span>© 2020–2026 Sean MacRae</span><a href="https://github.com/macrae/macrae.github.io/blob/main/LICENSE" rel="license noopener">CC BY 4.0</a><a href="https://github.com/macrae" rel="noopener">GitHub</a></div></footer></body>
+</html>

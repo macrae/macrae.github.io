@@ -2,7 +2,7 @@
 title: Fambam the First
 slug: fambam
 date: 2026-12-09
-status: staged
+status: published
 summary: "A homemade 100-card Magic: The Gathering Commander deck starring my family, designed, painted with an image model and sent to print as a Christmas gift."
 layout: full
 disclosure: [summary, prose, images]

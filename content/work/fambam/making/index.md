@@ -2,7 +2,7 @@
 title: Making it, and getting it printed by Christmas
 slug: making
 date: 2026-12-09
-status: staged
+status: published
 order: 2
 summary: "How 100 cards went from reference photos to a print order in ten days: an image model painted, code set the type, and I approved every picture."
 disclosure: [summary, prose, images]
@@ -78,4 +78,3 @@ Code renders the whole card first: every letter, mana symbol and line of rules t
 - **Check:** a true-size home print with crop marks, at 100%, before approving.
 
 The 100 fronts and the back were uploaded on 9 December 2026.
-<!-- Sean: did they arrive in time? Add the ending here. -->

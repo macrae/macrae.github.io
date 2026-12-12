@@ -2,7 +2,7 @@
 title: How the deck works
 slug: mechanics
 date: 2026-12-09
-status: staged
+status: published
 order: 1
 summary: "A five-color legends deck: the commander makes every family member cheaper, and each one makes the others stronger."
 disclosure: [summary, prose, images]
