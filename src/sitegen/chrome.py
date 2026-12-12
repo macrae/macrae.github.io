@@ -147,6 +147,8 @@ def viewer(entry):
         f'<button class="sm-viewer-prev" type="button" aria-label="{words.get("viewer.previous")}">'
         '<span aria-hidden="true">&larr;</span></button>'
         '<p class="sm-viewer-caption"><span class="sm-viewer-name"></span>'
+        # Whatever link the picture's own caption holds, repeated here.
+        '<a class="sm-viewer-more sm-external" rel="noopener" hidden></a>'
         '<span class="sm-viewer-count"></span></p>'
         f'<button class="sm-viewer-next" type="button" aria-label="{words.get("viewer.next")}">'
         '<span aria-hidden="true">&rarr;</span></button>'

@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from sitegen import markdown
+from sitegen import markdown, spec
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PIECE = ROOT / "content" / "work" / "fambam"
@@ -64,3 +64,70 @@ def test_no_card_file_carries_metadata():
                 assert not im.info.get(key), f"{path.name} carries {key}"
         checked += 1
     assert checked == len(files) >= 2
+
+
+# ------------------------------------------------ which cards are re-dressed
+
+def _tool():
+    import importlib.util
+    spec_ = importlib.util.spec_from_file_location(
+        "fambam_import", ROOT / "tools" / "fambam_import.py")
+    mod = importlib.util.module_from_spec(spec_)
+    try:
+        spec_.loader.exec_module(mod)
+    except ModuleNotFoundError:
+        pytest.skip("Pillow is not installed")
+    return mod
+
+
+def test_a_card_with_a_real_cards_ability_text_is_that_card():
+    """Sean's rule: same ability text, same card, whatever the creature type,
+    cost, colour or legend. Prove it by ignoring SAME_AS."""
+    tool = _tool()
+    num, real = next(iter(tool.SAME_AS.items()))
+    cards = [{"num": num, "name": "Ours", "group": "Custom", "plays_as": ""},
+             {"num": 98, "name": "New", "group": "Custom"},
+             {"num": 99, "name": "Dressed", "group": "White-label", "plays_as": " Sol Ring "}]
+    got = {c["num"]: c for c in tool.classify(cards)}
+    assert (got[num]["group"], got[num]["plays_as"]) == ("White-label", real)
+    assert (got[98]["group"], got[98]["plays_as"]) == ("Custom", "")
+    assert got[99]["plays_as"] == "Sol Ring"
+    assert cards[0]["group"] == "Custom", "classify changed its input"
+    with pytest.raises(SystemExit, match="drop it from SAME_AS"):
+        tool.classify([{"num": num, "name": "Ours", "group": "Land"}])
+
+
+def test_only_three_things_cross_from_the_private_folder():
+    """A face, a name, a group, and a real card's public name. Nothing of the
+    rules text, the flavour, the art direction or the notes."""
+    tool = _tool()
+    rich = {"num": 98, "name": "N", "group": "Custom", "oracle": "secret rules",
+            "flavor": "secret words", "art_direction": "x", "notes": "y", "inspired_by": "z"}
+    assert set(tool.classify([rich])[0]) == {"num", "name", "group", "plays_as"}
+
+
+def test_a_re_dressed_card_names_its_real_card_and_links_it_on_mana_map():
+    """Prove it by dropping the caption, or by pointing the link elsewhere."""
+    tool = _tool()
+    assert tool.MANAMAP_URL == spec.MANAMAP_URL
+    assert tool.map_link("Soul's Fire") == spec.MANAMAP_URL + "?card=Soul%27s%20Fire"
+    html = tool.grid([{"num": 7, "name": "Ours & Co", "group": "White-label", "plays_as": "Sol Ring"},
+                      {"num": 8, "name": "Plain", "group": "White-label", "plays_as": ""}],
+                     "White-label", (360, 504))
+    first, second = html.split("</figure>")[:2]
+    assert (f'<figcaption><a class="sm-external" href="{spec.MANAMAP_URL}?card=Sol%20Ring" '
+            'rel="noopener">Sol Ring</a></figcaption>') in first
+    assert "figcaption" not in second and 'alt="Ours &amp; Co"' in first
+
+
+def test_the_page_captions_every_re_dressed_card_and_no_custom_one():
+    text = (PIECE / "index.md").read_text(encoding="utf-8")
+    def block(group):
+        return text.split(f"<!-- cards:{group}:start -->")[1].split(f"<!-- cards:{group}:end -->")[0]
+    for group in ("White-label", "Land"):
+        figures, captions = block(group).count("<figure>"), block(group).count("<figcaption>")
+        assert figures == captions >= 20, group
+    for group in ("Commander", "Custom"):
+        assert block(group).count("<figure>") >= 1 and "<figcaption>" not in block(group), group
+    links = re.findall(r'<figcaption><a class="sm-external" href="([^"]+)"', text)
+    assert len(links) >= 60 and all(l.startswith(spec.MANAMAP_URL + "?card=") for l in links)

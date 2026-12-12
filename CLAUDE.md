@@ -379,7 +379,14 @@ the site uses AI; set it to that piece's slug and every mark links there.
   pattern follows pandoc's rule (no space inside the dollars, no digit after
   the closing one); a test holds it.
 - **Fambam's cards come only through `tools/fambam_import.py`**, which reads
-  the card faces, names and groups and nothing else from the private folder.
+  the card faces, names, groups and each re-dressed card's real card name
+  (`plays_as`) and nothing else from the private folder. The real name is
+  the caption under the card and links to `/manamap/?card=<name>`.
+- **Same ability text, same card** (Sean, 12 December 2026). `SAME_AS` in
+  that tool moves four cards Mana Map files as custom into the re-dressed
+  section. Creature type, cost, colour and legendary status do not make a
+  card new; a changed ability does. He wants no finer accounting: the
+  audience mostly does not play.
   Never copy photos, lore, character sheets or people prompts into this repo.
 
 - **`viewer: true` is the picture viewer** (`content/assets/viewer.js`,

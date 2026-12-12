@@ -22,6 +22,7 @@
   var picture = dialog.querySelector(".sm-viewer-img");
   var caption = dialog.querySelector(".sm-viewer-name");
   var count = dialog.querySelector(".sm-viewer-count");
+  var more = dialog.querySelector(".sm-viewer-more");
   var at = 0, opener = null;
 
   function show(i) {
@@ -31,6 +32,11 @@
     picture.alt = thumb ? thumb.alt : "";
     caption.textContent = picture.alt;
     count.textContent = (at + 1) + " / " + links.length;
+    // The picture's own caption link (where it leads, in its own words).
+    var figure = link.closest("figure");
+    var about = figure && figure.querySelector("figcaption a[href]");
+    more.hidden = !about;
+    if (about) { more.href = about.href; more.textContent = about.textContent; }
     // The neighbours, so the next step is already there.
     [at + 1, at - 1].forEach(function (n) {
       new Image().src = links[(n + links.length) % links.length].href;

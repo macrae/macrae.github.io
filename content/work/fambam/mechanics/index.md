@@ -43,9 +43,9 @@ Most of us show up more than once. There are second and third versions of each k
 
 ## Three kinds of card
 
-**38 designed from scratch.** New names, new rules, written for this deck. Each one started from a real card that does something similar and was changed to fit the person.
+**34 designed from scratch.** New names, new rules, written for this deck. Each one started from a real card that does something similar and was changed to fit the person.
 
-**25 real cards, re-dressed.** They play exactly as a real Magic card, under our name and our picture. Sol Ring is Glorietta Story Circle. Demonic Tutor is Bedtime Story. Cyclonic Rift is Gravity Check. Reanimate is Wabi Sabi. The rules were already tested by millions of games, and anybody at the table can look them up.
+**29 real cards, re-dressed.** They play as a real Magic card, under our name and our picture. Sol Ring is Glorietta Story Circle. Demonic Tutor is Bedtime Story. Cyclonic Rift is Gravity Check. Reanimate is Wabi Sabi. The rules were already tested by millions of games, and anybody at the table can look them up.
 
 **37 lands.** Every one is a real land under the name of a place we go. Sea of Clouds is The Golden Gate. Forest is Homewood.
 

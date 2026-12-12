@@ -303,6 +303,11 @@ dialog.sm-viewer::backdrop { background: var(--sm-viewer-room); }
 }
 .sm-viewer-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sm-viewer-count { display: block; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.sm-viewer-more { display: block; color: inherit; overflow: hidden; text-overflow: ellipsis;
+                  white-space: nowrap; text-decoration-color: var(--sm-viewer-line);
+                  text-underline-offset: 3px; padding: 0.15rem 0; }
+.sm-viewer-more[hidden] { display: none; }
+.sm-viewer-more::after { content: " \2197"; font-size: 0.85em; }
 .sm-viewer button {
   flex: none; width: 3rem; height: 3rem; border-radius: 50%;
   border: 1px solid var(--sm-viewer-line); background: transparent; color: inherit;
@@ -324,6 +329,15 @@ dialog.sm-viewer::backdrop { background: var(--sm-viewer-room); }
   .sm-viewer-stage { padding-inline: 5.5rem; }
 }
 .sm-cards img { display: block; width: 100%; height: auto; }
+/* Under a card: one short link (the real card it plays as). The selector
+   names the figcaption's link so it does not catch the card itself. */
+.sm-cards figcaption {
+  margin: 0.35rem 0 0; text-align: center; line-height: 1.25;
+  font-family: var(--sm-sans); font-size: var(--sm-text-xs);
+}
+.sm-cards figcaption a { display: inline; border-radius: 0; color: var(--sm-ink-soft);
+                         text-decoration-color: var(--sm-rule); }
+.sm-cards figcaption a:hover { color: var(--sm-accent); }
 @media (max-width: 30rem) {
   .sm-cards { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
 }
