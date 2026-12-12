@@ -351,23 +351,6 @@ def _portrait(home):
             f'</figure>')
 
 
-def _signature(home):
-    """The page's <h1>. With `signature:` it is the signature, painted by CSS
-    from the file's alpha in the page's own ink, and THE NAME IS STILL THE
-    HEADING'S TEXT: a screen reader, a search engine and a browser with no
-    mask support all read "Sean MacRae". Without the key the name is printed
-    as it always was."""
-    name = home.meta.get("signature") if home is not None else None
-    if not name:
-        return f'<h1 class="sm-title sm-home-title">{esc(spec.AUTHOR)}</h1>'
-    size = _imgsize.size(content.ASSETS / name) or (3, 1)
-    url = "/assets/" + name
-    return (f'<h1 class="sm-signature">'
-            f'<span class="sm-signature-ink" aria-hidden="true" '
-            f'style="--sm-signature:url({esc(url)});aspect-ratio:{size[0]}/{size[1]}"></span>'
-            f'<span class="sm-signature-name">{esc(spec.AUTHOR)}</span></h1>')
-
-
 def _banner(home):
     """The picture behind the opening, if home.md names one. THE FIRST PAINT,
     so not lazy. Any `<stem>-<width>.<ext>` beside the file is offered as a
@@ -400,18 +383,19 @@ def _banner(home):
 
 
 def render_home(corpus, include_unpublished=False):
-    """TOP TO BOTTOM: the opening (a banner if there is one, his name or his
-    signature, the site in his words), what he chose to show first, and what
+    """TOP TO BOTTOM: the opening (a banner if there is one, his name, the
+    site in his words), what he chose to show first, and what
     is moving. Then the way to everything else.
 
     THE OPENING IS DECLARED IN fragments/home.md and drawn from files in
-    content/assets/: `banner`, `signature`, `intro`, `portrait`. Each is
+    content/assets/: `banner`, `intro`, `portrait`. Each is
     optional and absent means absent, with no placeholder. With a banner the
     opening is a full-screen stage and the lists begin on scroll; without
     one the page is a single column, as it was."""
     home = corpus.fragments.get("home")
     banner = _banner(home)
-    opening = [_portrait(home), _signature(home)]
+    opening = [_portrait(home),
+               f'<h1 class="sm-title sm-home-title">{esc(spec.AUTHOR)}</h1>']
     if home is not None:
         entry = " sm-entry" if home.meta.get("intro") == "entry" else ""
         opening.append(f'<div class="sm-prose sm-intro{entry}">'
@@ -439,8 +423,7 @@ def render_home(corpus, include_unpublished=False):
         body = "".join(opening + rest)
     return chrome.page(title=spec.TITLE, body=body,
                        description=words.raw("landing.description"),
-                       url=spec.url_for("home"), stage=bool(banner),
-                       signed=bool(home is not None and home.meta.get("signature")))
+                       url=spec.url_for("home"), stage=bool(banner))
 
 
 def render_work(corpus, include_unpublished=False):

@@ -181,7 +181,7 @@ def mark(name, disclosure=()):
     tail = "".join(f", {esc(q)}" for q in extra)
     return f'<span class="sm-mark" data-mark="{esc(name)}">{label}{tail}</span>'
 
-def nav(current=None, signed=False):
+def nav(current=None):
     items = []
     for key, label, kind, target in spec.NAV:
         if kind == "internal":
@@ -199,14 +199,8 @@ def nav(current=None, signed=False):
     # it has focus; `#main` is the <main> every page renders.
     return (f'<a class="sm-skip" href="#{MAIN_ID}">{words.get("chrome.skip")}</a>'
             f'<header class="sm-head"><div class="sm-head-inner">'
-            # `signed`: the page itself carries his signature, so the header
-            # does not print his name a second time. The link says where you
-            # are instead.
-            + (f'<a class="sm-wordmark sm-wordmark-here" aria-current="page" '
-               f'href="{esc(spec.url_for("home"))}">{words.get("chrome.home")}</a>'
-               if signed else
-               f'<a class="sm-wordmark" href="{esc(spec.url_for("home"))}">'
-               f'{esc(spec.TITLE)}</a>') +
+            f'<a class="sm-wordmark" href="{esc(spec.url_for("home"))}">'
+            f'{esc(spec.TITLE)}</a>'
             f'<nav class="sm-nav" aria-label="Site">{"".join(items)}</nav>'
             f'</div></header>')
 
@@ -229,7 +223,7 @@ def footer():
 
 def page(*, title, body, description="", url="/", current=None, kind="website",
          image=None, noindex=False, wide=False, styles=(), scripts=(),
-         stage=False, signed=False):
+         stage=False):
     # `wide` is False for prose, True for a wide page, "gallery" for the
     # widest -- a grid of pictures wants the screen, prose does not -- or
     # "full" for a piece that takes the whole window and lays itself out.
@@ -246,7 +240,7 @@ def page(*, title, body, description="", url="/", current=None, kind="website",
         + head(title=title, description=description, url=url, kind=kind,
                image=image, noindex=noindex, styles=styles, scripts=scripts)
         + ("</head>\n<body class=\"sm-has-stage\">" if stage else "</head>\n<body>")
-        + nav(current, signed=signed)
+        + nav(current)
         + f'<main class="{trim}" id="{MAIN_ID}">{body}</main>'
         + footer()
         + "</body>\n</html>\n"

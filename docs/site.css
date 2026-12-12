@@ -30,8 +30,6 @@
                                     Light paper washes a pale photo out, so less
                                     here than in the dark scheme below. */
   --sm-stage-foot:      4rem;    /* space under the opening words */
-  --sm-signature-width: clamp(11rem, 44vw, 16rem);
-  --sm-signature: none;          /* the file; set on the element from home.md */
 
   /* The picture viewer is dark in both schemes. */
   --sm-viewer-room: #0d0c0b;
@@ -158,13 +156,6 @@ img, video { max-width: 100%; height: auto; }
   font-family: var(--sm-serif); font-size: var(--sm-text-lg); font-weight: 600;
   letter-spacing: 0.01em; color: var(--sm-ink); text-decoration: none;
   margin-right: auto;
-}
-/* On the landing page under his signature the left-hand link is "Home", set
-   like the nav beside it and marked as where you are. */
-.sm-wordmark-here {
-  font-family: var(--sm-sans); font-size: var(--sm-text-sm); font-weight: 400;
-  letter-spacing: var(--sm-track-label); text-transform: uppercase;
-  padding-bottom: 0; border-bottom: 2px solid var(--sm-accent);
 }
 .sm-nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
 .sm-nav a {
@@ -411,28 +402,6 @@ dialog.sm-viewer::backdrop { background: var(--sm-viewer-room); }
 .sm-intro { font-size: var(--sm-text-lg); }
 .sm-intro p:first-child { margin-top: 0; }
 .sm-home-title { margin-bottom: 1.6rem; }
-
-/* THE SIGNATURE. One file, an alpha mask, painted in the page's ink: cream on
-   dark, near-black on light, and whatever a later palette makes --sm-ink.
-   The name stays in the heading as text, hidden from sight only. */
-.sm-signature { margin: 0 0 1.4rem; font-size: 1rem; line-height: 1; }
-.sm-signature-ink {
-  display: block; width: var(--sm-signature-width);
-  background: var(--sm-ink);
-  -webkit-mask: var(--sm-signature) center / contain no-repeat;
-          mask: var(--sm-signature) center / contain no-repeat;
-}
-.sm-signature-name {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip-path: inset(50%); white-space: nowrap;
-}
-/* No mask support: an ink-coloured box would be worse than his name in type. */
-@supports not ((mask: url(x) center / contain no-repeat) or
-               (-webkit-mask: url(x) center / contain no-repeat)) {
-  .sm-signature-ink { display: none; }
-  .sm-signature-name { position: static; width: auto; height: auto; clip-path: none;
-                       font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 600; }
-}
 
 /* THE STAGE. The landing page's first screen when home.md names a banner:
    the picture across the top, fading into the page's own colour (so it is
@@ -1263,12 +1232,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   .sm-head, .sm-foot, .sm-nav, .sm-anchor, .sm-skip, .sm-one-nav,
   .sm-read-next, .sm-pills, .sm-depart-card, .sm-all-work { display: none; }
   .sm-trim, .sm-wide, .sm-full { max-width: none; padding: 0; }
-  /* The landing page on paper: no picture, no full-screen stage, and his
-     name in type (a mask is a background, and backgrounds do not print). */
-  .sm-banner, .sm-stage::before, .sm-signature-ink { display: none; }
+  /* The landing page on paper: no picture and no full-screen stage. */
+  .sm-banner, .sm-stage::before { display: none; }
   .sm-stage { min-height: 0; padding: 0; display: block; }
-  .sm-signature-name { position: static; width: auto; height: auto; clip-path: none;
-                       font-size: 2rem; font-weight: 600; }
   a { color: inherit; text-decoration: none; }
   /* A printed page cannot be clicked, so an external link must say where it
      went. Internal ones resolve against the site and are left alone. */

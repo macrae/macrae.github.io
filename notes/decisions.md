@@ -386,18 +386,25 @@ overnight was not what he asked for. Principle 3 is suspended, not withdrawn.
 ## The landing page's opening is content (12 December 2026)
 
 Sean brought a mock-up (a full-screen banner, a dictionary entry for
-"portfolio") and a photo of his signature, and asked that the assets be
-managed for later iteration. The opening is therefore declared in
-`fragments/home.md` and drawn from `content/assets/landing/`; the renderer
-knows keys, not pictures.
+"portfolio") and asked that the assets be managed for later iteration. The
+opening is therefore declared in `fragments/home.md` and drawn from
+`content/assets/landing/`; the renderer knows keys, not pictures.
 
 - The mock-up was dark only and loaded Google Fonts. His calls: follow the
   visitor's scheme, and the site's own fonts. The banner fades into
   `--sm-paper`, which is what makes one picture work in both.
-- The signature is a mask painted in the ink colour (his call over the pen's
-  gold): one asset, any palette. The `<h1>` keeps his name as text.
 - `intro: entry` styles plain markdown rather than taking structured fields
   or raw HTML, so the words stay editable from `/admin`.
-- The signature photo held GPS coordinates. Originals stay in `archive/`;
-  the tool writes pixels only and a test reads what ships.
+- A phone photo carries GPS. Originals stay in `archive/`; the tool writes
+  pixels only and a test reads what ships.
 - The banner's alt text does not name the city (principle 1).
+
+## No signature (12 December 2026)
+
+The same mock-up work put Sean's handwritten signature on the landing page
+in place of his printed name. It was live for a few hours. He had it taken
+down the same day: a signature on a public page can be copied and used.
+The asset, the key, the styles and the tool are removed, and a test refuses
+the key. I had flagged the risk in one line of a long summary and built it
+anyway; a signature, like an ID, should have been a question before it was
+a feature.

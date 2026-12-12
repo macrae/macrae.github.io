@@ -76,7 +76,6 @@ featured: [mana-map]                  # pieces pinned to the top of the list
 banner: landing/banner.jpg            # the picture behind the opening
 banner_alt: A hazy city skyline under a bright sun
 banner_focus: 64% 0                   # which part survives cropping: across, down
-signature: landing/signature.png      # in place of your printed name
 intro: entry                          # set the words as a dictionary entry
 ---
 portfolio *noun*
@@ -91,20 +90,17 @@ portfolio *noun*
   same words are set as plain paragraphs.
 - **With a banner** the opening fills the first screen and the list of work
   starts on scroll. Without one the page is a single column.
-- **The pictures** live in `content/assets/landing/`. To change one:
+- **The banner** lives in `content/assets/landing/`. To change it:
 
   ```
   make landing BANNER=~/Downloads/new-photo.jpg
-  make landing SIG=~/Downloads/photo-of-signature.jpg
   ```
 
-  The signature tool wants dark ink on lighter paper; it cuts the ink out so
-  the page can paint it in the text colour, light or dark. Both commands
-  strip the photo's metadata (a phone photo records where it was taken) and
-  keep your original in `archive/landing/`, which is not published. Then
+  It strips the photo's metadata (a phone photo records where it was taken)
+  and keeps your original in `archive/landing/`, which is not published. Then
   `make write` to look, `make publish` to release.
-- **Fine tuning** (banner height, how strongly it fades, signature size) is
-  four `--sm-…` values at the top of `src/sitegen/design.py`.
+- **Fine tuning** (banner height, how strongly it fades, the space under the
+  words) is three `--sm-…` values at the top of `src/sitegen/design.py`.
 
 The browser editor can change the words and the keys; pictures are a local
 step.

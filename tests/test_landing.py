@@ -203,9 +203,7 @@ def test_an_essay_ends_without_a_byline(released):
 def test_the_landing_page_has_one_h1(corpus):
     html = render.render_home(corpus)
     assert html.count("<h1 ") == 1
-    # His name is the heading's text whether it is printed or signed.
-    h1 = html.split("<h1 ", 1)[1].split("</h1>", 1)[0]
-    assert h1.endswith(f">{spec.AUTHOR}") or h1.endswith(f">{spec.AUTHOR}</span>")
+    assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in html
     for trace in BIOGRAPHY:
         assert trace not in html
 
@@ -295,13 +293,13 @@ def test_a_portrait_must_exist_and_must_be_described(tmp_path):
         content._fragment(other)
 
 
-# ------------------------------------------------- the opening: banner, signature
+# ------------------------------------------------------- the opening: the banner
 #
 # Declared in fragments/home.md, drawn from content/assets/. The tests use
 # whatever files are committed as stand-ins, so they hold when Sean swaps the
 # pictures, and they strip the keys to prove each one is optional.
 
-OPENING = ("banner", "banner_alt", "banner_focus", "signature", "intro")
+OPENING = ("banner", "banner_alt", "banner_focus", "intro")
 STAND_IN = "share-default.png"
 
 
@@ -317,25 +315,21 @@ def test_with_none_of_the_opening_keys_the_page_is_the_plain_column(corpus):
     and the name printed as the heading. Prove it by rendering the stage
     whether or not there is a banner."""
     html = render.render_home(_without(corpus, *OPENING))
-    for gone in ("sm-stage", "sm-banner", "sm-signature", "sm-entry", "sm-has-stage"):
+    for gone in ("sm-stage", "sm-banner", "sm-entry", "sm-has-stage"):
         assert gone not in html, gone
     assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in html
     assert '<main class="sm-trim"' in html
 
 
-def test_the_signature_is_the_heading_and_the_name_is_still_its_text(corpus):
-    """A signature is a picture of a name. The heading keeps the name as text
-    for a screen reader, a search engine and a browser without masks. Prove
-    it by dropping the name span."""
-    html = render.render_home(_home_with(corpus, signature=STAND_IN))
-    assert html.count("<h1") == 1
-    h1 = html.split("<h1", 1)[1].split("</h1>", 1)[0]
-    assert f'<span class="sm-signature-name">{spec.AUTHOR}</span>' in h1
-    assert f"--sm-signature:url(/assets/{STAND_IN})" in h1
-    assert 'aria-hidden="true"' in h1 and "<img" not in h1
-    from sitegen import _imgsize
-    w, h = _imgsize.size(content.ASSETS / STAND_IN)
-    assert f"aspect-ratio:{w}/{h}" in h1
+def test_the_landing_page_carries_no_signature(corpus, site):
+    """REMOVED ON PURPOSE (Sean, 12 December 2026): a handwritten signature
+    on a public page can be copied and used. There is no key for one, no
+    file, and no trace in the built site. Prove it by allowing the key."""
+    assert "signature" not in content.FRAGMENT_KEYS
+    assert not [p for p in site if "signature" in p.lower()]
+    html = site["index.html"].decode("utf-8")
+    assert "signature" not in html.lower()
+    assert not list(content.ASSETS.rglob("*ignature*"))
 
 
 def test_a_banner_makes_the_stage_and_is_the_first_paint(corpus):
@@ -389,7 +383,6 @@ def test_intro_entry_is_a_class_on_his_markdown_and_nothing_else(corpus):
     ("banner_alt: x\n", "with no `banner`"),
     (f"banner: {STAND_IN}\nbanner_alt: x\nbanner_focus: left top\n", "two percentages"),
     (f"banner: {STAND_IN}\nbanner_alt: x\nbanner_focus: 50% 0;color:red\n", "two percentages"),
-    ("signature: nope.png\n", "not a file under"),
     ("intro: poem\n", "is not one of"),
 ])
 def test_a_wrong_opening_is_refused_at_load(tmp_path, front, message):
@@ -406,16 +399,8 @@ def test_the_opening_keys_are_the_landing_pages_alone(tmp_path):
         content._fragment(path)
 
 
-def test_under_his_signature_the_header_says_home_and_not_his_name_again(corpus):
-    """Signed, the page already says whose it is. Unsigned, the header still
-    does. Prove it by passing signed=True always, or never."""
-    from sitegen import words
-    signed = render.render_home(_home_with(corpus, signature=STAND_IN))
-    head = signed.split('<header class="sm-head">', 1)[1].split("</header>", 1)[0]
-    assert f'>{words.get("chrome.home")}</a>' in head and 'aria-current="page"' in head
-    assert spec.TITLE not in head
-    plain = render.render_home(_without(corpus, "signature"))
-    head = plain.split('<header class="sm-head">', 1)[1].split("</header>", 1)[0]
-    assert f'<a class="sm-wordmark" href="{spec.url_for("home")}">{spec.TITLE}</a>' in head
-    assert "sm-wordmark-here" not in head
-    assert "sm-wordmark-here" not in render.render_work(corpus)
+def test_a_signature_key_is_refused(tmp_path):
+    path = tmp_path / "home.md"
+    path.write_text("---\nsignature: landing/x.png\n---\nwords\n", encoding="utf-8")
+    with pytest.raises(Exception, match="signature"):
+        content._fragment(path)
