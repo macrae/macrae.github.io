@@ -203,7 +203,9 @@ def test_an_essay_ends_without_a_byline(released):
 def test_the_landing_page_has_one_h1(corpus):
     html = render.render_home(corpus)
     assert html.count("<h1 ") == 1
-    assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in html
+    # His name is the heading's text whether it is printed or signed.
+    h1 = html.split("<h1 ", 1)[1].split("</h1>", 1)[0]
+    assert h1.endswith(f">{spec.AUTHOR}") or h1.endswith(f">{spec.AUTHOR}</span>")
     for trace in BIOGRAPHY:
         assert trace not in html
 
@@ -291,3 +293,114 @@ def test_a_portrait_must_exist_and_must_be_described(tmp_path):
                      encoding="utf-8")
     with pytest.raises(content.ContentError, match="legal only in home.md"):
         content._fragment(other)
+
+
+# ------------------------------------------------- the opening: banner, signature
+#
+# Declared in fragments/home.md, drawn from content/assets/. The tests use
+# whatever files are committed as stand-ins, so they hold when Sean swaps the
+# pictures, and they strip the keys to prove each one is optional.
+
+OPENING = ("banner", "banner_alt", "banner_focus", "signature", "intro")
+STAND_IN = "share-default.png"
+
+
+def _without(corpus, *keys):
+    bare = _home_with(corpus)
+    for key in keys:
+        bare.fragments["home"].meta.pop(key, None)
+    return bare
+
+
+def test_with_none_of_the_opening_keys_the_page_is_the_plain_column(corpus):
+    """Absent means absent: no stage, no picture, no mask, no entry styling,
+    and the name printed as the heading. Prove it by rendering the stage
+    whether or not there is a banner."""
+    html = render.render_home(_without(corpus, *OPENING))
+    for gone in ("sm-stage", "sm-banner", "sm-signature", "sm-entry", "sm-has-stage"):
+        assert gone not in html, gone
+    assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in html
+    assert '<main class="sm-trim"' in html
+
+
+def test_the_signature_is_the_heading_and_the_name_is_still_its_text(corpus):
+    """A signature is a picture of a name. The heading keeps the name as text
+    for a screen reader, a search engine and a browser without masks. Prove
+    it by dropping the name span."""
+    html = render.render_home(_home_with(corpus, signature=STAND_IN))
+    assert html.count("<h1") == 1
+    h1 = html.split("<h1", 1)[1].split("</h1>", 1)[0]
+    assert f'<span class="sm-signature-name">{spec.AUTHOR}</span>' in h1
+    assert f"--sm-signature:url(/assets/{STAND_IN})" in h1
+    assert 'aria-hidden="true"' in h1 and "<img" not in h1
+    from sitegen import _imgsize
+    w, h = _imgsize.size(content.ASSETS / STAND_IN)
+    assert f"aspect-ratio:{w}/{h}" in h1
+
+
+def test_a_banner_makes_the_stage_and_is_the_first_paint(corpus):
+    """Described, sized from the file, never lazy, and outside the reading
+    column; the lists move into a column of their own beneath it."""
+    html = render.render_home(_home_with(
+        _without(corpus, "banner_focus"), banner=STAND_IN, banner_alt="A stand-in"))
+    assert '<body class="sm-has-stage">' in html and '<main class="sm-stage-page"' in html
+    img = html.split('<img class="sm-banner"', 1)[1].split(">", 1)[0]
+    from sitegen import _imgsize
+    w, h = _imgsize.size(content.ASSETS / STAND_IN)
+    assert f'src="/assets/{STAND_IN}"' in img and 'alt="A stand-in"' in img
+    assert f'width="{w}" height="{h}"' in img
+    assert "lazy" not in img and "object-position" not in img
+    stage, rest = html.split('<div class="sm-trim sm-stage-rest">')
+    assert "<h1" in stage and "sm-featured" not in stage
+    assert "sm-featured" in rest and "<h1" not in rest
+
+
+def test_the_banner_offers_every_smaller_file_beside_it(corpus):
+    """`banner-1008.jpg` beside `banner.jpg` is offered to a narrow screen.
+    Runs against the committed banner; skipped if the page has none."""
+    home = corpus.fragments["home"]
+    name = home.meta.get("banner")
+    if not name:
+        pytest.skip("home.md names no banner")
+    path = content.ASSETS / name
+    smaller = sorted(path.parent.glob(f"{path.stem}-*{path.suffix}"))
+    img = render.render_home(corpus).split('<img class="sm-banner"', 1)[1].split(">", 1)[0]
+    assert len(smaller) >= 1
+    for other in smaller:
+        width = other.stem.rsplit("-", 1)[1]
+        assert f"/assets/{other.relative_to(content.ASSETS).as_posix()} {width}w" in img
+    assert 'sizes="100vw"' in img
+    if "banner_focus" in home.meta:
+        assert f'style="object-position:{home.meta["banner_focus"]}"' in img
+
+
+def test_intro_entry_is_a_class_on_his_markdown_and_nothing_else(corpus):
+    with_entry = render.render_home(_home_with(corpus, intro="entry"))
+    assert '<div class="sm-prose sm-intro sm-entry">' in with_entry
+    without = render.render_home(_without(corpus, "intro"))
+    assert '<div class="sm-prose sm-intro">' in without
+    strip = lambda h: h.replace(" sm-entry", "")
+    assert strip(with_entry) == strip(without)
+
+
+@pytest.mark.parametrize("front, message", [
+    ("banner: nope.jpg\nbanner_alt: x\n", "not a file under"),
+    (f"banner: {STAND_IN}\n", "needs `banner_alt`"),
+    ("banner_alt: x\n", "with no `banner`"),
+    (f"banner: {STAND_IN}\nbanner_alt: x\nbanner_focus: left top\n", "two percentages"),
+    (f"banner: {STAND_IN}\nbanner_alt: x\nbanner_focus: 50% 0;color:red\n", "two percentages"),
+    ("signature: nope.png\n", "not a file under"),
+    ("intro: poem\n", "is not one of"),
+])
+def test_a_wrong_opening_is_refused_at_load(tmp_path, front, message):
+    path = tmp_path / "home.md"
+    path.write_text(f"---\n{front}---\nwords\n", encoding="utf-8")
+    with pytest.raises(content.ContentError, match=message):
+        content._fragment(path)
+
+
+def test_the_opening_keys_are_the_landing_pages_alone(tmp_path):
+    path = tmp_path / "musings.md"
+    path.write_text("---\nintro: entry\n---\nwords\n", encoding="utf-8")
+    with pytest.raises(content.ContentError, match="only in home.md"):
+        content._fragment(path)

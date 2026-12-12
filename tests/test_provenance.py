@@ -338,7 +338,8 @@ def test_a_fragment_may_declare_only_its_provenance_and_its_slots():
     """A fragment is a block inside a generated page, not a page. Letting it set
     `title` or `noindex` would make it pretend otherwise."""
     keys = content.FRAGMENT_KEYS
-    assert keys == {"disclosure", "mark", "featured", "portrait", "portrait_alt"}
+    assert keys == {"disclosure", "mark", "featured", "portrait", "portrait_alt",
+                    "banner", "banner_alt", "banner_focus", "signature", "intro"}
     with pytest.raises(frontmatter.FrontMatterError, match="may only declare"):
         frontmatter.parse_keys("---\ntitle: Nope\n---\nbody\n", "f", keys)
     meta, body = frontmatter.parse_keys(

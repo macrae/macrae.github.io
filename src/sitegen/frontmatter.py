@@ -70,6 +70,13 @@ SCHEMA = {
     # words that stand in for it. Also legal only in fragments/home.md.
     "portrait":     ("str", None),
     "portrait_alt": ("str", None),
+    # The landing page's opening: a banner behind it, a signature in place of
+    # the printed name, and how its words are set. content.HOME_KEYS.
+    "banner":       ("str", None),
+    "banner_alt":   ("str", None),
+    "banner_focus": ("str", None),
+    "signature":    ("str", None),
+    "intro":        ("str", None),
     "updated":   ("date", None),
     "permalink": ("str",  None),
     "aliases":   ("list", None),
@@ -345,7 +352,8 @@ def validate(data, where, kind="essay"):
         if layout not in LAYOUTS:
             raise FrontMatterError(
                 f"{where}: layout {layout!r} is not one of {', '.join(LAYOUTS)}")
-    for key in ("featured", "portrait", "portrait_alt"):
+    for key in ("featured", "portrait", "portrait_alt", "banner", "banner_alt",
+                "banner_focus", "signature", "intro"):
         if key in data:
             raise FrontMatterError(
                 f"{where}: `{key}` is the landing page's and is legal only in "

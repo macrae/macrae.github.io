@@ -60,6 +60,50 @@ off. One part still acts: `summary` listed in `disclosure` means a model
 drafted the summary line, and **a summary flagged that way is shown nowhere**.
 Rewrite the summary yourself, remove `summary` from the list, and it appears.
 
+## The landing page's opening
+
+Everything on the first screen is set in `content/fragments/home.md`. Every
+key is optional; leave one out and that part is simply not there.
+
+```
+---
+featured: [mana-map]                  # pieces pinned to the top of the list
+banner: landing/banner.jpg            # the picture behind the opening
+banner_alt: A hazy city skyline under a bright sun
+banner_focus: 64% 0                   # which part survives cropping: across, down
+signature: landing/signature.png      # in place of your printed name
+intro: entry                          # set the words as a dictionary entry
+---
+portfolio *noun*
+
+1. The things I finished.
+2. *(see: [the things I started](/work/))*
+```
+
+- **The words** are ordinary markdown. With `intro: entry`, the first line is
+  the headword and its `*italic*` the part of speech; the numbered list is
+  the senses; an italic sense is a cross-reference. Remove `intro:` and the
+  same words are set as plain paragraphs.
+- **With a banner** the opening fills the first screen and the list of work
+  starts on scroll. Without one the page is a single column.
+- **The pictures** live in `content/assets/landing/`. To change one:
+
+  ```
+  make landing BANNER=~/Downloads/new-photo.jpg
+  make landing SIG=~/Downloads/photo-of-signature.jpg
+  ```
+
+  The signature tool wants dark ink on lighter paper; it cuts the ink out so
+  the page can paint it in the text colour, light or dark. Both commands
+  strip the photo's metadata (a phone photo records where it was taken) and
+  keep your original in `archive/landing/`, which is not published. Then
+  `make write` to look, `make publish` to release.
+- **Fine tuning** (banner height, how strongly it fades, signature size) is
+  four `--sm-…` values at the top of `src/sitegen/design.py`.
+
+The browser editor can change the words and the keys; pictures are a local
+step.
+
 ## Writing
 
 Plain markdown. Raw HTML passes through. Maths goes between dollar signs with

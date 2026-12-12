@@ -51,7 +51,8 @@ def test_every_page_starts_with_a_skip_link_to_main(tree):
     checked = 0
     for page in tree.rglob("*.html"):
         html = page.read_text(encoding="utf-8")
-        body = html.split("<body>")[1]
+        # <body> may carry a class (the landing page's stage).
+        body = re.split(r"<body(?: class=\"[^\"]*\")?>", html)[1]
         assert body.startswith(f'<a class="sm-skip" href="#{chrome.MAIN_ID}">'), page
         assert f'<main class="sm-' in body and f' id="{chrome.MAIN_ID}">' in body, page
         assert '<nav class="sm-nav" aria-label="Site">' in body, page

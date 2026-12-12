@@ -91,6 +91,10 @@ publish:  ## Check, commit content/ + docs/, push main. make publish MSG="what c
 new:  ## A valid staged page. make new KIND=piece|chapter|essay SLUG=my-thing [IN=piece]
 	$(PY) tools/new.py "$(KIND)" "$(SLUG)" "$(IN)"
 
+landing:  ## The landing page's pictures. HAND-RUN: make landing SIG=<photo of a signature> BANNER=<wide photo> (either or both)
+	@test -n "$(SIG)$(BANNER)" || (echo "usage: make landing SIG=<photo> BANNER=<photo>"; exit 2)
+	$(PY) tools/landing_assets.py $(if $(SIG),--signature "$(SIG)") $(if $(BANNER),--banner "$(BANNER)")
+
 fambam:  ## Import the printed Fambam cards. HAND-RUN: make fambam SRC=<the private folder>
 	@test -n "$(SRC)" || (echo "usage: make fambam SRC=<path to the fambam folder>"; exit 2)
 	$(PY) tools/fambam_import.py "$(SRC)"

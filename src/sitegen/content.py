@@ -17,6 +17,7 @@ directory, no two posts claiming one URL, and every path a post declares
 actually existing on disk.
 """
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -271,8 +272,19 @@ def load(include_unpublished=False):
 
 # What a fragment may declare: its provenance, and (for the landing page) the
 # hand-set featured slots.
-FRAGMENT_KEYS = frozenset({"disclosure", "mark", "featured",
-                           "portrait", "portrait_alt"})
+# What only the landing page's fragment may declare. Each names a FILE under
+# content/assets/ or a choice from a closed list: the page is restyled by
+# editing home.md and swapping files, never by editing the renderer.
+HOME_KEYS = ("featured", "portrait", "portrait_alt",
+             "banner", "banner_alt", "banner_focus", "signature", "intro")
+FRAGMENT_KEYS = frozenset({"disclosure", "mark", *HOME_KEYS})
+# How the landing page's words may be set. "entry" is a dictionary entry: a
+# headword, its part of speech, a rule, numbered senses (design.py, .sm-entry).
+INTROS = ("entry",)
+# `banner_focus`: the point of the picture that survives cropping, as CSS
+# object-position in percentages ("64% 0"). Nothing else is accepted, because
+# the value is written into a style attribute.
+_FOCUS = re.compile(r"^\d{1,3}%? \d{1,3}%?$")
 ASSETS = CONTENT / "assets"
 
 
@@ -295,7 +307,7 @@ def _fragment(path):
         raise ContentError(
             f"{path}: mark {meta['mark']!r} is not one an authored block may "
             f"carry ({', '.join(spec.AUTHORED_MARKS)})")
-    for key in ("featured", "portrait", "portrait_alt"):
+    for key in HOME_KEYS:
         if key in meta and path.stem != "home":
             raise ContentError(f"{path}: `{key}` is legal only in home.md")
     if "portrait" in meta:
@@ -310,6 +322,25 @@ def _fragment(path):
                 "picture on the page that is not decoration.")
     elif "portrait_alt" in meta:
         raise ContentError(f"{path}: `portrait_alt` with no `portrait`")
+    for key in ("banner", "signature"):
+        if key in meta and not (ASSETS / meta[key]).is_file():
+            raise ContentError(
+                f"{path}: {key} names {meta[key]!r}, which is not a file under "
+                "content/assets/. `make landing` writes them.")
+    if "banner" in meta:
+        if not meta.get("banner_alt", "").strip():
+            raise ContentError(
+                f"{path}: a banner needs `banner_alt`, the words that stand in "
+                "for the picture.")
+    elif "banner_alt" in meta or "banner_focus" in meta:
+        raise ContentError(f"{path}: `banner_alt` / `banner_focus` with no `banner`")
+    if "banner_focus" in meta and not _FOCUS.match(meta["banner_focus"]):
+        raise ContentError(
+            f"{path}: banner_focus {meta['banner_focus']!r} is not two "
+            "percentages, across then down (for example `64% 0`).")
+    if "intro" in meta and meta["intro"] not in INTROS:
+        raise ContentError(
+            f"{path}: intro {meta['intro']!r} is not one of {', '.join(INTROS)}")
     return Fragment(meta=meta, body=body)
 
 

@@ -349,34 +349,95 @@ def _portrait(home):
             f'</figure>')
 
 
-def render_home(corpus, include_unpublished=False):
-    """TOP TO BOTTOM: the portrait, whose site this is in his words, what he
-    chose to show first, and what is moving. Then the way to everything else.
+def _signature(home):
+    """The page's <h1>. With `signature:` it is the signature, painted by CSS
+    from the file's alpha in the page's own ink, and THE NAME IS STILL THE
+    HEADING'S TEXT: a screen reader, a search engine and a browser with no
+    mask support all read "Sean MacRae". Without the key the name is printed
+    as it always was."""
+    name = home.meta.get("signature") if home is not None else None
+    if not name:
+        return f'<h1 class="sm-title sm-home-title">{esc(spec.AUTHOR)}</h1>'
+    size = _imgsize.size(content.ASSETS / name) or (3, 1)
+    url = "/assets/" + name
+    return (f'<h1 class="sm-signature">'
+            f'<span class="sm-signature-ink" aria-hidden="true" '
+            f'style="--sm-signature:url({esc(url)});aspect-ratio:{size[0]}/{size[1]}"></span>'
+            f'<span class="sm-signature-name">{esc(spec.AUTHOR)}</span></h1>')
 
-    The first two are his and the page waits for them: with no `portrait:` in
-    fragments/home.md there is no figure and no placeholder."""
+
+def _banner(home):
+    """The picture behind the opening, if home.md names one. THE FIRST PAINT,
+    so not lazy. Any `<stem>-<width>.<ext>` beside the file is offered as a
+    smaller candidate, so a phone does not fetch the large one; the tool that
+    writes the banner writes those too."""
+    name = home.meta.get("banner") if home is not None else None
+    if not name:
+        return ""
+    path = content.ASSETS / name
+    size = _imgsize.size(path)
+    candidates = []
+    for other in sorted(path.parent.glob(f"{path.stem}-*{path.suffix}")):
+        width = other.stem.rsplit("-", 1)[1]
+        if width.isdigit():
+            rel = other.relative_to(content.ASSETS).as_posix()
+            candidates.append((int(width), "/assets/" + rel))
+    srcset = ""
+    if candidates and size:
+        candidates.append((size[0], "/assets/" + name))
+        srcset = (' srcset="' + ", ".join(f"{esc(u)} {w}w" for w, u in sorted(candidates))
+                  + '" sizes="100vw"')
+    dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
+    focus = home.meta.get("banner_focus")
+    style = f' style="object-position:{esc(focus)}"' if focus else ""
+    return (f'<img class="sm-banner" src="{esc("/assets/" + name)}"{srcset} '
+            f'alt="{esc(home.meta["banner_alt"])}"{dims}{style} '
+            # No `decoding="async"`: this is the first screen, and a banner
+            # that arrives a frame after the words is a flash of bare page.
+            f'fetchpriority="high">')
+
+
+def render_home(corpus, include_unpublished=False):
+    """TOP TO BOTTOM: the opening (a banner if there is one, his name or his
+    signature, the site in his words), what he chose to show first, and what
+    is moving. Then the way to everything else.
+
+    THE OPENING IS DECLARED IN fragments/home.md and drawn from files in
+    content/assets/: `banner`, `signature`, `intro`, `portrait`. Each is
+    optional and absent means absent, with no placeholder. With a banner the
+    opening is a full-screen stage and the lists begin on scroll; without
+    one the page is a single column, as it was."""
     home = corpus.fragments.get("home")
-    body = [_portrait(home)]
-    body.append(f'<h1 class="sm-title sm-home-title">{esc(spec.AUTHOR)}</h1>')
+    banner = _banner(home)
+    opening = [_portrait(home), _signature(home)]
     if home is not None:
-        body.append(f'<div class="sm-prose sm-intro">{_fragment_html(corpus, "home")}</div>')
+        entry = " sm-entry" if home.meta.get("intro") == "entry" else ""
+        opening.append(f'<div class="sm-prose sm-intro{entry}">'
+                       f'{_fragment_html(corpus, "home")}</div>')
         # ONLY IF THE FRAGMENT DECLARES. A fragment with no front matter has
         # said nothing, and silence must not be promoted into a claim.
         if home.meta.get("mark") and spec.MARKS_SHOWN:
-            body.append('<p class="sm-meta sm-intro-mark">'
-                        + chrome.mark(home.meta["mark"], home.meta.get("disclosure", ()))
-                        + '</p>')
+            opening.append('<p class="sm-meta sm-intro-mark">'
+                           + chrome.mark(home.meta["mark"], home.meta.get("disclosure", ()))
+                           + '</p>')
+    rest = []
     picks = featured(corpus)
     if picks:
-        body.append(f'<div class="sm-featured">{_entry_list(picks)}</div>')
-    body.append(activity.render(
+        rest.append(f'<div class="sm-featured">{_entry_list(picks)}</div>')
+    rest.append(activity.render(
         corpus, activity.load(), human_date,
         gallery_live=bool(gallery.load(include_unpublished))))
-    body.append(f'<p class="sm-meta sm-all-work">'
+    rest.append(f'<p class="sm-meta sm-all-work">'
                 f'<a href="{esc(spec.url_for("work"))}">{words.get("landing.all_work")}</a></p>')
-    return chrome.page(title=spec.TITLE, body="".join(body),
+    if banner:
+        body = (f'<div class="sm-stage">{banner}'
+                f'<div class="sm-stage-words">{"".join(opening)}</div></div>'
+                f'<div class="sm-trim sm-stage-rest">{"".join(rest)}</div>')
+    else:
+        body = "".join(opening + rest)
+    return chrome.page(title=spec.TITLE, body=body,
                        description=words.raw("landing.description"),
-                       url=spec.url_for("home"))
+                       url=spec.url_for("home"), stage=bool(banner))
 
 
 def render_work(corpus, include_unpublished=False):

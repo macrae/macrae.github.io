@@ -179,11 +179,16 @@ def footer():
 
 
 def page(*, title, body, description="", url="/", current=None, kind="website",
-         image=None, noindex=False, wide=False, styles=(), scripts=()):
+         image=None, noindex=False, wide=False, styles=(), scripts=(),
+         stage=False):
     # `wide` is False for prose, True for a wide page, "gallery" for the
     # widest -- a grid of pictures wants the screen, prose does not -- or
     # "full" for a piece that takes the whole window and lays itself out.
-    trim = ("sm-wide sm-gallery-wide" if wide == "gallery"
+    # `stage`: the page opens on a full-screen stage it lays out itself (the
+    # landing page with a banner). <main> takes the window and the header
+    # floats over the picture; the page puts its own columns inside.
+    trim = ("sm-stage-page" if stage
+            else "sm-wide sm-gallery-wide" if wide == "gallery"
             else "sm-full" if wide == "full"
             else "sm-wide" if wide else "sm-trim")
     return (
@@ -191,7 +196,7 @@ def page(*, title, body, description="", url="/", current=None, kind="website",
         '<html lang="en">\n<head>'
         + head(title=title, description=description, url=url, kind=kind,
                image=image, noindex=noindex, styles=styles, scripts=scripts)
-        + "</head>\n<body>"
+        + ("</head>\n<body class=\"sm-has-stage\">" if stage else "</head>\n<body>")
         + nav(current)
         + f'<main class="{trim}" id="{MAIN_ID}">{body}</main>'
         + footer()

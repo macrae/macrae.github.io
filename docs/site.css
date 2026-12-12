@@ -24,6 +24,13 @@
   --sm-mono:  ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
               "Liberation Mono", monospace;
 
+  /* The landing page's opening. Tune here, not in the rules. */
+  --sm-banner-height:   68%;     /* of the first screen */
+  --sm-banner-veil:     70%;     /* how much page colour lies over the photo's foot */
+  --sm-stage-foot:      4rem;    /* space under the opening words */
+  --sm-signature-width: clamp(11rem, 44vw, 16rem);
+  --sm-signature: none;          /* the file; set on the element from home.md */
+
   --sm-measure: 46rem;
   --sm-wide:    62rem;
   --sm-gallery: 108rem;
@@ -321,6 +328,96 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
 .sm-intro { font-size: var(--sm-text-lg); }
 .sm-intro p:first-child { margin-top: 0; }
 .sm-home-title { margin-bottom: 1.6rem; }
+
+/* THE SIGNATURE. One file, an alpha mask, painted in the page's ink: cream on
+   dark, near-black on light, and whatever a later palette makes --sm-ink.
+   The name stays in the heading as text, hidden from sight only. */
+.sm-signature { margin: 0 0 1.4rem; font-size: 1rem; line-height: 1; }
+.sm-signature-ink {
+  display: block; width: var(--sm-signature-width);
+  background: var(--sm-ink);
+  -webkit-mask: var(--sm-signature) center / contain no-repeat;
+          mask: var(--sm-signature) center / contain no-repeat;
+}
+.sm-signature-name {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+/* No mask support: an ink-coloured box would be worse than his name in type. */
+@supports not ((mask: url(x) center / contain no-repeat) or
+               (-webkit-mask: url(x) center / contain no-repeat)) {
+  .sm-signature-ink { display: none; }
+  .sm-signature-name { position: static; width: auto; height: auto; clip-path: none;
+                       font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 600; }
+}
+
+/* THE STAGE. The landing page's first screen when home.md names a banner:
+   the picture across the top, fading into the page's own colour (so it is
+   right in light and in dark), and the opening words at the bottom of the
+   screen. The lists start on scroll. */
+.sm-has-stage .sm-head {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+  border-bottom: 0; margin-bottom: 0;
+}
+.sm-stage-page { margin: 0; padding: 0; }
+.sm-stage {
+  position: relative; isolation: isolate;
+  min-height: 100vh; min-height: 100svh;
+  display: flex; align-items: flex-end;
+  padding: 6rem 1.5rem var(--sm-stage-foot);
+}
+.sm-banner {
+  position: absolute; top: 0; left: 0; z-index: -2;
+  width: 100%; height: var(--sm-banner-height);
+  object-fit: cover; object-position: 50% 0;
+}
+/* Two fades in the page colour: a long one up from the bottom that the words
+   sit on, and a short one down from the top so the header stays legible on a
+   bright sky. */
+.sm-stage::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; z-index: -1;
+  height: var(--sm-banner-height);
+  background:
+    linear-gradient(to top, var(--sm-paper) 0%,
+      color-mix(in srgb, var(--sm-paper) var(--sm-banner-veil), transparent) 30%,
+      transparent 75%),
+    linear-gradient(to bottom,
+      color-mix(in srgb, var(--sm-paper) var(--sm-banner-veil), transparent) 0%,
+      transparent 22%);
+}
+.sm-stage-words { width: 100%; max-width: var(--sm-measure); margin: 0 auto; }
+.sm-stage-rest .sm-featured { margin-top: 0; }
+
+/* A DICTIONARY ENTRY, from plain markdown (`intro: entry` in home.md):
+       headword *part of speech*
+       1. a sense
+       2. *(see: another)*
+   The first paragraph is the headword, its emphasis the part of speech; the
+   list is the senses; an emphasised sense is a cross-reference. */
+.sm-entry > p:first-child {
+  font-family: var(--sm-serif); font-weight: 500; line-height: 1;
+  font-size: clamp(3rem, 13vw, 5.5rem); letter-spacing: -0.02em; margin: 0;
+}
+.sm-entry > p:first-child em {
+  font-size: 1.25rem; font-weight: 400; letter-spacing: 0;
+  color: var(--sm-ink-soft); margin-left: 0.5rem;
+}
+.sm-entry > ol {
+  list-style: none; counter-reset: sm-sense;
+  margin: 1.25rem 0 0; padding: 1.1rem 0 0; border-top: 1px solid var(--sm-rule);
+  display: grid; gap: 0.6rem;
+  font-family: var(--sm-mono); font-size: 0.95rem; line-height: 1.5;
+}
+.sm-entry > ol > li {
+  counter-increment: sm-sense; margin: 0;
+  display: grid; grid-template-columns: 1.8em 1fr;
+}
+.sm-entry > ol > li::before { content: counter(sm-sense) "."; color: var(--sm-ink-faint); }
+.sm-entry > ol em {
+  font-family: var(--sm-serif); font-size: 1.05rem; color: var(--sm-ink-soft);
+}
+.sm-entry > ol em a { color: inherit; text-decoration-color: var(--sm-rule); text-underline-offset: 4px; }
+.sm-entry > ol em a:hover { color: var(--sm-ink); text-decoration-color: var(--sm-ink); }
 .sm-intro-mark { margin: 1.2rem 0 0; }
 /* The hand-set slots. Rows like the Work list, set off by rules above and
    below so they read as chosen. */
@@ -1083,6 +1180,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   .sm-head, .sm-foot, .sm-nav, .sm-anchor, .sm-skip, .sm-one-nav,
   .sm-read-next, .sm-pills, .sm-depart-card, .sm-all-work { display: none; }
   .sm-trim, .sm-wide, .sm-full { max-width: none; padding: 0; }
+  /* The landing page on paper: no picture, no full-screen stage, and his
+     name in type (a mask is a background, and backgrounds do not print). */
+  .sm-banner, .sm-stage::before, .sm-signature-ink { display: none; }
+  .sm-stage { min-height: 0; padding: 0; display: block; }
+  .sm-signature-name { position: static; width: auto; height: auto; clip-path: none;
+                       font-size: 2rem; font-weight: 600; }
   a { color: inherit; text-decoration: none; }
   /* A printed page cannot be clicked, so an external link must say where it
      went. Internal ones resolve against the site and are left alone. */
