@@ -12,9 +12,9 @@ site        built, validated, tests green
 shape       a portfolio since December 2026: home, Work, and nothing else
             in the nav. See "The portfolio turn" in notes/decisions.md.
 
-pieces       3 under /work/  (mana-map, comics-classifier, midjourney-gallery)
+pieces       3 under /work/  (mana-map, comics-classifier, fambam)
 essays      11 published, permalinks intact; summaries hidden until rewritten
-gallery     2,431 records; 529 published, 30 staged, 1,872 archived
+gallery     REMOVED 12 December 2026; entries below that mention it are history
             25 themes, labelled; the names are PROPOSED, see below
 journal     not built
 ```

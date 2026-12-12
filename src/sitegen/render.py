@@ -10,7 +10,7 @@ so regenerating a list can never overwrite an edited sentence. That is the
 whole of the authored/generated escape hatch.
 """
 
-from . import _imgsize, activity, chrome, content, gallery, markdown, spec, words
+from . import _imgsize, activity, chrome, content, markdown, spec, words
 from .chrome import esc
 
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
@@ -44,29 +44,6 @@ def _fragment_html(corpus, name):
     html_out, _ = markdown.render(content.fragment(corpus, name),
                                   where=f"fragments/{name}.md")
     return html_out
-
-
-def musings(corpus):
-    """The authored words shown under every picture, or "".
-
-    content/fragments/musings.md, in his voice. IT MUST DECLARE A MARK: it sits
-    on a page whose picture is marked AI-generated, and words with no mark
-    beside a generated picture would read as generated too. Absent file, no
-    words and no placeholder."""
-    frag = corpus.fragments.get(spec.GALLERY_FRAGMENT)
-    if frag is None or not frag.body.strip():
-        return ""
-    if spec.MARKS_SHOWN and not frag.meta.get("mark"):
-        raise content.ContentError(
-            f"content/fragments/{spec.GALLERY_FRAGMENT}.md: needs `mark:` (and "
-            "`disclosure:`). It is shown beside an AI-generated picture; "
-            "absent must never mean human.")
-    shown = (chrome.mark(frag.meta["mark"], frag.meta.get("disclosure", ()))
-             if frag.meta.get("mark") else "")
-    return ('<div class="sm-one-musing">'
-            f'<div class="sm-prose">{_fragment_html(corpus, spec.GALLERY_FRAGMENT)}</div>'
-            + (f'<p class="sm-meta">{shown}</p>' if shown else "")
-            + '</div>')
 
 
 def shown_summary(entry):
@@ -287,26 +264,8 @@ def _entry_row(entry):
             + "</li>")
 
 
-def _gallery_row(include_unpublished=False):
-    """The gallery's line in the Work list.
-
-    The gallery is generated, not authored, so it has no entry to make a row
-    from. IT GIVES NO COUNT. The page it opens shows one picture and never
-    says how many there are; a row that did would be the first thing to tell
-    a visitor the size of what they are not being shown.
-    """
-    if not gallery.load(include_unpublished):
-        return ""
-    return (f'<li class="sm-item">'
-            f'<h2><a href="{esc(spec.url_for("gallery"))}">{esc(spec.GALLERY_NAME)}</a></h2>'
-            + (f'<p class="sm-meta">{chrome.mark("ai-generated")}</p>'
-               if spec.MARKS_SHOWN else "") +
-            f'<p>{words.get("work.musings_row")}</p></li>')
-
-
-def _entry_list(entries, extra=""):
-    """A list of entries. `extra` is further <li> rows appended after them."""
-    rows = "".join(_entry_row(e) for e in entries) + extra
+def _entry_list(entries):
+    rows = "".join(_entry_row(e) for e in entries)
     if not rows:
         return '<p class="sm-meta">Nothing here yet.</p>'
     return f'<ul class="sm-list">{rows}</ul>'
@@ -429,9 +388,7 @@ def render_home(corpus, include_unpublished=False):
     picks = featured(corpus)
     if picks:
         rest.append(f'<div class="sm-featured">{_entry_list(picks)}</div>')
-    rest.append(activity.render(
-        corpus, activity.load(), human_date,
-        gallery_live=bool(gallery.load(include_unpublished))))
+    rest.append(activity.render(corpus, activity.load(), human_date))
     rest.append(f'<p class="sm-meta sm-all-work">'
                 f'<a href="{esc(spec.url_for("work"))}">{words.get("landing.all_work")}</a></p>')
     if banner:
@@ -447,8 +404,7 @@ def render_home(corpus, include_unpublished=False):
 
 
 def render_work(corpus, include_unpublished=False):
-    """EVERY RELEASED PIECE, ON ONE PAGE. Pieces and the gallery first, then
-    the essays. Finished and unfinished work sit side by side and nothing here
+    """EVERY RELEASED PIECE, ON ONE PAGE. Pieces first, then the essays. Finished and unfinished work sit side by side and nothing here
     says which is which."""
     intro = (f'<div class="sm-prose">{_fragment_html(corpus, "work")}</div>'
              if "work" in corpus.fragments else "")
@@ -459,7 +415,7 @@ def render_work(corpus, include_unpublished=False):
         for c, v in cats.items())
     body = (f'<h1 class="sm-title">{words.get("work.title")}</h1>'
             + intro
-            + _entry_list(corpus.pieces, extra=_gallery_row(include_unpublished)))
+            + _entry_list(corpus.pieces))
     if corpus.essays:
         body += (f'<h2 class="sm-section-head" id="essays">{words.get("work.essays_heading")}</h2>'
                  + (f'<ul class="sm-pills">{pills}</ul>' if pills else "")
@@ -475,7 +431,7 @@ def render_category_index(corpus, category):
     body = (f'<h1 class="sm-title">{esc(label)}</h1>'
             f'<p class="sm-dateline">{len(entries)} '
             f'{"post" if len(entries) == 1 else "posts"} &middot; '
-            f'<a href="{esc(spec.url_for("work"))}">all work</a></p>'
+            f'<a href="{esc(spec.url_for("work"))}">{words.get("work.all")}</a></p>'
             + _entry_list(entries))
     return chrome.page(title=label, body=body, current="work",
                        description=words.raw("tags.category_description", label=label.lower()),
@@ -491,7 +447,7 @@ def render_tag_index(corpus, tag):
             f'<p class="sm-dateline">{len(entries)} '
             f'{"post" if len(entries) == 1 else "posts"} &middot; '
             f'<a href="{esc(spec.url_for("tags"))}">all tags</a> &middot; '
-            f'<a href="{esc(spec.url_for("work"))}">all work</a></p>'
+            f'<a href="{esc(spec.url_for("work"))}">{words.get("work.all")}</a></p>'
             + _entry_list(entries))
     return chrome.page(title=title, body=body, current="work",
                        description=words.raw("tags.tag_description", tag=tag),
@@ -508,7 +464,7 @@ def render_tags_index(corpus):
         for t, v in sorted(tags.items(), key=lambda kv: (-len(kv[1]), kv[0])))
     body = (f'<h1 class="sm-title">{words.get("tags.title")}</h1>'
             f'<p class="sm-dateline">{len(tags)} tags &middot; '
-            f'<a href="{esc(spec.url_for("work"))}">all work</a></p>'
+            f'<a href="{esc(spec.url_for("work"))}">{words.get("work.all")}</a></p>'
             + (f'<ul class="sm-pills">{pills}</ul>' if pills else
                f'<p class="sm-meta">{words.get("tags.empty")}</p>'))
     return chrome.page(title=words.raw("tags.title"), body=body, current="work",
@@ -520,7 +476,6 @@ def render_404(corpus):
     body = (f'<h1 class="sm-title">{words.get("notfound.title")}</h1>'
             f'<p class="sm-lede">{words.get("notfound.lede")}</p>'
             f'<p><a href="{esc(spec.url_for("work"))}">{words.get("notfound.all_work")}</a> '
-            f'&middot; <a href="{esc(spec.url_for("gallery"))}">{esc(spec.GALLERY_NAME)}</a> '
             f'&middot; <a href="{esc(spec.url_for("home"))}">{words.get("notfound.home")}</a></p>')
     return chrome.page(title=words.raw("notfound.title"), body=body, url=spec.url_for("notfound"),
                        noindex=True)

@@ -38,10 +38,7 @@ def test_every_command_the_guide_names_exists():
 
 
 def test_every_file_the_guide_points_at_exists():
-    # The Musings words are optional and the guide says so; the file is
-    # Sean's to create.
-    optional = {"content/fragments/musings.md"}
-    assert all(f"`{p}` (optional" in GUIDE for p in optional)
+    optional = set()
     checked = 0
     for path in set(re.findall(r"`((?:content|src|tools)/[^`<>…*]+)`", GUIDE)) - optional:
         assert (ROOT / path).exists(), f"EDITING.md points at {path}, which is not there"

@@ -5,7 +5,6 @@
  *   /api/*          -> D1      a read-only query API; no page calls it yet
  *   /admin*         -> GitHub  edit the site's text files and publish, gated by
  *                              Cloudflare Access; closed until that is configured
- *   /gallery/       -> one     a picture at random; see oneAtRandom() below
  *   everything else -> assets  the committed static site, served from docs/
  *
  * THERE WAS A FOURTH ROUTE. `/mana-map/data/*` served 237 MiB of a sibling
@@ -92,6 +91,7 @@ const MOVED = [
   ["/web-scraping-by-a-data-scientist/", "/work/comics-classifier/scraping/", "prefix"],
   ["/classification-of-characters-on-comic-book-covers/", "/work/comics-classifier/classification/", "prefix"],
   ["/restoration-of-original-drawings-from-comic-book-covers/", "/work/comics-classifier/restoration/", "prefix"],
+  ["/gallery/", "/", "all"],
 ];
 
 function moved(pathname) {
@@ -133,71 +133,6 @@ function redirect(url) {
   return null;
 }
 
-/**
- * THE GALLERY IS ONE PICTURE AT RANDOM, AND THIS IS WHERE THE RANDOM IS.
- *
- * The build is deterministic, so it cannot choose. It writes one finished page
- * per published image at /gallery/_one/<n>.html and the count beside them;
- * /gallery/ is answered here with one of those pages, picked per request. The
- * address never changes, no list reaches the browser, and the page needs no
- * script: "Another" is a plain link back to /gallery/.
- *
- * NOTHING ELSE UNDER /gallery/ HAS AN ADDRESS. The picture files are served;
- * everything else (the old per-image and series pages, and the numbered pages
- * themselves) is a 301 to /gallery/. env.ASSETS.fetch does not come back
- * through this Worker, so the numbered pages are readable here and by nobody.
- *
- * Mirrors spec.GALLERY_OPEN and spec.GALLERY_PRIVATE; a test holds both.
- */
-const GALLERY = "/gallery/";
-const GALLERY_OPEN = "/gallery/images/";
-const GALLERY_PRIVATE = "/gallery/_one/";
-
-// Read once per isolate. A deploy starts new isolates, so this cannot go stale.
-let galleryCount = null;
-
-function assetAt(request, env, pathname) {
-  const url = new URL(request.url);
-  url.pathname = pathname;
-  url.search = "";
-  // A bare GET: the visitor's conditional headers are about the last picture
-  // they were sent, and would turn this one into a 304.
-  return env.ASSETS.fetch(new Request(url));
-}
-
-/** An integer in [0, n), every value equally likely. */
-function pick(n) {
-  const limit = Math.floor(0x100000000 / n) * n;
-  const box = new Uint32Array(1);
-  do { crypto.getRandomValues(box); } while (box[0] >= limit);
-  return box[0] % n;
-}
-
-async function oneAtRandom(request, env) {
-  try {
-    if (galleryCount === null) {
-      const res = await assetAt(request, env, GALLERY_PRIVATE + "count.json");
-      if (res.status === 200) galleryCount = (await res.json()).n;
-    }
-    if (Number.isInteger(galleryCount) && galleryCount > 0) {
-      const page = await assetAt(
-        request, env, `${GALLERY_PRIVATE}${pick(galleryCount)}.html`);
-      if (page.status === 200) {
-        const headers = new Headers(page.headers);
-        // Every visit is a new picture: nothing may keep this one.
-        headers.set("Cache-Control", "no-store");
-        headers.delete("ETag");
-        headers.delete("Last-Modified");
-        return new Response(request.method === "HEAD" ? null : page.body,
-                            { status: 200, headers });
-      }
-    }
-  } catch (err) {
-    // Fall through to the static page: one fixed picture beats an error.
-  }
-  return serveAsset(request, env, GALLERY);
-}
-
 // Mirrors spec.MANAMAP_URL, which is the source of truth for the site's links.
 const MANAMAP_URL = "https://seanmacrae.com/manamap/";
 
@@ -224,13 +159,6 @@ export default {
         return access.refuse(`${email} is not on the admin list`);
       }
       return admin.handle(request, env, email);
-    }
-
-    if (path === "/gallery" || path === GALLERY) {
-      return oneAtRandom(request, env);
-    }
-    if (path.startsWith(GALLERY) && !path.startsWith(GALLERY_OPEN)) {
-      return Response.redirect(`${url.origin}${GALLERY}`, 301);
     }
 
     return serveAsset(request, env, path);

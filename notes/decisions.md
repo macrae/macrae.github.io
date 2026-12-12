@@ -418,3 +418,13 @@ mocked up (beside the entry, centred in the sky, small in the header;
 `archive/landing/emblem-three-layouts.png`). Beside the entry was built: it
 reads as a maker's mark next to the definition and holds on a phone. In the
 sky it fought the sun; in the header its hatching closed up.
+
+## The gallery removed; Work becomes Pieces (12 December 2026)
+
+Sean: "remove the mid-journey musings and that whole gallery, it's not worth
+it. it feels AI slop, and I am trying to push away from that." Everything
+went: the one-picture page, the 529 published images, the curation grid, the
+ingest/embedding/theme tools, the index and the staged write-up about it.
+`/gallery/` redirects home. The originals stay in `archive/` (gitignored).
+The same day the page listing the work was renamed "Pieces" (the address is
+still `/work/`, so no link breaks), and the header link became "Home".

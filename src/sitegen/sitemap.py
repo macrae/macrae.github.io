@@ -4,7 +4,7 @@ No <lastmod> unless the entry declares `updated`. An invented lastmod is a
 claim about a date nobody recorded — absent means absent.
 """
 
-from . import gallery, spec
+from . import spec
 from .chrome import esc
 
 
@@ -12,10 +12,6 @@ def render_sitemap(corpus):
     urls = [spec.url_for("home"), spec.url_for("work")]
     urls += [spec.url_for("category", category=c) for c in corpus.by_category()]
     urls += [spec.url_for("tag", tag=t) for t in corpus.by_tag()]
-    # THE GALLERY IS ONE ADDRESS. It shows one picture at random and no
-    # picture has a page of its own, so there is nothing below it to list.
-    if gallery.load():
-        urls.append(spec.url_for("gallery"))
     rows = []
     for u in urls:
         rows.append(f"<url><loc>{esc(spec.absolute(u))}</loc></url>")

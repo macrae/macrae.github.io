@@ -79,9 +79,7 @@ describes the subdomain as it was set up then.
 ```
 
 `sitegen.validate` enforces both, and `make deploy` depends on `validate`,
-because over either limit a deploy is rejected outright. A gallery publishing
-run is the realistic way to breach one: ~560 kept images, two files each once
-published.
+because over either limit a deploy is rejected outright.
 
 ### `/admin` and `/api`
 

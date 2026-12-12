@@ -13,7 +13,7 @@ import re
 
 import pytest
 
-from sitegen import chrome, content, frontmatter, gallery, render, spec
+from sitegen import chrome, content, frontmatter, render, spec
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 POSTS = ROOT / "content" / "posts"
@@ -110,41 +110,9 @@ def test_an_authored_page_cannot_be_marked_ai_generated():
 
 # ------------------------------------------- the declaration, held to evidence
 
-def test_an_essay_whose_media_fed_the_gallery_declares_images(corpus):
-    """THE LOAD-BEARING TEST. content/gallery/index.json records the file each
-    image was ingested FROM, so the repository already knows which essays hold
-    generated work. An essay that contributed to the gallery and does not say so
-    is the exact failure the disclosure exists to prevent, and nobody would ever
-    notice it by reading."""
-    index = json.loads((ROOT / "content" / "gallery" / "index.json").read_text())
-    rows = list(index.values()) if all(isinstance(v, dict) for v in index.values()) \
-        else index["images"]
-    by_slug = {}
-    for row in rows:
-        m = re.match(r"content/posts/([^/]+)/", row.get("source") or "")
-        if m:
-            by_slug.setdefault(m.group(1), 0)
-            by_slug[m.group(1)] += 1
-    assert by_slug, "no gallery image records an essay source — has the schema changed?"
-
-    entries = {e.slug: e for e in corpus.essays}
-    checked = 0
-    for slug, count in by_slug.items():
-        entry = entries.get(slug)
-        if entry is None:
-            continue
-        assert "images" in entry.meta.get("disclosure", []), (
-            f"{slug} contributed {count} image(s) to the gallery but does not "
-            f"declare `images`")
-        checked += 1
-    assert checked >= 1, "no essay was actually checked"
-
-
 def test_an_essay_holding_midjourney_downloads_declares_images(corpus):
-    """A second, independent channel. Midjourney names a download
-    `<user>_<prompt>_<uuid>`, so the filename is evidence on its own — it catches
-    an essay whose images were never ingested into the gallery at all, which is
-    how `forecazol` was found."""
+    """Midjourney names a download `<user>_<prompt>_<uuid>`, so the filename
+    is evidence on its own, which is how `forecazol` was found."""
     entries = {e.slug: e for e in corpus.essays}
     checked = 0
     for d in sorted(POSTS.iterdir()):
@@ -254,58 +222,6 @@ def test_a_summary_its_author_wrote_is_shown(corpus):
     flagged = dataclasses.replace(own, meta={**own.meta, "disclosure": ["summary"]})
     assert render.shown_summary(flagged) == ""
     assert "sm-lede" not in render.render_essay(corpus, flagged)
-
-
-# ------------------------------------------------------------------ the gallery
-
-@pytest.mark.needs_marks
-def test_the_gallery_states_its_provenance_from_the_records(corpus):
-    """Derived, not asserted. If a non-generative collection is ever added, the
-    page must stop claiming everything was machine-generated."""
-    images = gallery.load()
-    assert "Midjourney" in gallery._provenance(images)
-    assert 'data-mark="ai-generated"' in gallery._collection_mark(images)
-
-    mixed = [dict(images[0], collection="photographs")] + list(images[1:])
-    text = gallery._provenance(mixed)
-    assert "Every image here" not in text, (
-        "a photograph is in the collection and the page still says everything "
-        "was generated")
-    assert "the rest were not" in text
-    assert "data-mark" not in text
-    assert gallery._collection_mark(mixed) == "", (
-        "the header marks the whole gallery AI-generated with a photograph in it")
-
-
-@pytest.mark.needs_marks
-def test_the_gallery_page_carries_its_mark_beside_the_title(site):
-    html = site["gallery/index.html"].decode("utf-8")
-    main = html.split("<main")[1].split("</main>")[0]
-    assert "<h1" in main and 'data-mark="ai-generated"' in main
-
-
-@pytest.mark.needs_marks
-def test_a_generated_picture_shows_its_mark_its_tool_and_its_prompt(corpus):
-    """What `AI-generated` promises: the prompt is shown and the tool is named.
-    Held on the page a visitor is given, for every published picture."""
-    images = gallery.load()
-    checked = 0
-    for image in images:
-        if image.get("collection") not in gallery.GENERATED_COLLECTIONS:
-            continue
-        html = render.gallery.render_one(image)
-        top = html.split("<main")[1].split("</main>")[0]
-        assert 'data-mark="ai-generated"' in top, image["id"]
-        assert gallery._label(image["collection"]) in top, image["id"]
-        assert image.get("prompt"), f"{image['id']} is marked generated with no prompt"
-        assert chrome.esc(image["prompt"]) in html, image["id"]
-        checked += 1
-    assert checked >= 1
-
-    photo = dict(images[0], collection="photographs")
-    assert "data-mark" not in render.gallery.render_one(photo)
-    assert "Midjourney</div>" not in render.gallery.render_one(photo), (
-        "a photograph is credited to the generator")
 
 
 # ------------------------------------------------- the landing page's own claim

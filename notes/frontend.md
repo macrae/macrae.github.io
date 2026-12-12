@@ -1,5 +1,9 @@
 # The front end
 
+> **The gallery was removed on 12 December 2026.** Most of this page is the
+> record of its grid and `gallery.js`, which no longer exist; the CSS lessons
+> still hold.
+
 One stylesheet generated from `design.py`, one script (`gallery.js`), no
 framework and no build step for either. This is what that cost to get right.
 

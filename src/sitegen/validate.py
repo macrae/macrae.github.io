@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import chrome, content, design, gallery, spec
+from . import chrome, content, design, spec
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -63,15 +63,6 @@ def check_tree(root, corpus, report):
     # The script allowlist is derived FROM THE CORPUS, not from a second
     # hand-maintained list, so the two cannot drift apart.
     allowed = {}
-    # The gallery GRID (preview only) is a generated page with no front matter,
-    # so it declares its scripts in code instead. Read from there, so the page
-    # and the allowlist cannot drift apart. The public one-image page carries
-    # no script; tests/test_gallery_one.py holds that.
-    allowed[spec.path_for("gallery")] = set(gallery.SCRIPTS)
-    # Series pages carry the lightbox too. The superset of runs (staged
-    # included) is used so a preview tree validates with the same rule.
-    for key in gallery.series_groups(gallery.load(include_unpublished=True)):
-        allowed[spec.path_for("series", slug=gallery.series_slug(key))] = set(gallery.SCRIPTS)
     for entry in corpus.every_page():
         page = str(Path(entry.output_path))
         allowed[page] = {s["src"].split("/")[-1] for s in chrome.viewer_scripts(entry)}
@@ -191,10 +182,8 @@ def check_tree(root, corpus, report):
 
     # ---- Cloudflare serves this tree as static assets, and it has limits
     #
-    # A publishing run is what would breach either of these: the gallery holds
-    # ~560 kept images at two files each, and every one becomes an asset the
-    # moment it is published. Over the cap the deploy is REJECTED, so it is
-    # better to hear it from `make validate` than from wrangler.
+    # Over the cap the deploy is REJECTED, so it is better to hear it from
+    # `make validate` than from wrangler.
     assets = [p for p in root.rglob("*") if p.is_file()]
     if len(assets) > ASSET_MAX_FILES:
         report.error("assets", f"{len(assets)} files exceeds Cloudflare's "

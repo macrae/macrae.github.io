@@ -29,7 +29,6 @@ STATUS = """\
 ?? docs/work/fambam/
 ?? docs/work/new-thing/index.html
  D docs/old-essay/index.html
- M docs/gallery/_one/12.html
  M docs/site.css
 R  content/a.md -> content/b.md
 """

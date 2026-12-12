@@ -44,8 +44,6 @@ def pages(entries):
             if code == "??" and path.startswith("docs/") and path.endswith("/"):
                 new.append("/" + path[len("docs/"):] + "  (new folder)")
             continue
-        if "/gallery/_one/" in path:
-            continue
         address = "/" + path[len("docs/"):].removesuffix("index.html")
         if code == "??" or "A" in code:
             new.append(address)

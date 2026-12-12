@@ -74,7 +74,7 @@ def test_the_hidden_attribute_actually_hides():
 
     # And every class the renderers ship with a `hidden` attribute must be
     # covered by it rather than relying on having no display rule of its own.
-    for cls in ("sm-lightbox", "sm-tile", "sm-clear", "sm-play"):
+    for cls in ("sm-lightbox", "sm-tile", "sm-viewer-more",):
         assert f".{cls}" in css, f"{cls} vanished; update this test"
 
 
@@ -87,7 +87,6 @@ def test_the_stylesheet_carries_no_control_bytes():
     css = design.stylesheet()
     bad = [hex(ord(c)) for c in css if "\x80" <= c <= "\x9f"]
     assert not bad, f"control bytes in site.css: {bad}"
-    assert '"\\2212 "' in css, "the open-filters minus sign is gone"
 
 
 def test_focus_motion_and_scheme_are_handled():
@@ -95,14 +94,3 @@ def test_focus_motion_and_scheme_are_handled():
     assert ":focus-visible {" in css, "no focus ring; keyboard readers get the browser default"
     assert "prefers-reduced-motion: reduce" in css
     assert "color-scheme: light dark" in css
-
-
-def test_the_image_page_never_scales_a_picture_past_its_pixels():
-    """`.sm-image-full img { width: 100% }` stretched every 512px image to
-    the 688px measure. The rule must cap, never stretch."""
-    import re
-    css = design.stylesheet()
-    m = re.search(r"\.sm-image-full img \{([^}]*)\}", css)
-    assert m, ".sm-image-full img rule is gone"
-    assert "max-width: 100%" in m.group(1)
-    assert not re.search(r"(?<!max-)width: 100%", m.group(1)), m.group(1)

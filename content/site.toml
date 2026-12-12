@@ -12,19 +12,14 @@ recent_heading = "Recently updated"
 recent_caption = "Days with changes in each of the {weeks} weeks to {date}, and the latest."
 day = "day"
 days = "days"
-all_work = "All work →"
+all_work = "All pieces →"
 
 [work]
-title = "Work"
-description = "Everything released here: things built, pictures, and essays."
+title = "Pieces"
+description = "Everything released here: things built, and essays."
 essays_heading = "Essays"
-# The row for Midjourney Musings. It gives no count, on purpose.
-musings_row = "One picture at random."
-
-[musings]
-another = "Another →"
-show_prompt = "Show the prompt"
-hide_prompt = "Hide the prompt"
+# The link back to this page from a tag or a category.
+all = "all pieces"
 
 [reading]
 read_next = "Read next"
@@ -41,7 +36,7 @@ category_description = "Posts about {label}."
 [notfound]
 title = "Not found"
 lede = "There is nothing at this address."
-all_work = "All work"
+all_work = "All pieces"
 home = "Home"
 
 # The picture viewer (a page with `viewer: true`): the labels of its buttons,

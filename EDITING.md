@@ -19,16 +19,15 @@ them, unused, until you decide what replaces the scheme. The switch is
 | You want to change | Edit |
 |---|---|
 | The landing page's opening | `content/fragments/home.md` |
-| The words under every Midjourney Musings picture | `content/fragments/musings.md` (optional) |
 | A piece (Mana Map, ComicsNet, Fambam) | `content/work/<slug>/index.md` |
 | A chapter of a piece | `content/work/<slug>/<chapter>/index.md` |
 | An essay | `content/posts/<slug>/index.md` |
-| Any heading, label or fixed sentence ("Recently updated", "Another →", the 404 page, page descriptions) | `content/site.toml` |
+| Any heading, label or fixed sentence ("Recently updated", "Pieces", the 404 page, page descriptions) | `content/site.toml` |
 
 What is **not** content: addresses, the navigation, the list of marks and
 categories, the design. Those are code (`src/sitegen/spec.py`, `design.py`).
 
-The landing page and the Work page list pieces by themselves. You never add a
+The landing page and the Pieces page list pieces by themselves. You never add a
 piece to a list.
 
 ## The top of a page (front matter)
@@ -147,7 +146,7 @@ edit, the last good version keeps showing with a red bar at the top naming
 the file and the problem. Fix the file; the bar goes away.
 
 `make dev` serves the public build through the real Worker (redirects, the
-random Musings picture). You rarely need it for writing.
+404 status). You rarely need it for writing.
 
 ## Publishing
 

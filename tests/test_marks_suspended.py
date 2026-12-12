@@ -35,14 +35,14 @@ def test_no_released_page_shows_a_mark(site):
 def test_no_list_row_or_dateline_carries_a_label(site):
     labels = [re.escape(v) for v in spec.MARK_LABELS.values()]
     checked = 0
-    for path in ("index.html", "work/index.html", "gallery/index.html", "404.html"):
+    for path in ("index.html", "work/index.html", "404.html"):
         html = site[path].decode("utf-8")
         for meta in re.findall(r'<(?:p|div) class="sm-(?:meta|dateline)[^"]*">(.*?)</(?:p|div)>',
                                html, flags=re.S):
             for label in labels:
                 assert not re.search(label, meta), f"{path}: a dateline still says {label}"
         checked += 1
-    assert checked == 4
+    assert checked == 3
 
 
 def test_a_page_publishes_without_declaring_how_it_was_made():

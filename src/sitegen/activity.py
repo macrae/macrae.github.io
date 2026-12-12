@@ -41,7 +41,7 @@ def load(path=PATH):
     return data
 
 
-def rows(corpus, data, gallery_live=True, limit=LIMIT):
+def rows(corpus, data, limit=LIMIT):
     """[(title, url, item)], most recently changed first.
 
     ONLY WHAT IS RELEASED. The file is written from the whole working tree, so
@@ -53,9 +53,7 @@ def rows(corpus, data, gallery_live=True, limit=LIMIT):
     for item in (data or {}).get("items", ()):
         if item["days"] <= 0:
             continue
-        if item["kind"] == "gallery":
-            if gallery_live:
-                out.append((spec.GALLERY_NAME, spec.url_for("gallery"), item))
+        if item["kind"] not in ("piece", "essay"):
             continue
         entry = corpus.find(item["slug"])
         if entry is None or not entry.published:
@@ -91,10 +89,10 @@ def sparkline(weekly):
             f'y1="{height + 0.5}" y2="{height + 0.5}"/>{bars}</svg>')
 
 
-def render(corpus, data, human_date, gallery_live=True):
+def render(corpus, data, human_date):
     """The section, or "" when nothing released has moved. An empty "Recently
     updated" heading is a page published to fill space."""
-    listed = rows(corpus, data, gallery_live)
+    listed = rows(corpus, data)
     if not listed:
         return ""
     weeks = data["weeks"]

@@ -31,7 +31,6 @@ const EDITABLE = [
   [new RegExp(`^content/work/(${SLUG})/(${SLUG})/index\\.md$`), "Pieces", (m) => `/work/${m[1]}/${m[2]}/`],
   [new RegExp(`^content/posts/(${SLUG})/index\\.md$`), "Essays", (m) => `/${m[1]}/`],
   [/^content\/fragments\/home\.md$/, "Site words", () => "/"],
-  [/^content\/fragments\/musings\.md$/, "Site words", () => "/gallery/"],
   [new RegExp(`^content/fragments/(${SLUG})\\.md$`), "Site words", () => "/"],
   [/^content\/site\.toml$/, "Site words", () => "/"],
 ];

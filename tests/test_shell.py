@@ -7,7 +7,7 @@ import tempfile
 
 import pytest
 
-from sitegen import build, chrome, gallery, spec
+from sitegen import build, chrome, spec
 
 
 @pytest.fixture(scope="module")
@@ -60,13 +60,8 @@ def test_every_page_starts_with_a_skip_link_to_main(tree):
     assert checked >= 30
 
 
-def test_the_sitemap_lists_the_gallery_and_nothing_below_it(tree):
-    """One address. No picture has a page, so nothing under /gallery/ may be
-    listed: a sitemap of per-image URLs would be the collection, enumerated."""
+def test_the_sitemap_lists_nothing_under_the_gallery(tree):
     xml = (tree / "sitemap.xml").read_text(encoding="utf-8")
-    assert gallery.load()
-    top = spec.absolute(spec.url_for("gallery"))
     locs = re.findall(r"<loc>([^<]+)</loc>", xml)
-    assert locs.count(top) == 1
-    assert [u for u in locs if u.startswith(top) and u != top] == []
-
+    assert len(locs) >= 10
+    assert [u for u in locs if "/gallery" in u] == []

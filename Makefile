@@ -12,7 +12,7 @@ PREVIEW_PORT ?= 8765
 
 .DEFAULT_GOAL := help
 .PHONY: help setup site validate test check serve preview preview-serve \
-        migrate clean deploy dev db thumbs themes themes-report activity
+        migrate clean deploy dev db activity
 
 help:  ## Show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -98,23 +98,6 @@ landing:  ## The landing page's pictures. HAND-RUN: make landing BANNER=<wide ph
 fambam:  ## Import the printed Fambam cards. HAND-RUN: make fambam SRC=<the private folder>
 	@test -n "$(SRC)" || (echo "usage: make fambam SRC=<path to the fambam folder>"; exit 2)
 	$(PY) tools/fambam_import.py "$(SRC)"
-
-thumbs:  ## Rewrite every thumbnail at the current THUMB_WIDTH. HAND-RUN.
-	$(PY) tools/gallery_ingest.py --regenerate-thumbs
-	@echo
-	@echo "Thumbnails are generated once at ingest, so changing THUMB_WIDTH in"
-	@echo "tools/gallery_ingest.py makes every existing one stale until this runs."
-
-themes:  ## Re-cluster the gallery from prompt embeddings. HAND-RUN, never in `site`.
-	$(PY) tools/gallery_embed.py          # needs mana-map's venv; re-execs itself
-	$(PY) tools/gallery_themes.py --sweep
-	$(PY) tools/gallery_themes.py
-	@echo
-	@echo "Rename anything awkward in content/gallery/themes.json —"
-	@echo "themes-auto.json is the brief. Then re-run the last command."
-
-themes-report:  ## How on-topic each theme is. Run it before AND after.
-	$(PY) tools/gallery_themes.py --report
 
 clean:  ## Drop caches. Never touches docs/, content/ or archive/.
 	rm -rf .pytest_cache preview

@@ -18,7 +18,6 @@ Where the days come from:
                content/activity/sources.json, if any -- Mana Map is built
                somewhere else
   an essay     content/posts/<slug>/
-  the gallery  content/gallery/index.json and the theme files
 
 A COMMIT THAT TOUCHES MANY ENTRIES IS WORK ON NONE OF THEM. The migration
 commits, the audit and the restructure each edited every essay at once; counted
@@ -43,8 +42,6 @@ SOURCES = CONTENT / "activity" / "sources.json"
 REDATE = CONTENT / "activity" / "redate.txt"
 WEEKS = 12
 BULK = 3
-GALLERY_PATHS = ["content/gallery/index.json", "content/gallery/themes.json",
-                 "content/gallery/facets.json"]
 
 
 def redates():
@@ -160,7 +157,6 @@ def collect(as_of, weeks=WEEKS):
             sys.exit(f"sources.json names {slug!r}, which is not a piece")
     for directory in sorted(p for p in (CONTENT / "posts").iterdir() if p.is_dir()):
         add("essay", directory.name, local.get(("essay", directory.name), set()))
-    add("gallery", "gallery", days(ROOT, since, GALLERY_PATHS, fix))
     return {"as_of": as_of.isoformat(), "weeks": weeks,
             "items": sorted(items, key=lambda i: (i["kind"], i["slug"]))}
 

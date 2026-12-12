@@ -68,7 +68,7 @@ def share_image():
     d = ImageDraw.Draw(im)
     d.text((600, 275), "Sean MacRae", font=font(118), fill=INK, anchor="mm")
     d.rectangle([520, 352, 680, 356], fill=ACCENT)
-    d.text((600, 410), "Writing, projects, and a gallery of generated images",
+    d.text((600, 410), "Data science, mathematics, and things I have been thinking about",
            font=font(34, bold=False), fill=SOFT, anchor="mm")
     im.save(OUT / "share-default.png", optimize=True)
 

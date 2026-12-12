@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from sitegen import content, gallery, render, spec
+from sitegen import content, render, spec
 
 
 def _entry(slug, date, category=None, tags=(), kind="essay"):
@@ -83,16 +83,26 @@ def test_a_staged_piece_cannot_be_featured(corpus, released):
         render.render_home(_with_featured(released, [hidden[0].slug]))
 
 
-def test_the_gallery_is_reachable_from_the_landing_page(corpus):
-    """The regression this was built for. The gallery used to be reachable only
-    through the nav, on a page that was otherwise text lists."""
-    html = render.render_home(corpus)
-    assert spec.url_for("gallery") in html
+def test_the_gallery_is_gone_from_the_site(site):
+    """Removed at Sean's word, 12 December 2026: generated pictures read as
+    slop. No page, no picture, no link and no name; the old addresses go
+    home. Prove it by writing any file under gallery/ in the plan."""
+    assert [p for p in site if p.startswith("gallery/")] == []
+    assert ("/gallery/", "/", "all") in spec.REDIRECTS
+    checked = 0
+    for path, data in site.items():
+        if not path.endswith(".html"):
+            continue
+        html = data.decode("utf-8")
+        assert 'href="/gallery' not in html and "/gallery/images/" not in html, path
+        assert "Midjourney Musings" not in html, path
+        checked += 1
+    assert checked >= 20
 
 
 # ---------------------------------------------------------------------- work
 
-def test_work_lists_every_released_entry_and_the_gallery(released, site):
+def test_work_lists_every_released_entry(released, site):
     """S5: Work lists every released piece. Completeness against the corpus,
     not a floor -- the count changes every time something is released."""
     html = site["work/index.html"].decode("utf-8")
@@ -101,7 +111,6 @@ def test_work_lists_every_released_entry_and_the_gallery(released, site):
         assert f'<a href="{entry.url}">' in html, f"{entry.slug} is not on Work"
         checked += 1
     assert checked == len(released.all_entries) >= 1
-    assert f'<a href="{spec.url_for("gallery")}">{spec.GALLERY_NAME}</a>' in html
 
 
 def test_work_never_lists_staged_work(corpus, released, site):
@@ -109,20 +118,6 @@ def test_work_never_lists_staged_work(corpus, released, site):
     for entry in corpus.all_entries:
         if not entry.published:
             assert f'href="{entry.url}"' not in html, f"{entry.slug} leaked"
-
-
-@pytest.mark.needs_marks
-def test_the_gallery_row_gives_no_count(corpus):
-    """The page it opens shows one picture and never says how many there are.
-    A row that did would be the first thing to tell a visitor the size of what
-    they are not being shown."""
-    row = render._gallery_row()
-    assert f'<a href="{spec.url_for("gallery")}">{spec.GALLERY_NAME}</a>' in row
-    assert ">Gallery<" not in row
-    assert 'data-mark="ai-generated"' in row
-    import re
-    assert not re.search(r"\d", re.sub(r"<[^>]+>", " ", row)), (
-        "the Work row counts the gallery")
 
 
 def test_work_says_nothing_about_what_is_finished(site):
@@ -210,31 +205,24 @@ def test_the_landing_page_has_one_h1(corpus):
         assert trace not in html
 
 
-def test_the_landing_page_shows_no_gallery_pictures(released, site):
-    """There was a strip of six thumbnails here. Six pictures in a row is a
-    small grid, and the gallery is one picture at a time."""
-    html = site["index.html"].decode("utf-8")
-    assert "/gallery/images/" not in html
-    assert "sm-strip" not in html
-    assert "sm-strip" not in site["site.css"].decode("utf-8")
-
-
 def test_the_nav_is_one_link_and_never_a_departure(site):
-    """Home is the wordmark; Work is everything else. No link in the site's
-    navigation leaves the site."""
+    """Home is the first link; Pieces is everything else. No link in the
+    site's navigation leaves the site."""
     html = render.chrome.nav("work")
     nav = html.split('<nav class="sm-nav"')[1].split("</nav>")[0]
     assert nav.count("<a ") == len(spec.NAV) == 1
     assert f'href="{spec.url_for("work")}" aria-current="page"' in nav
+    assert ">Pieces</a>" in nav and "Work" not in nav
     assert "sm-depart" not in nav
     for _, _, kind, target in spec.NAV:
         assert spec.path_for(target) in site, f"the nav links to {target}, unbuilt"
 
 
-def test_the_404_page_offers_work_and_the_gallery(corpus):
+def test_the_404_page_offers_the_pieces_and_home(corpus):
     html = render.render_404(corpus)
-    assert f'<a href="{spec.url_for("work")}">All work</a>' in html
-    assert f'<a href="{spec.url_for("gallery")}">{spec.GALLERY_NAME}</a>' in html
+    assert f'<a href="{spec.url_for("work")}">All pieces</a>' in html
+    assert f'<a href="{spec.url_for("home")}">Home</a>' in html
+    assert "gallery" not in html.split("<main")[1]
 
 
 # ------------------------------------------------------------------ the portrait
@@ -417,7 +405,7 @@ def test_a_wrong_opening_is_refused_at_load(tmp_path, front, message):
 
 
 def test_the_opening_keys_are_the_landing_pages_alone(tmp_path):
-    path = tmp_path / "musings.md"
+    path = tmp_path / "work.md"
     path.write_text("---\nintro: entry\n---\nwords\n", encoding="utf-8")
     with pytest.raises(content.ContentError, match="only in home.md"):
         content._fragment(path)

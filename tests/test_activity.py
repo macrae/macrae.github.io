@@ -47,7 +47,7 @@ def test_the_committed_file_is_well_formed():
     datetime.date.fromisoformat(data["as_of"])
     checked = 0
     for item in data["items"]:
-        assert item["kind"] in ("piece", "essay", "gallery")
+        assert item["kind"] in ("piece", "essay")
         assert item["latest"] <= data["as_of"], f"{item['slug']} changed in the future"
         checked += 1
     assert checked == len(data["items"])
@@ -118,10 +118,11 @@ def test_the_list_is_short_and_absent_when_nothing_moved(released):
                            render.human_date) == ""
 
 
-def test_the_gallery_row_needs_a_gallery(released):
+def test_a_row_of_a_kind_that_no_longer_exists_is_dropped(released):
+    """An old activity.json still names the gallery; it must not crash the
+    page or print a row."""
     data = _data(_item("gallery", [1] + [0] * 11, "2026-10-19", kind="gallery"))
-    assert [u for _, u, _ in activity.rows(released, data)] == [spec.url_for("gallery")]
-    assert activity.rows(released, data, gallery_live=False) == []
+    assert activity.rows(released, data) == []
 
 
 # ------------------------------------------------------------------ the graphic
