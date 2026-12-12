@@ -11,4 +11,4 @@ intro: entry
 portfolio *noun*
 
 1. The things I finished.
-2. *(see: [the things I started](/work/))*
+2. *(see: the things I started)*

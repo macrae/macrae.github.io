@@ -437,7 +437,8 @@ def render_home(corpus, include_unpublished=False):
         body = "".join(opening + rest)
     return chrome.page(title=spec.TITLE, body=body,
                        description=words.raw("landing.description"),
-                       url=spec.url_for("home"), stage=bool(banner))
+                       url=spec.url_for("home"), stage=bool(banner),
+                       signed=bool(home is not None and home.meta.get("signature")))
 
 
 def render_work(corpus, include_unpublished=False):

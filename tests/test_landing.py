@@ -404,3 +404,18 @@ def test_the_opening_keys_are_the_landing_pages_alone(tmp_path):
     path.write_text("---\nintro: entry\n---\nwords\n", encoding="utf-8")
     with pytest.raises(content.ContentError, match="only in home.md"):
         content._fragment(path)
+
+
+def test_under_his_signature_the_header_says_home_and_not_his_name_again(corpus):
+    """Signed, the page already says whose it is. Unsigned, the header still
+    does. Prove it by passing signed=True always, or never."""
+    from sitegen import words
+    signed = render.render_home(_home_with(corpus, signature=STAND_IN))
+    head = signed.split('<header class="sm-head">', 1)[1].split("</header>", 1)[0]
+    assert f'>{words.get("chrome.home")}</a>' in head and 'aria-current="page"' in head
+    assert spec.TITLE not in head
+    plain = render.render_home(_without(corpus, "signature"))
+    head = plain.split('<header class="sm-head">', 1)[1].split("</header>", 1)[0]
+    assert f'<a class="sm-wordmark" href="{spec.url_for("home")}">{spec.TITLE}</a>' in head
+    assert "sm-wordmark-here" not in head
+    assert "sm-wordmark-here" not in render.render_work(corpus)

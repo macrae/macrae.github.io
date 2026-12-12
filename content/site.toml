@@ -46,3 +46,6 @@ home = "Home"
 
 [chrome]
 skip = "Skip to content"
+# The header's left-hand link ON THE LANDING PAGE when it carries the signature.
+# Everywhere else that link is your name.
+home = "Home"

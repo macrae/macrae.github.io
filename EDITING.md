@@ -77,7 +77,7 @@ intro: entry                          # set the words as a dictionary entry
 portfolio *noun*
 
 1. The things I finished.
-2. *(see: [the things I started](/work/))*
+2. *(see: the things I started)*
 ```
 
 - **The words** are ordinary markdown. With `intro: entry`, the first line is
