@@ -5,7 +5,6 @@ featured: [mana-map]
 banner: landing/banner.jpg
 banner_alt: A hazy city skyline under a bright sun
 banner_focus: 64% 0
-signature: landing/signature.png
 intro: entry
 ---
 portfolio *noun*
