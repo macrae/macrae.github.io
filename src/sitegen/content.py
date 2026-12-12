@@ -276,7 +276,7 @@ def load(include_unpublished=False):
 # content/assets/ or a choice from a closed list: the page is restyled by
 # editing home.md and swapping files, never by editing the renderer.
 HOME_KEYS = ("featured", "portrait", "portrait_alt",
-             "banner", "banner_alt", "banner_focus", "intro")
+             "banner", "banner_alt", "banner_focus", "emblem", "intro")
 FRAGMENT_KEYS = frozenset({"disclosure", "mark", *HOME_KEYS})
 # How the landing page's words may be set. "entry" is a dictionary entry: a
 # headword, its part of speech, a rule, numbered senses (design.py, .sm-entry).
@@ -322,10 +322,11 @@ def _fragment(path):
                 "picture on the page that is not decoration.")
     elif "portrait_alt" in meta:
         raise ContentError(f"{path}: `portrait_alt` with no `portrait`")
-    if "banner" in meta and not (ASSETS / meta["banner"]).is_file():
-        raise ContentError(
-            f"{path}: banner names {meta['banner']!r}, which is not a file "
-            "under content/assets/. `make landing` writes it.")
+    for key in ("banner", "emblem"):
+        if key in meta and not (ASSETS / meta[key]).is_file():
+            raise ContentError(
+                f"{path}: {key} names {meta[key]!r}, which is not a file under "
+                "content/assets/. `make landing` writes them.")
     if "banner" in meta:
         if not meta.get("banner_alt", "").strip():
             raise ContentError(

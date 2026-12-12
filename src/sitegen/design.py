@@ -69,6 +69,9 @@ _TOKENS = """
   --sm-viewer-ink:  #ece7dc;
   --sm-viewer-line: rgba(236, 231, 220, 0.22);
 
+  --sm-emblem-width: clamp(8.5rem, 17vw, 12.5rem);
+  --sm-emblem: none;             /* the file; set on the element from home.md */
+
   --sm-measure: MEASURE;
   --sm-wide:    62rem;
   --sm-gallery: 108rem;
@@ -450,6 +453,35 @@ _CARDS = """
 .sm-intro { font-size: var(--sm-text-lg); }
 .sm-intro p:first-child { margin-top: 0; }
 .sm-home-title { margin-bottom: 1.6rem; }
+
+/* THE EMBLEM. His drawn mark, one alpha mask painted in the page's ink:
+   cream on dark, near-black on light. Beside the opening words on a wide
+   screen, above them on a narrow one. */
+.sm-emblem {
+  display: block; width: var(--sm-emblem-width); margin: 0 0 1.4rem;
+  background: var(--sm-ink);
+  -webkit-mask: var(--sm-emblem) center / contain no-repeat;
+          mask: var(--sm-emblem) center / contain no-repeat;
+}
+.sm-home-title-quiet {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; margin: 0;
+}
+/* No mask support: an ink-coloured box would be worse than his name in type. */
+@supports not ((mask: url(x) center / contain no-repeat) or
+               (-webkit-mask: url(x) center / contain no-repeat)) {
+  .sm-emblem { display: none; }
+  .sm-home-title-quiet { position: static; width: auto; height: auto; clip-path: none;
+                         margin: 0 0 1.6rem; }
+}
+@media (min-width: 40rem) {
+  .sm-with-emblem {
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 2.2rem; align-items: end; max-width: 46rem;
+  }
+  .sm-with-emblem > .sm-emblem { grid-row: 1 / span 3; margin: 0; }
+  .sm-with-emblem > :not(.sm-emblem) { grid-column: 2; }
+}
 
 /* THE STAGE. The landing page's first screen when home.md names a banner:
    the picture across the top, fading into the page's own colour (so it is
@@ -1033,7 +1065,8 @@ _PRINT = """
   .sm-read-next, .sm-pills, .sm-depart-card, .sm-all-work { display: none; }
   .sm-trim, .sm-wide, .sm-full { max-width: none; padding: 0; }
   /* The landing page on paper: no picture and no full-screen stage. */
-  .sm-banner, .sm-stage::before { display: none; }
+  .sm-banner, .sm-stage::before, .sm-emblem { display: none; }
+  .sm-home-title-quiet { position: static; width: auto; height: auto; clip-path: none; }
   .sm-stage { min-height: 0; padding: 0; display: block; }
   a { color: inherit; text-decoration: none; }
   /* A printed page cannot be clicked, so an external link must say where it

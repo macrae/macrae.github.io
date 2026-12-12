@@ -76,6 +76,7 @@ featured: [mana-map]                  # pieces pinned to the top of the list
 banner: landing/banner.jpg            # the picture behind the opening
 banner_alt: A hazy city skyline under a bright sun
 banner_focus: 64% 0                   # which part survives cropping: across, down
+emblem: landing/emblem.png            # your drawn mark, beside the words
 intro: entry                          # set the words as a dictionary entry
 ---
 portfolio *noun*
@@ -90,11 +91,19 @@ portfolio *noun*
   same words are set as plain paragraphs.
 - **With a banner** the opening fills the first screen and the list of work
   starts on scroll. Without one the page is a single column.
-- **The banner** lives in `content/assets/landing/`. To change it:
+- **The emblem** is your drawing, cut out of a photo and painted in the
+  text colour (light or dark). It sits beside the words on a wide screen and
+  above them on a phone. Your name stays the page's heading for screen
+  readers; the header shows it to everyone else.
+- **The banner and the emblem** live in `content/assets/landing/`. To change one:
 
   ```
   make landing BANNER=~/Downloads/new-photo.jpg
+  make landing EMBLEM=~/Downloads/drawing.jpg CROP=0.03,0.15,0.97,0.97
   ```
+
+  `CROP` (left, top, right, bottom, as fractions) leaves out a table edge or
+  a shadow. The emblem wants dark ink on lighter paper.
 
   It strips the photo's metadata (a phone photo records where it was taken)
   and keeps your original in `archive/landing/`, which is not published. Then

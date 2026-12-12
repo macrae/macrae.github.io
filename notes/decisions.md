@@ -408,3 +408,13 @@ The asset, the key, the styles and the tool are removed, and a test refuses
 the key. I had flagged the risk in one line of a long summary and built it
 anyway; a signature, like an ID, should have been a question before it was
 a feature.
+
+## The emblem (12 December 2026)
+
+In place of the signature Sean supplied a drawing of his own: a graffiti S
+under a crown, "MacRae" as a tag beneath, and a copyright mark. "The closest
+thing to my signature without being my signature." Three placements were
+mocked up (beside the entry, centred in the sky, small in the header;
+`archive/landing/emblem-three-layouts.png`). Beside the entry was built: it
+reads as a maker's mark next to the definition and holds on a phone. In the
+sky it fought the sun; in the header its hatching closed up.

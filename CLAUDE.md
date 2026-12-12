@@ -78,7 +78,7 @@ tools/                HAND-RUN. None of these are part of `make site`.
   gallery_index.py    merge-safe writes to index.json
   gallery_publish.py  bulk status changes by facet
   curate.py           local server: the X button that archives an image
-  landing_assets.py   a banner photo -> content/assets/landing/ (`make landing`)
+  landing_assets.py   a banner photo and a drawn emblem -> content/assets/landing/ (`make landing`)
   fambam_import.py    the printed Fambam cards -> content/work/fambam/ (`make fambam SRC=…`)
   activity.py         git history -> content/activity/activity.json (`make activity`)
   write.py            `make write`: live preview, rebuilt on save, errors shown in-page
@@ -267,11 +267,15 @@ Each of these cost something. The full record is in `notes/`.
 - **Only released work is listed.** The tool sees the whole working tree;
   `activity.rows` drops anything the corpus does not hold as published.
 - **The opening is declared in `fragments/home.md`, never in the renderer.**
-  `banner` (+ `banner_alt`, `banner_focus`), `intro: entry`. Each
+  `banner` (+ `banner_alt`, `banner_focus`), `emblem`, `intro: entry`. Each
   is optional and absent means absent. A banner makes the first screen a
   stage (`chrome.page(stage=True)`: `<main>` takes the window, the header
   floats over the picture) that fades into `--sm-paper`, so it is right in
   light and dark. Its tuning is three tokens at the top of `design.py`.
+- **The emblem is his drawn mark** (a graffiti S, a crown, a tag), an alpha
+  mask painted in `--sm-ink`, beside the opening words. It is decoration
+  (`aria-hidden`); the `<h1>` is still his name as text, hidden from sight
+  only. He chose it as the thing to use INSTEAD of a signature.
 - **NO SIGNATURE, EVER.** One was on the landing page for a few hours on
   12 December 2026 and Sean had it removed as a security risk: a handwritten
   signature on a public page can be copied and used. The key, the styles and

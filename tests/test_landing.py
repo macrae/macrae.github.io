@@ -6,6 +6,7 @@ than the exit -- and with nothing about its author.
 """
 
 import dataclasses
+import re
 
 import pytest
 
@@ -203,7 +204,8 @@ def test_an_essay_ends_without_a_byline(released):
 def test_the_landing_page_has_one_h1(corpus):
     html = render.render_home(corpus)
     assert html.count("<h1 ") == 1
-    assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in html
+    # His name is the heading's text, whether or not an emblem stands beside it.
+    assert re.search(rf'<h1 class="sm-title sm-home-title[^"]*">{spec.AUTHOR}</h1>', html)
     for trace in BIOGRAPHY:
         assert trace not in html
 
@@ -299,7 +301,7 @@ def test_a_portrait_must_exist_and_must_be_described(tmp_path):
 # whatever files are committed as stand-ins, so they hold when Sean swaps the
 # pictures, and they strip the keys to prove each one is optional.
 
-OPENING = ("banner", "banner_alt", "banner_focus", "intro")
+OPENING = ("banner", "banner_alt", "banner_focus", "emblem", "intro")
 STAND_IN = "share-default.png"
 
 
@@ -315,7 +317,7 @@ def test_with_none_of_the_opening_keys_the_page_is_the_plain_column(corpus):
     and the name printed as the heading. Prove it by rendering the stage
     whether or not there is a banner."""
     html = render.render_home(_without(corpus, *OPENING))
-    for gone in ("sm-stage", "sm-banner", "sm-entry", "sm-has-stage"):
+    for gone in ("sm-stage", "sm-banner", "sm-entry", "sm-has-stage", "sm-emblem", "quiet"):
         assert gone not in html, gone
     assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in html
     assert '<main class="sm-trim"' in html
@@ -330,6 +332,25 @@ def test_the_landing_page_carries_no_signature(corpus, site):
     html = site["index.html"].decode("utf-8")
     assert "signature" not in html.lower()
     assert not list(content.ASSETS.rglob("*ignature*"))
+
+
+def test_the_emblem_is_decoration_and_his_name_is_still_the_heading(corpus):
+    """A drawing beside the words, painted from the file's alpha. A screen
+    reader skips it and reads the heading, which is his name as text and is
+    only hidden from sight. Prove it by dropping aria-hidden, or the <h1>."""
+    from sitegen import _imgsize
+    html = render.render_home(_home_with(corpus, emblem=STAND_IN))
+    w, h = _imgsize.size(content.ASSETS / STAND_IN)
+    assert (f'<span class="sm-emblem" aria-hidden="true" '
+            f'style="--sm-emblem:url(/assets/{STAND_IN});aspect-ratio:{w}/{h}"></span>') in html
+    assert html.count("<h1") == 1
+    assert f'<h1 class="sm-title sm-home-title sm-home-title-quiet">{spec.AUTHOR}</h1>' in html
+    # The header still prints the name for a sighted visitor.
+    head = html.split('<header class="sm-head">', 1)[1].split("</header>", 1)[0]
+    assert f">{spec.TITLE}</a>" in head
+    plain = render.render_home(_without(corpus, "emblem"))
+    assert "sm-emblem" not in plain and "sm-home-title-quiet" not in plain
+    assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in plain
 
 
 def test_a_banner_makes_the_stage_and_is_the_first_paint(corpus):
@@ -383,6 +404,7 @@ def test_intro_entry_is_a_class_on_his_markdown_and_nothing_else(corpus):
     ("banner_alt: x\n", "with no `banner`"),
     (f"banner: {STAND_IN}\nbanner_alt: x\nbanner_focus: left top\n", "two percentages"),
     (f"banner: {STAND_IN}\nbanner_alt: x\nbanner_focus: 50% 0;color:red\n", "two percentages"),
+    ("emblem: nope.png\n", "not a file under"),
     ("intro: poem\n", "is not one of"),
 ])
 def test_a_wrong_opening_is_refused_at_load(tmp_path, front, message):

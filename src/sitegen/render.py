@@ -351,6 +351,20 @@ def _portrait(home):
             f'</figure>')
 
 
+def _emblem(home):
+    """His drawn mark, if home.md names one: an alpha mask painted by CSS in
+    the page's own ink, so one file is right in light and in dark. It is
+    DECORATION beside the heading, hidden from a screen reader; the name
+    stays the page's <h1> as text (render_home hides it from sight only)."""
+    name = home.meta.get("emblem") if home is not None else None
+    if not name:
+        return ""
+    size = _imgsize.size(content.ASSETS / name) or (1, 1)
+    return (f'<span class="sm-emblem" aria-hidden="true" '
+            f'style="--sm-emblem:url({esc("/assets/" + name)});'
+            f'aspect-ratio:{size[0]}/{size[1]}"></span>')
+
+
 def _banner(home):
     """The picture behind the opening, if home.md names one. THE FIRST PAINT,
     so not lazy. Any `<stem>-<width>.<ext>` beside the file is offered as a
@@ -388,14 +402,19 @@ def render_home(corpus, include_unpublished=False):
     is moving. Then the way to everything else.
 
     THE OPENING IS DECLARED IN fragments/home.md and drawn from files in
-    content/assets/: `banner`, `intro`, `portrait`. Each is
+    content/assets/: `banner`, `emblem`, `intro`, `portrait`. Each is
     optional and absent means absent, with no placeholder. With a banner the
     opening is a full-screen stage and the lists begin on scroll; without
     one the page is a single column, as it was."""
     home = corpus.fragments.get("home")
     banner = _banner(home)
-    opening = [_portrait(home),
-               f'<h1 class="sm-title sm-home-title">{esc(spec.AUTHOR)}</h1>']
+    emblem = _emblem(home)
+    # With an emblem the name is not printed over the opening a second time
+    # (the header carries it); it is still the heading, for a screen reader,
+    # a search engine and a browser that cannot paint the mask.
+    title = "sm-title sm-home-title" + (" sm-home-title-quiet" if emblem else "")
+    opening = [_portrait(home), emblem,
+               f'<h1 class="{title}">{esc(spec.AUTHOR)}</h1>']
     if home is not None:
         entry = " sm-entry" if home.meta.get("intro") == "entry" else ""
         opening.append(f'<div class="sm-prose sm-intro{entry}">'
@@ -416,8 +435,9 @@ def render_home(corpus, include_unpublished=False):
     rest.append(f'<p class="sm-meta sm-all-work">'
                 f'<a href="{esc(spec.url_for("work"))}">{words.get("landing.all_work")}</a></p>')
     if banner:
+        marked = " sm-with-emblem" if emblem else ""
         body = (f'<div class="sm-stage">{banner}'
-                f'<div class="sm-stage-words">{"".join(opening)}</div></div>'
+                f'<div class="sm-stage-words{marked}">{"".join(opening)}</div></div>'
                 f'<div class="sm-trim sm-stage-rest">{"".join(rest)}</div>')
     else:
         body = "".join(opening + rest)

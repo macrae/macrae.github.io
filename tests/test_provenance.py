@@ -339,7 +339,7 @@ def test_a_fragment_may_declare_only_its_provenance_and_its_slots():
     `title` or `noindex` would make it pretend otherwise."""
     keys = content.FRAGMENT_KEYS
     assert keys == {"disclosure", "mark", "featured", "portrait", "portrait_alt",
-                    "banner", "banner_alt", "banner_focus", "intro"}
+                    "banner", "banner_alt", "banner_focus", "emblem", "intro"}
     with pytest.raises(frontmatter.FrontMatterError, match="may only declare"):
         frontmatter.parse_keys("---\ntitle: Nope\n---\nbody\n", "f", keys)
     meta, body = frontmatter.parse_keys(

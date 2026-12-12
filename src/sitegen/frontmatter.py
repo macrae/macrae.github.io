@@ -75,6 +75,9 @@ SCHEMA = {
     "banner":       ("str", None),
     "banner_alt":   ("str", None),
     "banner_focus": ("str", None),
+    # A drawn mark beside the opening words (NOT a signature; see
+    # tools/landing_assets.py). A file under content/assets/.
+    "emblem":       ("str", None),
     "intro":        ("str", None),
     "updated":   ("date", None),
     "permalink": ("str",  None),
@@ -355,7 +358,7 @@ def validate(data, where, kind="essay"):
             raise FrontMatterError(
                 f"{where}: layout {layout!r} is not one of {', '.join(LAYOUTS)}")
     for key in ("featured", "portrait", "portrait_alt", "banner", "banner_alt",
-                "banner_focus", "intro"):
+                "banner_focus", "emblem", "intro"):
         if key in data:
             raise FrontMatterError(
                 f"{where}: `{key}` is the landing page's and is legal only in "
