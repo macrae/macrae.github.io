@@ -200,7 +200,7 @@ def nav(current=None):
     return (f'<a class="sm-skip" href="#{MAIN_ID}">{words.get("chrome.skip")}</a>'
             f'<header class="sm-head"><div class="sm-head-inner">'
             f'<a class="sm-wordmark" href="{esc(spec.url_for("home"))}">'
-            f'{esc(spec.TITLE)}</a>'
+            f'{esc(words.get("chrome.home"))}</a>'
             f'<nav class="sm-nav" aria-label="Site">{"".join(items)}</nav>'
             f'</div></header>')
 

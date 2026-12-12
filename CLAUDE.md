@@ -276,6 +276,8 @@ Each of these cost something. The full record is in `notes/`.
   mask painted in `--sm-ink`, beside the opening words. It is decoration
   (`aria-hidden`); the `<h1>` is still his name as text, hidden from sight
   only. He chose it as the thing to use INSTEAD of a signature.
+- **The header link says "Home" on every page**, not his name (his word,
+  12 December 2026; `chrome.home` in `site.toml`).
 - **NO SIGNATURE, EVER.** One was on the landing page for a few hours on
   12 December 2026 and Sean had it removed as a security risk: a handwritten
   signature on a public page can be copied and used. The key, the styles and

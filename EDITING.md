@@ -94,7 +94,8 @@ portfolio *noun*
 - **The emblem** is your drawing, cut out of a photo and painted in the
   text colour (light or dark). It sits beside the words on a wide screen and
   above them on a phone. Your name stays the page's heading for screen
-  readers; the header shows it to everyone else.
+  readers. The header link says "Home" on every page (`home` under
+  `[chrome]` in `content/site.toml`).
 - **The banner and the emblem** live in `content/assets/landing/`. To change one:
 
   ```

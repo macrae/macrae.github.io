@@ -345,9 +345,11 @@ def test_the_emblem_is_decoration_and_his_name_is_still_the_heading(corpus):
             f'style="--sm-emblem:url(/assets/{STAND_IN});aspect-ratio:{w}/{h}"></span>') in html
     assert html.count("<h1") == 1
     assert f'<h1 class="sm-title sm-home-title sm-home-title-quiet">{spec.AUTHOR}</h1>' in html
-    # The header still prints the name for a sighted visitor.
+    # The header link says where it goes, on every page; it does not print
+    # his name (Sean, 12 December 2026).
     head = html.split('<header class="sm-head">', 1)[1].split("</header>", 1)[0]
-    assert f">{spec.TITLE}</a>" in head
+    assert f'<a class="sm-wordmark" href="{spec.url_for("home")}">Home</a>' in head
+    assert spec.AUTHOR not in head
     plain = render.render_home(_without(corpus, "emblem"))
     assert "sm-emblem" not in plain and "sm-home-title-quiet" not in plain
     assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in plain

@@ -55,4 +55,5 @@ noscript = "Each picture opens on its own."
 
 [chrome]
 skip = "Skip to content"
+home = "Home"
 
