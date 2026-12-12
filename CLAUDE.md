@@ -382,6 +382,14 @@ the site uses AI; set it to that piece's slug and every mark links there.
   the card faces, names and groups and nothing else from the private folder.
   Never copy photos, lore, character sheets or people prompts into this repo.
 
+- **`viewer: true` is the picture viewer** (`content/assets/viewer.js`,
+  `chrome.viewer`): a `<dialog>` over the page with close, previous and next,
+  for every picture link inside a `.sm-gallery`. It is not declared under
+  `scripts:` (that demands a static-figure fallback); the fallback is the
+  page, whose links open the pictures. Its markup is a `<template>` rendered
+  in Python so every label comes from `site.toml`; the script holds no words.
+  Tested by driving it in a browser (Playwright from mana-map's venv), not
+  only by the unit tests.
 - **A piece ships every file beside its `index.md`**; an essay ships only
   `fig/ js/ data/ media/`. Do not leave notes or drafts in a piece directory.
 - **A piece does NOT ship its pages' directories.** Each page (chapter) ships

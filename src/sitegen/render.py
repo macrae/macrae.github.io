@@ -219,13 +219,14 @@ def render_piece(corpus, entry, check_internal=None):
             + _body_html(entry, check_internal)
             + _tag_pills(entry)
             + _contents(corpus, entry)
-            + "</article>")
+            + "</article>"
+            + chrome.viewer(entry))
     return chrome.page(
         title=entry.title, body=body, description=summary,
         url=entry.url, current="work", kind="article",
         image=entry.meta.get("hero"), noindex=entry.meta.get("noindex", False),
         wide=PIECE_LAYOUTS[layout],
-        styles=entry.meta.get("styles", ()), scripts=entry.meta.get("scripts", ()))
+        styles=entry.meta.get("styles", ()), scripts=chrome.viewer_scripts(entry))
 
 
 def _contents(corpus, piece):
@@ -259,13 +260,14 @@ def render_piece_page(corpus, piece, page, neighbours, check_internal=None):
             + _noscript_fallback(page)
             + _body_html(page, check_internal)
             + f'<p class="sm-dateline sm-page-nav">{" &middot; ".join(nav)}</p>'
-            + "</article>")
+            + "</article>"
+            + chrome.viewer(page))
     return chrome.page(
         title=f"{page.title} — {piece.title}", body=body, description=summary,
         url=page.url, current="work", kind="article",
         image=page.meta.get("hero"), noindex=page.meta.get("noindex", False),
         wide=PIECE_LAYOUTS[layout],
-        styles=page.meta.get("styles", ()), scripts=page.meta.get("scripts", ()))
+        styles=page.meta.get("styles", ()), scripts=chrome.viewer_scripts(page))
 
 
 # ------------------------------------------------------------------ indexes

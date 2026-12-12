@@ -66,6 +66,11 @@ _TOKENS = """
   --sm-signature-width: clamp(11rem, 44vw, 16rem);
   --sm-signature: none;          /* the file; set on the element from home.md */
 
+  /* The picture viewer is dark in both schemes. */
+  --sm-viewer-room: #0d0c0b;
+  --sm-viewer-ink:  #ece7dc;
+  --sm-viewer-line: rgba(236, 231, 220, 0.22);
+
   --sm-measure: MEASURE;
   --sm-wide:    62rem;
   --sm-gallery: 108rem;
@@ -309,6 +314,60 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
 .sm-cards { grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
             margin: 1.2rem 0 2.5rem; }
 .sm-cards a { display: block; border-radius: 4.5%/3.2%; overflow: hidden; }
+
+/* THE PICTURE VIEWER (content/assets/viewer.js; `viewer: true`). One picture
+   over the page, as large as the window allows, with the controls where a
+   thumb reaches them: the bar is at the BOTTOM on every size of screen, the
+   close button top right. Dark in both schemes: it is a room for looking at
+   pictures, not a page. */
+html.sm-viewer-open { overflow: hidden; }
+dialog.sm-viewer {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+  width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  background: var(--sm-viewer-room); color: var(--sm-viewer-ink);
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  overscroll-behavior: contain;
+}
+dialog.sm-viewer:not([open]) { display: none; }
+dialog.sm-viewer::backdrop { background: var(--sm-viewer-room); }
+.sm-viewer-stage {
+  display: flex; align-items: center; justify-content: center; min-height: 0;
+  padding: 3.25rem 0.75rem 0.5rem;
+}
+.sm-viewer-img {
+  display: block; max-width: 100%; max-height: 100%; width: auto; height: auto;
+  object-fit: contain; border-radius: 0.9rem;
+}
+.sm-viewer-bar {
+  display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+  padding: 0.5rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+}
+.sm-viewer-caption {
+  margin: 0; min-width: 0; flex: 0 1 26rem; text-align: center;
+  font-family: var(--sm-sans); font-size: var(--sm-text-sm); line-height: 1.3;
+}
+.sm-viewer-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-viewer-count { display: block; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.sm-viewer button {
+  flex: none; width: 3rem; height: 3rem; border-radius: 50%;
+  border: 1px solid var(--sm-viewer-line); background: transparent; color: inherit;
+  font: 1.35rem/1 var(--sm-sans); cursor: pointer;
+  display: grid; place-items: center; touch-action: manipulation;
+}
+.sm-viewer button:hover { background: var(--sm-viewer-line); }
+.sm-viewer button:focus-visible { outline: 2px solid var(--sm-viewer-ink); outline-offset: 2px; }
+.sm-viewer-close {
+  position: absolute; top: calc(0.5rem + env(safe-area-inset-top)); right: 0.6rem;
+  width: 2.75rem !important; height: 2.75rem !important; font-size: 1.6rem !important;
+}
+/* Room to spare: the arrows move out beside the picture, where a mouse
+   expects them, and the caption stays beneath. */
+@media (min-width: 60rem) {
+  .sm-viewer-prev, .sm-viewer-next { position: absolute; top: 50%; transform: translateY(-50%); }
+  .sm-viewer-prev { left: 1.25rem; }
+  .sm-viewer-next { right: 1.25rem; }
+  .sm-viewer-stage { padding-inline: 5.5rem; }
+}
 .sm-cards img { display: block; width: 100%; height: auto; }
 @media (max-width: 30rem) {
   .sm-cards { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }

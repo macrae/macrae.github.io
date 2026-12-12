@@ -44,6 +44,15 @@ lede = "There is nothing at this address."
 all_work = "All work"
 home = "Home"
 
+# The picture viewer (a page with `viewer: true`): the labels of its buttons,
+# read aloud by a screen reader, and the line shown when scripts are off.
+[viewer]
+label = "Picture viewer"
+close = "Close"
+previous = "Previous picture"
+next = "Next picture"
+noscript = "Each picture opens on its own."
+
 [chrome]
 skip = "Skip to content"
 # The header's left-hand link ON THE LANDING PAGE when it carries the signature.

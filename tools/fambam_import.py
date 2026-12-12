@@ -1,4 +1,4 @@
-"""Fambam the First: the printed cards -> content/work/fambam/.
+"""Fambam, Hearth-Spark: the printed cards -> content/work/fambam/.
 
 HAND-RUN (`make fambam SRC=...`). Never part of `make site`: it needs Pillow
 and reads a private folder outside this repository.

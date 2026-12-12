@@ -35,7 +35,7 @@ piece to a list.
 
 ```yaml
 ---
-title: Fambam the First
+title: "Fambam, Hearth-Spark"
 slug: fambam                # must equal the folder name
 date: 2026-12-09
 updated: 2026-12-20         # optional; shows as "revised December 2026"
@@ -54,6 +54,11 @@ tags: [comics]              # essays only
 live. `archived` is kept in the repository and shown nowhere. To release a
 page, change `staged` to `published` (an essay also needs `summary`,
 `category` and `tags`).
+
+**`viewer: true`** on a piece or a chapter turns its picture grids into a
+viewer: click a picture and it opens large, with a close button and arrows to
+step through every picture on the page (arrow keys and swipes work too). The
+button labels are in `content/site.toml` under `[viewer]`.
 
 **`mark` and `disclosure`** are optional and shown nowhere while marks are
 off. One part still acts: `summary` listed in `disclosure` means a model

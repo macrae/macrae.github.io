@@ -9,7 +9,7 @@ disclosure: [summary, prose, images]
 mark: ai-assisted
 ---
 
-Fambam the First is a five-color "legends matter" deck. It wins by putting the family on the table one legend at a time, with each one cheaper and stronger for every other one already there.
+Fambam, Hearth-Spark is a five-color "legends matter" deck. It wins by putting the family on the table one legend at a time, with each one cheaper and stronger for every other one already there.
 
 If you don't play: Commander is the Magic format where a deck is 100 different cards, and one of them, the commander, is always available to cast.
 

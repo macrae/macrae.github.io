@@ -1,4 +1,4 @@
-"""Fambam the First: the card pages, and the money-versus-maths rule it found.
+"""Fambam, Hearth-Spark: the card pages, and the money-versus-maths rule it found.
 
 The piece is authored content like any other; what is tested here is what
 could go wrong silently: a card on the page with no file behind it, a file

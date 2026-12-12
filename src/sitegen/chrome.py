@@ -115,6 +115,47 @@ def head(*, title, description="", url="/", kind="website", image=None,
 
 MAIN_ID = "main"
 
+# THE PICTURE VIEWER. One shared script, asked for with `viewer: true` in a
+# piece's or a chapter's front matter. It is NOT declared under `scripts:`,
+# which is for a page's own interactive figure and demands a static picture
+# as its fallback; here the fallback is the page itself, whose links open the
+# pictures with the script off.
+VIEWER_SCRIPT = "viewer.js"
+
+
+def viewer_scripts(entry):
+    """The page's declared scripts, plus the viewer if it asked for one."""
+    scripts = list(entry.meta.get("scripts", ()))
+    if entry.meta.get("viewer"):
+        scripts.append({"src": "/assets/" + VIEWER_SCRIPT})
+    return scripts
+
+
+def viewer(entry):
+    """The viewer's markup, inert until the script clones it, and the line
+    for a visitor without scripts. EVERY WORD COMES FROM site.toml; the
+    script holds none."""
+    if not entry.meta.get("viewer"):
+        return ""
+    return (
+        '<template id="sm-viewer">'
+        f'<dialog class="sm-viewer" aria-label="{words.get("viewer.label")}">'
+        '<div class="sm-viewer-stage">'
+        '<img class="sm-viewer-img" alt="" decoding="async">'
+        '</div>'
+        '<div class="sm-viewer-bar">'
+        f'<button class="sm-viewer-prev" type="button" aria-label="{words.get("viewer.previous")}">'
+        '<span aria-hidden="true">&larr;</span></button>'
+        '<p class="sm-viewer-caption"><span class="sm-viewer-name"></span>'
+        '<span class="sm-viewer-count"></span></p>'
+        f'<button class="sm-viewer-next" type="button" aria-label="{words.get("viewer.next")}">'
+        '<span aria-hidden="true">&rarr;</span></button>'
+        '</div>'
+        f'<button class="sm-viewer-close" type="button" aria-label="{words.get("viewer.close")}">'
+        '<span aria-hidden="true">&times;</span></button>'
+        '</dialog></template>'
+        f'<noscript><p class="sm-meta">{words.get("viewer.noscript")}</p></noscript>')
+
 
 def mark(name, disclosure=()):
     """A provenance mark, as it is shown beside a title.

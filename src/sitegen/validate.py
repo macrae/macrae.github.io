@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import content, design, gallery, spec
+from . import chrome, content, design, gallery, spec
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -74,7 +74,7 @@ def check_tree(root, corpus, report):
         allowed[spec.path_for("series", slug=gallery.series_slug(key))] = set(gallery.SCRIPTS)
     for entry in corpus.every_page():
         page = str(Path(entry.output_path))
-        allowed[page] = {s["src"].split("/")[-1] for s in entry.meta.get("scripts", [])}
+        allowed[page] = {s["src"].split("/")[-1] for s in chrome.viewer_scripts(entry)}
         if entry.meta.get("scripts") and not entry.meta.get("fallback"):
             report.error(page, "declares scripts but no fallback")
 
