@@ -354,6 +354,28 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
             margin: 1.2rem 0 2.5rem; }
 .sm-cards a { display: block; border-radius: 4.5%/3.2%; overflow: hidden; }
 
+/* CARD PREVIEWS (content/assets/cardtip.js; `card_previews: true`). The card
+   beside the pointer, as on Mana Map: name, type line, picture. It never
+   takes the pointer, so it cannot get in the way of the link under it. */
+a[data-card] { text-decoration-style: dotted; }
+.sm-cardtip {
+  position: fixed; z-index: 50; pointer-events: none; width: 260px;
+  padding: 8px; border-radius: 10px; border: 1px solid var(--sm-rule);
+  background: var(--sm-paper); color: var(--sm-ink);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  opacity: 0; transition: opacity 0.12s;
+}
+.sm-cardtip.sm-on { opacity: 1; }
+.sm-cardtip-name { font-family: var(--sm-serif); font-size: 1.25rem; line-height: 1.1; padding: 1px 2px 2px; }
+.sm-cardtip-type { font-size: var(--sm-text-sm); color: var(--sm-ink-soft); padding: 0 2px;
+                   letter-spacing: var(--sm-track-label); text-transform: uppercase;
+                   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-cardtip img { display: block; width: 100%; aspect-ratio: 488 / 680; margin-top: 7px;
+                  border-radius: 4.4% / 3.2%; background: var(--sm-paper-sunk);
+                  opacity: 0; transition: opacity 0.15s; }
+.sm-cardtip img.sm-in { opacity: 1; }
+@media (hover: none) { .sm-cardtip { display: none; } }
+
 /* THE PICTURE VIEWER (content/assets/viewer.js; `viewer: true`). One picture
    over the page, as large as the window allows, with the controls where a
    thumb reaches them: the bar is at the BOTTOM on every size of screen, the

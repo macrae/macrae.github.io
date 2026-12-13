@@ -54,6 +54,9 @@ previous = "Previous picture"
 next = "Next picture"
 noscript = "Each picture opens on its own."
 
+[cardtip]
+noscript = "Each card's name opens it on Mana Map."
+
 [chrome]
 skip = "Skip to content"
 home = "Home"

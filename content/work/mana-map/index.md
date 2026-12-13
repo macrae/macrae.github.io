@@ -9,11 +9,12 @@ summary: "About 35,000 Magic: The Gathering cards on one map, placed by what the
 category: machine-learning
 tags: [latent-space]
 trail: Mana Map
+card_previews: true
 disclosure: [prose]
 mark: ai-assisted
 ---
 
-<a href="https://seanmacrae.com/manamap/?card=Harmonize">Harmonize</a> is a green card. Look it up on the map and its closest neighbour is Concentrate,
+<a href="https://seanmacrae.com/manamap/?card=Harmonize" data-card="cards/harmonize.webp" data-type="Sorcery">Harmonize</a> is a green card. Look it up on the map and its closest neighbour is <a href="https://seanmacrae.com/manamap/?card=Concentrate" data-card="cards/concentrate.webp" data-type="Sorcery">Concentrate</a>,
 which is blue, and nearly everything else nearby is blue too. Both cards say the same three
 words: draw three cards. So that's where the map put them.
 

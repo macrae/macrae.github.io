@@ -203,7 +203,7 @@ def render_piece(corpus, entry, check_internal=None):
             + _tag_pills(entry)
             + _onward(corpus, entry, entry)
             + "</article>"
-            + chrome.viewer(entry))
+            + chrome.viewer(entry) + chrome.cardtip(entry))
     return chrome.page(
         title=entry.title, body=body, description=summary,
         url=entry.url, current="work", kind="article",
@@ -272,7 +272,7 @@ def render_piece_page(corpus, piece, page, check_internal=None):
             + _body_html(page, check_internal)
             + _onward(corpus, piece, page)
             + "</article>"
-            + chrome.viewer(page))
+            + chrome.viewer(page) + chrome.cardtip(page))
     return chrome.page(
         title=f"{page.title} — {piece.title}", body=body, description=summary,
         url=page.url, current="work", kind="article",

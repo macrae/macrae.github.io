@@ -96,6 +96,9 @@ SCHEMA = {
     # The picture viewer over a page's galleries (chrome.VIEWER_SCRIPT). A
     # piece's or a chapter's; without the script the links open the pictures.
     "viewer":    ("bool", None),
+    # Card previews on hover (chrome.CARDTIP_SCRIPT), for links that carry
+    # `data-card`; without the script they are plain links.
+    "card_previews": ("bool", None),
 
     # the interactive opt-in. `fallback` is not optional in the presence of
     # `scripts`; that is checked in validate(), not here, because it is a

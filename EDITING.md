@@ -172,6 +172,18 @@ dark by themselves.
 Leave out `sm-cols-3` and the columns fit the width. A screenshot of a web
 page goes in `<figure class="sm-screenshot">`, which gives it a thin frame.
 
+**A Magic card's name that shows the card on hover**, as on Mana Map (the
+Mana Map piece does it for Harmonize and Concentrate). Put the card's
+picture beside the page (e.g. `cards/harmonize.webp`, Scryfall's `normal`
+image saved as webp), add `card_previews: true` to the front matter, and
+write the name as:
+
+```html
+<a href="https://seanmacrae.com/manamap/?card=Harmonize" data-card="cards/harmonize.webp" data-type="Sorcery">Harmonize</a>
+```
+
+The link opens the card on the map either way; the hover is extra.
+
 **Fambam's cards.** The grids between the `<!-- cards:… -->` markers are
 written by `make fambam SRC=<the private folder>`. Edit the headings and
 sentences around them freely; leave the markers.

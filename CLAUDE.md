@@ -370,6 +370,13 @@ the site uses AI; set it to that piece's slug and every mark links there.
   a summary** (mark and disclosure too, when marks are on). `layout: prose | wide | full`. Raw HTML passes through markdown.
 - **Journal is not built.** It joins the nav with its first post, not before.
 
+- **`card_previews: true` is the hover card** (`content/assets/cardtip.js`,
+  `chrome.CARDTIP_SCRIPT`): a link with `data-card="cards/<x>.webp"` and
+  `data-type` shows the card beside the pointer, as Mana Map's `#tip` does.
+  The picture is a local file (the site makes no outside requests), the
+  name is the link's text, and the link still goes to
+  `spec.MANAMAP_URL?card=…` without the script. Tests: `tests/test_cardtip.py`.
+
 ### Reworking an old essay
 
 Every published essay and the ComicsNet chapters were reworked on

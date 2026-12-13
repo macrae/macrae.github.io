@@ -121,13 +121,19 @@ MAIN_ID = "main"
 # as its fallback; here the fallback is the page itself, whose links open the
 # pictures with the script off.
 VIEWER_SCRIPT = "viewer.js"
+# CARD PREVIEWS, the same way: `card_previews: true` adds one shared script
+# that shows a card's picture beside a link carrying `data-card`, as Mana Map
+# does on hover. Without it the link still opens the card on the map.
+CARDTIP_SCRIPT = "cardtip.js"
 
 
 def viewer_scripts(entry):
-    """The page's declared scripts, plus the viewer if it asked for one."""
+    """The page's declared scripts, plus the shared ones it asked for."""
     scripts = list(entry.meta.get("scripts", ()))
     if entry.meta.get("viewer"):
         scripts.append({"src": "/assets/" + VIEWER_SCRIPT})
+    if entry.meta.get("card_previews"):
+        scripts.append({"src": "/assets/" + CARDTIP_SCRIPT})
     return scripts
 
 
@@ -157,6 +163,14 @@ def viewer(entry):
         '<span aria-hidden="true">&times;</span></button>'
         '</dialog></template>'
         f'<noscript><p class="sm-meta">{words.get("viewer.noscript")}</p></noscript>')
+
+
+def cardtip(entry):
+    """Card previews need no markup of their own (the script builds the
+    panel from the links), only the line for a visitor without scripts."""
+    if not entry.meta.get("card_previews"):
+        return ""
+    return f'<noscript><p class="sm-meta">{words.get("cardtip.noscript")}</p></noscript>'
 
 
 def mark(name, disclosure=()):
