@@ -24,7 +24,7 @@ all = "all pieces"
 # A piece with `trail:` (Fambam): the link at the foot of each of its pages.
 [pieces]
 trail = "Pages of this piece"
-next = "Next: {title} →"
+next = "Next: {label} →"
 back = "Back to {label} →"
 
 [reading]

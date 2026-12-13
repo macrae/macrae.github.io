@@ -243,8 +243,10 @@ def _onward(corpus, piece, here):
         return ""
     n = [entry for entry, _ in stops].index(here)
     if n + 1 < len(stops):
-        nxt = stops[n + 1][0]
-        text, url = words.get("pieces.next", title=esc(nxt.title)), nxt.url
+        # The name the next page goes by in the trail, not its title: a
+        # chapter may share the piece's title ("Next: ComicsNet" on ComicsNet).
+        nxt, label = stops[n + 1]
+        text, url = words.get("pieces.next", label=esc(label)), nxt.url
     else:
         label = stops[0][1]
         # "The cards" reads "back to the cards"; a name ("Mana Map") keeps its

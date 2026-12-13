@@ -354,7 +354,8 @@ the site uses AI; set it to that piece's slug and every mark links there.
   date naming the piece and its released pages, and one link onward at the
   foot; the contents list and previous/next links are gone from the
   renderer. The value is the page's name in that line; a chapter may set a
-  shorter one than its title. "Back to …" keeps a name's capital.
+  shorter one than its title, and the foot's "Next:" link uses that name too.
+  "Back to …" keeps a name's capital.
 - **A piece ships every file beside its `index.md`**; an essay ships only
   `fig/ js/ data/ media/`. Do not leave notes or drafts in a piece directory.
 - **A piece does NOT ship its pages' directories.** Each page (chapter) ships

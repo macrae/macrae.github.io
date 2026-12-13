@@ -382,8 +382,9 @@ def test_a_trail_replaces_the_contents_and_offers_one_way_on(shelf):
     for html in (book, zeta, last):
         assert "sm-contents" not in html
         assert foot(html).count("<a ") == 1
-    assert 'href="/pieces/book/zeta/">Next: ' in foot(book)
-    assert 'href="/pieces/book/alpha/">Next: ' in foot(zeta)
+    # The next page by its trail name: alpha's is "Last", not its title.
+    assert f'href="/pieces/book/zeta/">Next: {title} →' in foot(book)
+    assert 'href="/pieces/book/alpha/">Next: Last →' in foot(zeta)
     assert 'href="/pieces/book/">Back to the shelf' in foot(last)
 
 
