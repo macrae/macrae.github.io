@@ -222,7 +222,10 @@ def _load_dir(base, kind, include_unpublished, parent="", only=None):
 
         entry = Entry(slug=meta["slug"], kind=kind, meta=meta, body=body,
                       directory=directory, parent=parent)
-        if entry.published or include_unpublished:
+        # The preview adds STAGED work, never archived: archived is "kept in
+        # the repository and shown nowhere", and a preview that showed it put
+        # retired essays back in "Read next" and on the landing page.
+        if entry.published or (include_unpublished and entry.meta["status"] == "staged"):
             entries.append(entry)
     return entries
 

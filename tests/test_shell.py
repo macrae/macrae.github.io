@@ -18,7 +18,13 @@ def tree(corpus):
     shutil.rmtree(root)
 
 
-def test_every_page_carries_the_icon_the_scheme_and_a_share_image(tree):
+def _planned_pages(corpus):
+    """How many HTML pages the build plans: the count each loop must reach,
+    computed rather than a floor that depends on how much is published."""
+    return sum(1 for p in build.plan(corpus) if p.endswith(".html"))
+
+
+def test_every_page_carries_the_icon_the_scheme_and_a_share_image(tree, corpus):
     """None of these existed: no favicon, no theme-color, no color-scheme, and
     og:image only on essays with a hero -- so the home page shared as a
     blank card and a dark-mode reader got light scrollbars."""
@@ -33,7 +39,7 @@ def test_every_page_carries_the_icon_the_scheme_and_a_share_image(tree):
         assert head.count('<meta name="theme-color"') == 2, rel
         assert 'property="og:image"' in head, f"{rel}: no og:image at all"
         checked += 1
-    assert checked >= 30
+    assert checked == _planned_pages(corpus) >= 10
     for asset in (chrome.FAVICON_SVG, chrome.TOUCH_ICON, chrome.DEFAULT_SHARE_IMAGE):
         assert (tree / asset.lstrip("/")).exists(), f"{asset} not in the tree"
 
@@ -47,7 +53,7 @@ def test_theme_colors_are_the_paper_tokens():
     assert f"--sm-paper:      {chrome.THEME_COLOR_DARK};" in css
 
 
-def test_every_page_starts_with_a_skip_link_to_main(tree):
+def test_every_page_starts_with_a_skip_link_to_main(tree, corpus):
     checked = 0
     for page in tree.rglob("*.html"):
         html = page.read_text(encoding="utf-8")
@@ -57,7 +63,7 @@ def test_every_page_starts_with_a_skip_link_to_main(tree):
         assert f'<main class="sm-' in body and f' id="{chrome.MAIN_ID}">' in body, page
         assert '<nav class="sm-nav" aria-label="Site">' in body, page
         checked += 1
-    assert checked >= 30
+    assert checked == _planned_pages(corpus) >= 10
 
 
 def test_the_sitemap_lists_nothing_under_the_gallery(tree):

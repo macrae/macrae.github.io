@@ -33,6 +33,10 @@ from . import _imgsize, spec
 # a non-space, the closing one follows a non-space and is NOT followed by a
 # digit. Without it "$95 in art and $271 in printing" was set as an equation.
 MATH_RE = re.compile(r"(?<!\\)\$(?!\s)([^$\n]+?)(?<![\\\s])\$(?!\d)")
+# A DISPLAYED equation: a paragraph that is nothing but `$$...$$`. Set on its
+# own line, centred, at full size. Nothing in the corpus used `$$` before
+# this, so no existing page changes.
+DISPLAY_RE = re.compile(r"<p>\$\$([^$]+?)\$\$</p>")
 
 
 class MarkdownError(ValueError):
@@ -43,7 +47,7 @@ def esc(text):
     return _html.escape(str(text), quote=True)
 
 
-def latex_to_mathml(latex, where="<unknown>"):
+def latex_to_mathml(latex, where="<unknown>", display="inline"):
     """One inline formula -> MathML. Never silently degrades.
 
     QuickLaTeX left stray `$$` inside some alt attributes and at least one
@@ -53,11 +57,14 @@ def latex_to_mathml(latex, where="<unknown>"):
     noticing.
     """
     import latex2mathml.converter as converter
-    cleaned = latex.replace("$$", "").strip()
+    # The formula is cut from RENDERED HTML, where markdown-it has already
+    # escaped `<`, `>` and `&`. Unescaped here, or "r < 1" is set as the
+    # letters "& l t ;".
+    cleaned = _html.unescape(latex).replace("$$", "").strip()
     if not cleaned:
         raise MarkdownError(f"{where}: empty formula")
     try:
-        return converter.convert(cleaned)
+        return converter.convert(cleaned, display=display)
     except Exception as exc:
         raise MarkdownError(
             f"{where}: cannot convert LaTeX to MathML: {latex!r}\n  {exc}") from exc
@@ -196,11 +203,16 @@ class Renderer:
                 out.append(part)
                 continue
 
+            def shown(m):
+                self.math_count += 1
+                mathml = latex_to_mathml(m.group(1), self.where, display="block")
+                return f'<div class="sm-math-display">{mathml}</div>'
+
             def sub(m):
                 self.math_count += 1
                 mathml = latex_to_mathml(m.group(1), self.where)
                 return f'<span class="sm-math">{mathml}</span>'
-            out.append(MATH_RE.sub(sub, part))
+            out.append(MATH_RE.sub(sub, DISPLAY_RE.sub(shown, part)))
         return "".join(out)
 
     # ----------------------------------------------------------------- entry

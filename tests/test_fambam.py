@@ -131,3 +131,21 @@ def test_the_page_captions_every_re_dressed_card_and_no_custom_one():
         assert block(group).count("<figure>") >= 1 and "<figcaption>" not in block(group), group
     links = re.findall(r'<figcaption><a class="sm-external" href="([^"]+)"', text)
     assert len(links) >= 60 and all(l.startswith(spec.MANAMAP_URL + "?card=") for l in links)
+
+
+def test_an_equation_alone_in_a_paragraph_is_displayed():
+    """`$$...$$` as a whole paragraph is set on its own line, as block MathML;
+    `$...$` inside a sentence stays inline. Two different things."""
+    html, count = markdown.render("Area:\n\n$$A = \\frac{2\\sqrt{3}}{5} s^2$$\n\nwhere $s$ is a side.")
+    assert count == 2
+    assert html.count('<div class="sm-math-display"><math') == 1
+    assert 'display="block"' in html and html.count('class="sm-math"') == 1
+    assert "$$" not in html
+
+
+def test_a_less_than_sign_in_an_equation_is_a_less_than_sign():
+    """The formula is cut from rendered HTML, so `<` arrives as `&lt;`; it
+    was set as the four letters "& l t ;" until it was unescaped."""
+    html, _ = markdown.render("for $-1 < r < 1$ and $a > b$")
+    assert "<mi>l</mi><mi>t</mi>" not in html and "<mi>g</mi><mi>t</mi>" not in html
+    assert html.count("<mo>&#x0003C;</mo>") == 2 and "<mo>&#x0003E;</mo>" in html

@@ -171,7 +171,7 @@ def write(pages, root=PUBLISH, prune=True):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Build the site into docs/.")
     ap.add_argument("--include-unpublished", action="store_true",
-                    help="preview staged and archived entries too (never for deploy)")
+                    help="preview staged entries too, never archived ones (never for deploy)")
     ap.add_argument("--out", default=None, help="write somewhere other than docs/")
     ap.add_argument("--no-prune", action="store_true")
     args = ap.parse_args(argv)

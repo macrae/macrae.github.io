@@ -118,7 +118,6 @@ def test_an_authored_page_cannot_be_marked_ai_generated():
 def test_an_essay_holding_midjourney_downloads_declares_images(corpus):
     """Midjourney names a download `<user>_<prompt>_<uuid>`, so the filename
     is evidence on its own, which is how `forecazol` was found."""
-    entries = {e.slug: e for e in corpus.essays}
     checked = 0
     for d in sorted(POSTS.iterdir()):
         if not d.is_dir():
@@ -127,9 +126,10 @@ def test_an_essay_holding_midjourney_downloads_declares_images(corpus):
                    for sub in ("media", "fig") if (d / sub).is_dir()
                    for f in (d / sub).iterdir()):
             continue
-        entry = entries.get(d.name)
-        assert entry is not None, d.name
-        assert "images" in entry.meta.get("disclosure", []), (
+        # Read from the file, not the corpus: an ARCHIVED essay is in no
+        # corpus, and its declaration must still be true.
+        meta, _ = frontmatter.load(d / "index.md")
+        assert "images" in meta.get("disclosure", []), (
             f"{d.name} holds Midjourney downloads but does not declare `images`")
         checked += 1
     assert checked >= 1, "no essay with Midjourney filenames was found"

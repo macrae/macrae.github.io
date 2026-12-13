@@ -465,3 +465,17 @@ def test_every_published_piece_carries_its_head():
             assert piece.meta.get("trail"), piece.slug
         checked += 1
     assert checked == len(corpus.pieces) >= 1
+
+
+def test_archived_is_shown_nowhere_not_even_in_the_preview(tmp_path, monkeypatch):
+    """`archived` means kept in the repository and shown nowhere. The preview
+    adds staged work only: it once showed archived essays in "Read next"."""
+    work = _book(tmp_path)
+    page = work / "book" / "middle" / "index.md"
+    page.write_text(page.read_text().replace("status: staged", "status: archived"),
+                    encoding="utf-8")
+    monkeypatch.setattr(content, "WORK", work)
+    monkeypatch.setattr(content, "POSTS", tmp_path / "none")
+    monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "none")
+    preview = content.load(include_unpublished=True)
+    assert [p.slug for p in preview.pages_of(preview.find("book"))] == ["zeta", "alpha"]

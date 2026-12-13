@@ -287,11 +287,18 @@ _PROSE = """
 
 /* Inline mathematics recovered from QuickLaTeX alt text. */
 .sm-math { font-family: var(--sm-serif); font-style: italic; white-space: nowrap; }
+/* A displayed equation (`$$...$$` alone in a paragraph): its own line,
+   centred, scrolling sideways on a phone rather than overflowing. */
+.sm-math-display { margin: 1.1em 0; overflow-x: auto; overflow-y: hidden; text-align: center; }
+.sm-math-display math { font-size: 1.12em; }
 """
 
 _FIGURES = """
 figure { margin: 2.5rem 0; }
 figure img, figure video { display: block; width: 100%; border-radius: 2px; }
+/* A figure that should not fill the measure: a diagram meant to be taken in at once. */
+.sm-figure-narrow img { max-width: 26rem; margin: 0 auto; }
+.sm-figure-narrow figcaption { text-align: center; }
 figcaption {
   font-family: var(--sm-sans); font-size: var(--sm-text-sm); line-height: 1.45;
   color: var(--sm-ink-faint); margin-top: 0.6rem;
@@ -325,6 +332,17 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
 .sm-diagram .sm-d-line { stroke: var(--sm-ink-faint); fill: none; }
 .sm-diagram .sm-d-tip { fill: var(--sm-ink-faint); }
 .sm-diagram .sm-d-hidden { fill: none; stroke: var(--sm-ink-faint); stroke-dasharray: 4 3; }
+/* Geometry: an outline in ink, a shape filled faintly, what a step adds in
+   the accent, a construction line dashed in the accent. */
+.sm-diagram .sm-d-shape { fill: none; stroke: var(--sm-ink); stroke-width: 1.6; stroke-linejoin: round; }
+.sm-diagram .sm-d-fill { fill: var(--sm-paper-sunk); stroke: var(--sm-ink); stroke-width: 1.4; stroke-linejoin: round; }
+.sm-diagram .sm-d-new { fill: var(--sm-accent); stroke: var(--sm-accent); stroke-width: 1; stroke-linejoin: round; }
+.sm-diagram .sm-d-cut { stroke: var(--sm-accent); stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+.sm-diagram .sm-d-math { font-family: var(--sm-serif); font-style: italic; }
+.sm-diagram .sm-d-label { fill: var(--sm-ink-soft); }
+.sm-gallery.sm-diagrams { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sm-diagrams figure { margin: 0; }
+.sm-diagrams figcaption { text-align: center; }
 
 /* A gallery is a GROUP. Markdown cannot say "these four images are one
    thing", which is why the converter keeps galleries as raw HTML. */

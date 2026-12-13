@@ -95,7 +95,7 @@ make site             # content/ -> docs/     <-- THE GATE TARGET
 make validate         # check the rendered tree
 make test             # the suite
 make check            # site + validate + test. Run before pushing.
-make preview          # EVERYTHING incl. staged, to preview/. Never deployed.
+make preview          # incl. staged (never archived), to preview/. Never deployed.
 make serve            # serve docs/ with a plain file server
 make dev              # serve docs/ through the real Worker (wrangler dev)
 

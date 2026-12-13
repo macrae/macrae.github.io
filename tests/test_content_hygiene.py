@@ -90,7 +90,10 @@ def test_every_video_has_a_poster(tree, corpus):
             assert m, f"{slug}: {tag[:80]} has no poster"
             assert (page.parent / m.group(1)).exists(), f"{slug}: poster {m.group(1)} missing"
             checked += 1
-    assert checked >= 1
+    # Koch's Snowflake was the only page with video until its six clips became
+    # one looping GIF (12 December 2026). Say so rather than pass on nothing.
+    if not checked:
+        pytest.skip("no published essay has a <video>")
 
 
 def test_the_tags_index_exists_and_links_every_tag(tree, corpus):
