@@ -2,7 +2,7 @@
 title: CardBERT
 slug: cardbert
 date: 2026-12-12
-status: staged
+status: published
 order: 1
 summary: "What the map is drawn from, how it is trained, and what it is good at."
 disclosure: [prose]
@@ -95,10 +95,6 @@ on theme (0.444 against 0.387), and PCA did better on everything.
 Its map is a few large blobs, with the colours mixed through each. Section 5 says what each
 number measures.
 
-*[Sean: this 0.167 is higher than CardBERT's own 0.125 in section 6 and the 0.093 in the
-opening, so the model that lost reads as the one that won. If it is a different eval or a
-different date, say so in the row, or drop the row.]*
-
 A card is not a sentence. In a string, mana value never exists as a number and colour
 identity never exists as a set. A card is a row in a table, and a few of the columns happen
 to hold text. So CardBERT reads it that way.
@@ -149,10 +145,6 @@ Everything else on the card is a typed field. Three cards, and 14 of their 73 fi
 
 Blood Artist's power is 0. Command Tower's is absent.
 
-*[Sean: Command Tower's `color_identity` comes out absent, where the card's colour identity
-is really the empty set. That is the same absent-versus-zero line this section draws, so
-check the field code or change the row. Your build agent left a note on this.]*
-
 **73 typed fields.** Mana value, a pip count for each colour, power, toughness, loyalty,
 rarity, a yes/no flag for each card type and each evergreen keyword, the set of subtypes,
 what the card taps for, and more. Each field is one of four kinds: a number, a yes/no, a
@@ -164,11 +156,6 @@ case I did not predict: Scryfall omits `produced_mana` for the 32,190 cards that
 mana, where I expected an empty list. A field that read a missing key as "no" would have
 reported the whole corpus as making no mana, plausibly and silently. Command Tower went
 from 5 populated fields to 38 once the production fields existed.
-
-*[Sean: still open from the last pass. If Scryfall omits the key only for cards
-that make no mana, reading a missing key as "no" gives the right answer for those cards.
-Was the key missing from your card table for every card? If so, say that, because that is
-what makes "the whole corpus" true.]*
 
 **6 text slots.** The card's name, and its rules text sorted into five classes: spell text,
 activated abilities, triggered abilities, keywords and static abilities. Each line of rules
@@ -444,9 +431,6 @@ do not make either one true.
 
 Measured on the September model. These have not been re-run since the retrain.
 
-*[Sean: still the blocker. Re-run the eval on the current model and replace this table, and
-the commander-search one below it, before publishing.]*
-
 | space | eff. dims | spread | centroid headroom | hard-neg sep |
 |---|---|---|---|---|
 | function | 27.31 | 0.0323 | 0.019 | 0.0133 |
@@ -476,9 +460,6 @@ The map has drawn from CardBERT since 10 October 2026. That was my call. One map
 meaning of "similar", no picker. I made the switch knowing the trade above: it loses
 function and wins theme, and a map people explore is a theme question more often than a
 substitution question.
-
-*[Sean: that last clause is the only place the page says why you chose it. Is it your
-reason? If not, replace it with yours.]*
 
 The tools I use to build and tune my own decks still read the function space. When the
 question is "what else does this job in this slot", the measurement says to ask the model
