@@ -13,16 +13,12 @@ disclosure: [prose]
 mark: ai-assisted
 ---
 
-Harmonize is a green card. Look it up on the map and its closest neighbour is Concentrate,
+<a href="https://seanmacrae.com/manamap/?card=Harmonize">Harmonize</a> is a green card. Look it up on the map and its closest neighbour is Concentrate,
 which is blue, and nearly everything else nearby is blue too. Both cards say the same three
 words: draw three cards. So that's where the map put them.
 
-I built Mana Map to find things like that. Each star is a card, and the brighter the star,
+I built <a href="https://seanmacrae.com/manamap/">Mana Map</a> to find things like that. Each star is a card, and the brighter the star,
 the more the card gets played.
-
-<a class="sm-depart-card" href="https://seanmacrae.com/manamap/" rel="noopener">
-<strong>Open the card map &#8599;</strong>
-</a>
 
 It's the tool I wanted for my own Commander decks. When I'm brewing I keep asking the same
 questions: what else does what this card does, is there a better version, and what does it
