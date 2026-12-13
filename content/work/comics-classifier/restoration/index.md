@@ -19,7 +19,7 @@ I trained a network to remove the barcode from a comic book cover and fill in th
 
 ## Why the detour
 
-In [the last chapter](/work/comics-classifier/classification/), I discovered that the classifier’s precision was spurious. It wasn’t using the drawing to classify characters, things like Superman’s “S” or Aquaman’s trident. It was keying off the series title, the publisher logo, and the price and on-sale-date inset.
+In [the last chapter](/pieces/comics-classifier/classification/), I discovered that the classifier’s precision was spurious. It wasn’t using the drawing to classify characters, things like Superman’s “S” or Aquaman’s trident. It was keying off the series title, the publisher logo, and the price and on-sale-date inset.
 
 ![](media/Screen-Shot-2020-05-13-at-9.50.14-PM-2.webp)
 

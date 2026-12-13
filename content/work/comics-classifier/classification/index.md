@@ -24,7 +24,7 @@ To hone my understanding of deep learning, and because I think it would be aweso
 
 As always, before I get to do any fun data science, I have to procure a dataset that can support the task. For a new task, like reasoning about comic books, that can be a real grind.
 
-I spent a couple of months developing (but mostly debugging) a web-scraper to pull covers and metadata from [The Grand Comics Database](https://www.comics.org/). Eventually I had a battle-hardened Python script that could traverse the site and pull down thousands of issues with the push of a button. The scraper has [its own chapter](/work/comics-classifier/scraping/).
+I spent a couple of months developing (but mostly debugging) a web-scraper to pull covers and metadata from [The Grand Comics Database](https://www.comics.org/). Eventually I had a battle-hardened Python script that could traverse the site and pull down thousands of issues with the push of a button. The scraper has [its own chapter](/pieces/comics-classifier/scraping/).
 
 ## Meanwhile, back at the Hall of Justice…
 
@@ -192,5 +192,5 @@ Multi-label character classification on comic book covers with a ResNet34 did no
 
 Next steps:
 
-1. Investigate approaches to control for non-drawn entities on comic book covers. That is [the next chapter](/work/comics-classifier/restoration/).
+1. Investigate approaches to control for non-drawn entities on comic book covers. That is [the next chapter](/pieces/comics-classifier/restoration/).
 2. Reconfigure the training dataset to be more balanced.

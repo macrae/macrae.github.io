@@ -105,7 +105,7 @@ def test_the_gallery_is_gone_from_the_site(site):
 def test_work_lists_every_released_entry(released, site):
     """S5: Work lists every released piece. Completeness against the corpus,
     not a floor -- the count changes every time something is released."""
-    html = site["work/index.html"].decode("utf-8")
+    html = site["pieces/index.html"].decode("utf-8")
     checked = 0
     for entry in released.all_entries:
         assert f'<a href="{entry.url}">' in html, f"{entry.slug} is not on Work"
@@ -114,7 +114,7 @@ def test_work_lists_every_released_entry(released, site):
 
 
 def test_work_never_lists_staged_work(corpus, released, site):
-    html = site["work/index.html"].decode("utf-8")
+    html = site["pieces/index.html"].decode("utf-8")
     for entry in corpus.all_entries:
         if not entry.published:
             assert f'href="{entry.url}"' not in html, f"{entry.slug} leaked"
@@ -122,7 +122,7 @@ def test_work_never_lists_staged_work(corpus, released, site):
 
 def test_work_says_nothing_about_what_is_finished(site):
     """P6: finished and unfinished pieces sit side by side with no label."""
-    html = site["work/index.html"].decode("utf-8").lower()
+    html = site["pieces/index.html"].decode("utf-8").lower()
     main = html.split("<main")[1].split("</main>")[0]
     for word in ("in progress", "work in progress", "finished", "draft", "status"):
         assert word not in main, f"Work labels something {word!r}"

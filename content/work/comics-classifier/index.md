@@ -19,19 +19,19 @@ here as four chapters.
 the Grand Comics Database with a deliberately scrappy tool: JSONL over JSON,
 an append-only log, and an argument for why data-collection code does not
 deserve to be a proper package.
-[Web Scraping by a Data Scientist](/work/comics-classifier/scraping/).
+[Web Scraping by a Data Scientist](/pieces/comics-classifier/scraping/).
 
 **The classifier.** A multi-label network, trained with fast.ai, that says
 which characters are drawn on a cover. It looked accurate. It was reading the
 logos and the barcodes.
-[Comic Book Character Classification](/work/comics-classifier/classification/).
+[Comic Book Character Classification](/pieces/comics-classifier/classification/).
 
 **The restoration.** A second network that removes the barcode from a cover
 and restores the drawing underneath. Logos and titles are still there; taking
 them off, and retraining the classifier on the result, was the next step and
 was not done.
-[Restoration of Original Drawings from Comic Book Covers](/work/comics-classifier/restoration/).
+[Restoration of Original Drawings from Comic Book Covers](/pieces/comics-classifier/restoration/).
 
-Why do it at all is the first chapter: [ComicsNet](/work/comics-classifier/motivation/), on the fast.ai
+Why do it at all is the first chapter: [ComicsNet](/pieces/comics-classifier/motivation/), on the fast.ai
 course, the Oxford pets benchmark, and machine creativity as a reason to build
 something.

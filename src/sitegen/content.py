@@ -197,7 +197,7 @@ def _load_dir(base, kind, include_unpublished, parent="", only=None):
                 f"{index}: slug is {meta['slug']!r} but the directory is "
                 f"{directory.name!r}. The directory name is the URL; they must agree.")
         # Essays only: they live at the top level. A piece lives under
-        # /work/, where nothing generated competes for its name.
+        # /pieces/, where nothing generated competes for its name.
         if kind == "essay" and meta["slug"] in spec.RESERVED_SLUGS:
             raise ContentError(
                 f"{index}: slug {meta['slug']!r} is reserved. "

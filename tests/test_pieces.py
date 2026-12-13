@@ -169,19 +169,19 @@ def test_an_essay_still_ships_only_its_asset_directories(tmp_path):
 
 def test_the_files_land_beside_the_page_in_the_built_site(tmp_path, released):
     """Through the real plan, so the path the browser asks for is the one
-    asserted: a script at /work/<slug>/map.js."""
+    asserted: a script at /pieces/<slug>/map.js."""
     piece = _piece(tmp_path)
     want = _populate(piece.directory)
     corpus = dataclasses.replace(
         released, pieces=released.pieces + (piece,),
         all_entries=released.all_entries + (piece,))
     pages = build.plan(corpus)
-    assert "work/a-piece/index.html" in pages
+    assert "pieces/a-piece/index.html" in pages
     for rel in want:
-        assert f"work/a-piece/{rel}" in pages, f"{rel} did not ship"
-    assert "work/a-piece/index.md" not in pages
+        assert f"pieces/a-piece/{rel}" in pages, f"{rel} did not ship"
+    assert "pieces/a-piece/index.md" not in pages
     assert not any(".DS_Store" in p or ".cache" in p for p in pages)
-    assert b'<a href="/work/a-piece/">' in pages["work/index.html"]
+    assert b'<a href="/pieces/a-piece/">' in pages["pieces/index.html"]
 
 
 # ------------------------------------------------- pages of a piece (chapters)
@@ -231,7 +231,7 @@ def test_a_piece_is_released_in_part(shelf):
         == ["zeta", "middle", "alpha"]
     for page in released.pages_of(book):
         assert page.kind == "piece_page" and page.parent == "book"
-        assert page.url == f"/work/book/{page.slug}/"
+        assert page.url == f"/pieces/book/{page.slug}/"
     # Pages are reached through their piece. They are not on Work beside it.
     assert [e.slug for e in released.all_entries] == ["book"]
 
@@ -241,11 +241,11 @@ def test_a_staged_pages_files_do_not_ship(shelf):
     care it would sweep up an unreleased chapter's pictures and put them on
     the server for anyone who guessed the path."""
     pages = build.plan(content.load())
-    assert "work/book/index.html" in pages
-    assert "work/book/cover.webp" in pages
-    assert "work/book/zeta/index.html" in pages
-    assert "work/book/zeta/media/zeta.webp" in pages
-    assert "work/book/alpha/media/alpha.webp" in pages
+    assert "pieces/book/index.html" in pages
+    assert "pieces/book/cover.webp" in pages
+    assert "pieces/book/zeta/index.html" in pages
+    assert "pieces/book/zeta/media/zeta.webp" in pages
+    assert "pieces/book/alpha/media/alpha.webp" in pages
     leaked = sorted(p for p in pages if "middle" in p)
     assert not leaked, f"a staged page reached the built site: {leaked}"
     assert not any(p.endswith("index.md") for p in pages)
@@ -253,26 +253,26 @@ def test_a_staged_pages_files_do_not_ship(shelf):
     # ...and it is all there in the preview, which is what staging is for.
     preview = build.plan(content.load(include_unpublished=True),
                          include_unpublished=True)
-    assert "work/book/middle/index.html" in preview
-    assert "work/book/middle/media/middle.webp" in preview
+    assert "pieces/book/middle/index.html" in preview
+    assert "pieces/book/middle/media/middle.webp" in preview
 
 
 @pytest.mark.needs_marks
 def test_the_piece_lists_its_released_pages_and_each_page_finds_its_way(shelf):
     pages = build.plan(content.load())
-    book = pages["work/book/index.html"].decode("utf-8")
+    book = pages["pieces/book/index.html"].decode("utf-8")
     contents = book.split('<ol class="sm-contents">')[1].split("</ol>")[0]
-    assert contents.index("/work/book/zeta/") < contents.index("/work/book/alpha/")
+    assert contents.index("/pieces/book/zeta/") < contents.index("/pieces/book/alpha/")
     assert "middle" not in book
 
-    zeta = pages["work/book/zeta/index.html"].decode("utf-8")
+    zeta = pages["pieces/book/zeta/index.html"].decode("utf-8")
     nav = zeta.split("sm-page-nav")[1].split("</p>")[0]
     # Next is alpha: the staged page between them is skipped, not linked.
-    assert 'href="/work/book/alpha/"' in nav and "middle" not in nav
-    assert 'href="/work/book/"' in nav, "no way back up to the piece"
+    assert 'href="/pieces/book/alpha/"' in nav and "middle" not in nav
+    assert 'href="/pieces/book/"' in nav, "no way back up to the piece"
     assert "&larr;" not in nav, "the first page has a previous link"
-    alpha = pages["work/book/alpha/index.html"].decode("utf-8")
-    assert 'href="/work/book/zeta/"' in alpha.split("sm-page-nav")[1]
+    alpha = pages["pieces/book/alpha/index.html"].decode("utf-8")
+    assert 'href="/pieces/book/zeta/"' in alpha.split("sm-page-nav")[1]
 
     # Its own title, its own mark, with the title.
     assert '<h1 class="sm-title">Chapter zeta</h1><p class="sm-dateline">' in zeta
@@ -288,9 +288,9 @@ def test_a_piece_with_no_released_pages_shows_no_list(tmp_path, monkeypatch):
     monkeypatch.setattr(content, "POSTS", tmp_path / "none")
     monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "none")
     pages = build.plan(content.load())
-    assert "sm-contents" not in pages["work/book/index.html"].decode("utf-8")
-    assert sorted(p for p in pages if p.startswith("work/book/")) == [
-        "work/book/cover.webp", "work/book/index.html"]
+    assert "sm-contents" not in pages["pieces/book/index.html"].decode("utf-8")
+    assert sorted(p for p in pages if p.startswith("pieces/book/")) == [
+        "pieces/book/cover.webp", "pieces/book/index.html"]
 
 
 def test_the_pages_of_a_staged_piece_stay_staged(tmp_path, monkeypatch):
@@ -301,13 +301,13 @@ def test_the_pages_of_a_staged_piece_stay_staged(tmp_path, monkeypatch):
     monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "none")
     released = content.load()
     assert released.pieces == () and released.subpages == {}
-    assert not any(p.startswith("work/book") for p in build.plan(released))
+    assert not any(p.startswith("pieces/book") for p in build.plan(released))
 
 
 def test_pages_are_in_the_sitemap(shelf):
     from sitegen import sitemap, spec
     xml = sitemap.render_sitemap(content.load())
-    assert spec.absolute("/work/book/zeta/") in xml
+    assert spec.absolute("/pieces/book/zeta/") in xml
     assert "middle" not in xml
 
 

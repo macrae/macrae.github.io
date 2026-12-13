@@ -154,7 +154,8 @@ Each of these cost something. The full record is in `notes/`.
   (`spec.REDIRECTS`). The Midjourney originals are still in `archive/`. Do
   not bring a gallery of generated images back without him.
 - **The page that lists the pieces is called "Pieces"**, not Work (same
-  day); its address is still `/work/`.
+  day), and so is its address: `/pieces/`, with `/work/` and everything under
+  it redirecting. The source folder is still `content/work/`.
 
 ### The front end
 

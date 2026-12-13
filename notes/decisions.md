@@ -426,5 +426,5 @@ it. it feels AI slop, and I am trying to push away from that." Everything
 went: the one-picture page, the 529 published images, the curation grid, the
 ingest/embedding/theme tools, the index and the staged write-up about it.
 `/gallery/` redirects home. The originals stay in `archive/` (gitignored).
-The same day the page listing the work was renamed "Pieces" (the address is
-still `/work/`, so no link breaks), and the header link became "Home".
+The same day the page listing the work was renamed "Pieces", address included
+(`/pieces/`; `/work/…` redirects, so no link breaks), and the header link became "Home".

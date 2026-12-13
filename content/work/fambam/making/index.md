@@ -24,7 +24,7 @@ Every card went through the same nine stages. Two of them are mine alone.
 
 1. **Photos.** Reference photos of who or what is on the card, cropped to faces, with location and camera data stripped.
 2. **Base images.** Photos of the real place or object, to steer the picture.
-3. **A style card.** A written brief for the painting, drafted by a language model from the deck's story and from the closest real Magic art. I found that art with [Mana Map](/work/mana-map/). The real art is studied, never sent to the image model, and no real artist or card is named in the prompt.
+3. **A style card.** A written brief for the painting, drafted by a language model from the deck's story and from the closest real Magic art. I found that art with [Mana Map](/pieces/mana-map/). The real art is studied, never sent to the image model, and no real artist or card is named in the prompt.
 4. **A dry run.** The exact prompt and attachments, and the price, before anything is paid for.
 5. **Generate.** Four candidates.
 6. **I pick one.** Sign-off one.

@@ -171,7 +171,7 @@ def test_the_mark_links_to_the_standing_piece_once_it_exists(corpus, monkeypatch
             f"spec.PROVENANCE_PIECE names {spec.PROVENANCE_PIECE!r}, which is "
             "not a published piece -- every mark on the site links to it")
     monkeypatch.setattr(spec, "PROVENANCE_PIECE", "how-this-site-uses-ai")
-    assert 'href="/work/how-this-site-uses-ai/"' in chrome.mark("no-ai")
+    assert 'href="/pieces/how-this-site-uses-ai/"' in chrome.mark("no-ai")
 
 
 # ------------------------------------------------- a model-drafted summary

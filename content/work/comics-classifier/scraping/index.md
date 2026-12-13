@@ -25,7 +25,7 @@ ComicsNet needed labeled data, and a lot of it. I got it by scraping [https://ww
 - print what the job is doing
 - don’t get blocked
 
-The module is the first piece of the [ComicsNet](/work/comics-classifier/motivation/) project.
+The module is the first piece of the [ComicsNet](/pieces/comics-classifier/motivation/) project.
 
 ## Tech debt, on purpose
 

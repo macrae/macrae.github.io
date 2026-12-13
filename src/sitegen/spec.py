@@ -67,7 +67,7 @@ MANAMAP_URL = SITE_URL.rstrip("/") + MANAMAP_PATH
 # navigation was the way out of it, and on a phone it wrapped onto a second
 # line alone. It is reached from its piece under Work.
 #
-# ONE LINK. The first link is home, and Pieces (still at /work/) lists every
+# ONE LINK. The first link is home, and Pieces lists every
 # released piece and the essays. Writing, Projects, Gallery
 # and About were four doors into a blog; a portfolio has one room. JOURNAL
 # JOINS THIS ROW WHEN ITS FIRST POST EXISTS, and not before -- a nav link to
@@ -89,21 +89,24 @@ NAV = (
 #
 # ORDER MATTERS ONLY IN THAT NO ROW MAY SHADOW ANOTHER; a test checks that.
 REDIRECTS = (
-    ("/writing/",  "/work/", "exact"),
-    ("/projects/", "/work/", "prefix"),
+    ("/writing/",  "/pieces/", "exact"),
+    ("/projects/", "/pieces/", "prefix"),
     # There is no About page. The work speaks for itself, and the page that
     # used to be here said where its author lives.
     ("/about/",    "/",      "all"),
     # The four ComicsNet essays became chapters of one piece (December 2026).
     # Each was a WordPress permalink with inbound links; `prefix` carries a
     # picture's path over with its page.
-    ("/comicsnet/", "/work/comics-classifier/motivation/", "prefix"),
-    ("/web-scraping-by-a-data-scientist/", "/work/comics-classifier/scraping/", "prefix"),
-    ("/classification-of-characters-on-comic-book-covers/", "/work/comics-classifier/classification/", "prefix"),
-    ("/restoration-of-original-drawings-from-comic-book-covers/", "/work/comics-classifier/restoration/", "prefix"),
+    ("/comicsnet/", "/pieces/comics-classifier/motivation/", "prefix"),
+    ("/web-scraping-by-a-data-scientist/", "/pieces/comics-classifier/scraping/", "prefix"),
+    ("/classification-of-characters-on-comic-book-covers/", "/pieces/comics-classifier/classification/", "prefix"),
+    ("/restoration-of-original-drawings-from-comic-book-covers/", "/pieces/comics-classifier/restoration/", "prefix"),
     # THE GALLERY IS GONE (12 December 2026, Sean's word): a wall of generated
     # pictures, even one at a time, read as slop. Its addresses go home.
     ("/gallery/", "/", "all"),
+    # WORK BECAME PIECES, in the address too (12 December 2026). Every piece
+    # and chapter had a /work/ address that people hold.
+    ("/work/", "/pieces/", "prefix"),
 )
 
 # ---------------------------------------------------------------- page kinds
@@ -115,15 +118,15 @@ PAGE_KINDS = (
     ("home",       "index.html",                       "generated"),
     ("essay",      "{slug}/index.html",                "authored"),
     # EVERY RELEASED PIECE, on one page. It replaced /writing/ and /projects/.
-    ("work",       "work/index.html",                  "generated"),
+    ("work",       "pieces/index.html",                 "generated"),
     # A PIECE IS FREEFORM: a directory under content/work/ whose index.md is
     # markdown, hand-written HTML or both, with its own files beside it. The
     # site adds the header, the type and the provenance mark, and nothing else.
-    ("piece",      "work/{slug}/index.html",           "authored"),
+    ("piece",      "pieces/{slug}/index.html",         "authored"),
     # A PAGE OF A PIECE: a chapter, a section of a report. A directory with
     # its own index.md inside the piece's, and ITS OWN STATUS -- which is how a
     # piece is released in part while the rest stays staged.
-    ("piece_page", "work/{slug}/{page}/index.html",    "authored"),
+    ("piece_page", "pieces/{slug}/{page}/index.html",  "authored"),
     ("category",   "writing/{category}/index.html",    "generated"),
     ("tag",        "tags/{tag}/index.html",            "generated"),
     # /tags/ had no page: the Worker answered 404 one level above fifteen
@@ -280,7 +283,7 @@ DISCLOSURE_QUALIFIERS = {
 RESERVED_SLUGS = frozenset({
     "mana-map",          # would shadow MANAMAP_URL; see the note above
     "manamap",           # MANAMAP_PATH: another Worker owns it
-    "work", "tags", "gallery", "assets", "index", "404",
+    "work", "pieces", "tags", "gallery", "assets", "index", "404",
     "index.html", "404.html",
     "sitemap.xml", "robots.txt", "site.css", "CNAME", ".nojekyll",
     # Redirected by the Worker (REDIRECTS above), so an essay at any of these
@@ -324,7 +327,7 @@ def path_for(kind, **kw):
 def url_for(kind, **kw):
     """The site-absolute URL for a page. THE ONLY URL CONSTRUCTOR.
 
-    Directory-index pages return a trailing-slash URL ('/work/'), which is
+    Directory-index pages return a trailing-slash URL ('/pieces/'), which is
     what WordPress served and therefore what every existing inbound link and
     search result expects. Root files return their own name ('/sitemap.xml').
     """

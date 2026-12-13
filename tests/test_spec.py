@@ -80,8 +80,8 @@ def test_directory_pages_keep_the_trailing_slash_wordpress_served():
     """Existing inbound links and search results point at /<slug>/. Dropping
     the slash silently breaks every one of them."""
     assert spec.url_for("essay", slug="hyperreality-a-primer") == "/hyperreality-a-primer/"
-    assert spec.url_for("work") == "/work/"
-    assert spec.url_for("piece", slug="mana-map") == "/work/mana-map/"
+    assert spec.url_for("work") == "/pieces/"
+    assert spec.url_for("piece", slug="mana-map") == "/pieces/mana-map/"
     assert spec.url_for("home") == "/"
     assert spec.url_for("sitemap") == "/sitemap.xml"
     assert spec.url_for("notfound") == "/404.html"
