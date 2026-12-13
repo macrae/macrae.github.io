@@ -340,6 +340,34 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
 .sm-diagram .sm-d-cut { stroke: var(--sm-accent); stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
 .sm-diagram .sm-d-math { font-family: var(--sm-serif); font-style: italic; }
 .sm-diagram .sm-d-label { fill: var(--sm-ink-soft); }
+/* Charts: data in the accent and a few page colours, everything else pale.
+   A series names its colour with sm-d-c1..c4 and is labelled in it. */
+.sm-chart svg { max-width: 40rem; }
+.sm-diagram .sm-d-c1 {
+  --sm-d-c: var(--sm-accent);
+}
+.sm-diagram .sm-d-c2 {
+  --sm-d-c: var(--sm-depart);
+}
+.sm-diagram .sm-d-c3 {
+  --sm-d-c: var(--sm-ink-faint);
+}
+.sm-diagram .sm-d-c4 {
+  --sm-d-c: var(--sm-accent-soft);
+}
+.sm-diagram .sm-d-grid { stroke: var(--sm-rule-soft); stroke-width: 1; }
+.sm-diagram .sm-d-zero { stroke: var(--sm-rule); stroke-width: 1; }
+.sm-diagram .sm-d-panel { fill: none; stroke: var(--sm-rule-soft); }
+.sm-diagram .sm-d-series { fill: none; stroke: var(--sm-d-c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.sm-diagram .sm-d-thin { stroke-width: 1; }
+.sm-diagram .sm-d-dash { stroke-dasharray: 6 4; }
+.sm-diagram .sm-d-band { fill: var(--sm-d-c); stroke: none; opacity: 0.22; }
+.sm-diagram .sm-d-shade { fill: var(--sm-paper-sunk); stroke: none; }
+.sm-diagram text.sm-d-key { fill: var(--sm-d-c); }
+.sm-diagram .sm-d-obs circle { fill: none; stroke: var(--sm-ink); stroke-width: 1.1; }
+.sm-diagram .sm-d-dot-hot circle { fill: var(--sm-accent); stroke: none; }
+.sm-diagram .sm-d-speck { stroke: var(--sm-ink-soft); stroke-width: 2.2; stroke-linecap: round; opacity: 0.55; }
+.sm-diagram text.sm-d-big { fill: var(--sm-ink); font-variant-numeric: tabular-nums; }
 .sm-gallery.sm-diagrams { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .sm-diagrams figure { margin: 0; }
 .sm-diagrams figcaption { text-align: center; }
