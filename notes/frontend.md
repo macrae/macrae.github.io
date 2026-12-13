@@ -4,6 +4,10 @@
 > record of its grid and `gallery.js`, which no longer exist; the CSS lessons
 > still hold.
 
+> **Drawn figures (December 2026)** are not in this page: the `sm-d-*` chart
+> classes, `.sm-cols-*` galleries and `.sm-screenshot`, and how they were
+> checked, are in `notes/essays.md`.
+
 One stylesheet generated from `design.py`, one script (`gallery.js`), no
 framework and no build step for either. This is what that cost to get right.
 

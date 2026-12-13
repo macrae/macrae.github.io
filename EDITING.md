@@ -149,6 +149,29 @@ make new KIND=essay SLUG=an-essay
 
 It starts staged.
 
+**A display equation** is a paragraph that is only `$$…$$`.
+
+**Charts and diagrams.** The figures in Koch's Snowflake, Inverse Modeling
+COVID-19 and ComicsNet are drawn by `tools/koch_figures.py`,
+`covid_figures.py` and `comicsnet_figures.py`, and sit in the page between
+`<!-- koch:… -->`, `<!-- covid:… -->` and `<!-- comicsnet:… -->` markers.
+Edit the caption (`<figcaption>`) and the words around a figure freely; to
+change the figure itself, change the tool and run it with `--write`
+(`.venv/bin/python tools/comicsnet_figures.py --write`). They follow light and
+dark by themselves.
+
+**Several pictures as one group**, captioned:
+
+```html
+<figure class="sm-gallery-fig"><div class="sm-gallery sm-cols-3">
+<figure><img alt="What it shows" src="media/a.webp"/><figcaption>A</figcaption></figure>
+…
+</div><figcaption>What the group shows.</figcaption></figure>
+```
+
+Leave out `sm-cols-3` and the columns fit the width. A screenshot of a web
+page goes in `<figure class="sm-screenshot">`, which gives it a thin frame.
+
 **Fambam's cards.** The grids between the `<!-- cards:… -->` markers are
 written by `make fambam SRC=<the private folder>`. Edit the headings and
 sentences around them freely; leave the markers.

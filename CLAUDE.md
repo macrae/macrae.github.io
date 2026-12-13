@@ -1,7 +1,8 @@
 # CLAUDE.md — seanmacrae.com
 
 **Sean's portfolio: a hand-built static site**, with freeform pieces and essays
-migrated from WordPress (four of them now chapters of the ComicsNet piece). Python 3.12, no framework. `content/` is the
+migrated from WordPress (four of them now chapters of the ComicsNet piece;
+three published, four archived). Python 3.12, no framework. `content/` is the
 source; `docs/` is the rendered output and is **committed** — pushing to `main`
 is deploying (CI renders, checks and runs `wrangler deploy`; working since
 11 December 2026, `make deploy` is the fallback), to Cloudflare (the domain) and GitHub Pages (`macrae.github.io`,
@@ -68,6 +69,10 @@ tools/                HAND-RUN. None of these are part of `make site`.
   write.py            `make write`: live preview, rebuilt on save, errors shown in-page
   publish.py          `make publish`: check, commit content/ + docs/, push main
   new.py              `make new`: a staged page with no mark
+  *_figures.py        an essay's charts as inline SVG, `--write` swaps them in
+                      between `<!-- prefix:name -->` markers (koch, covid,
+                      comicsnet; helpers live in covid_figures.py)
+  koch_gif.py, cardbert_figure.py, make_icons.py   one-off drawings
 worker/               the Cloudflare Worker in front of docs/ (JavaScript)
   src/index.js        routing, directory indexes, 404 status, the 301s (MOVED)
   src/admin.js, access.js   /admin: browser edits to a CLOSED LIST of text files
@@ -365,6 +370,28 @@ the site uses AI; set it to that piece's slug and every mark links there.
   a summary** (mark and disclosure too, when marks are on). `layout: prose | wide | full`. Raw HTML passes through markdown.
 - **Journal is not built.** It joins the nav with its first post, not before.
 
+### Reworking an old essay
+
+Every published essay and the ComicsNet chapters were reworked on
+12 December 2026; `notes/essays.md` is the recipe and the record. In short:
+
+- **No screenshots of data.** A table becomes a table, a chart becomes inline
+  SVG drawn by `tools/<essay>_figures.py` from the source data (Sean's 2020
+  repos are public; check they match before trusting them), a grid of
+  pictures becomes a captioned `.sm-gallery`. A website screenshot stays,
+  framed with `.sm-screenshot`. A traced or redrawn figure says so in its
+  caption.
+- **Charts take colour from classes** (`sm-d-*` in `design.py`), never hex,
+  so light and dark need one file. A `--sm-…:` definition must START a line
+  in `design.py`, or the validator says it is never defined.
+- **Every number in the prose is checked against the source.** Each essay
+  had at least one wrong (precision for recall, a mislabelled figure, wrong
+  dates). Correct the claim; never adjust data to fit it.
+- **An essay made mostly of generated images is archived**, not cleaned up
+  (Sean, 12 December 2026).
+- **Screenshot every figure in light and dark** before reporting. Overlaps
+  and wrong-way-round pairs were only caught that way.
+
 ## Pointers
 
 | page | read before touching |
@@ -373,5 +400,7 @@ the site uses AI; set it to that piece's slug and every mark links there.
 | `notes/frontend.md` | `design.py`, anything visual (much of it is the removed gallery's history) |
 | `notes/decisions.md` | why the stack is what it is, what was reversed, the provenance contract, the portfolio turn |
 | `notes/PLAN.md` | where things stand and what is next |
+| `notes/essays.md` | reworking an essay or chapter: the recipe, the figure tools, what went wrong |
+| `notes/alt-text-review.md` | the images still without alt text, and the check that finds them |
 | `DEPLOY.md` | hosting, the Worker, and the Bluehost → Cloudflare cutover runbook |
 | `migrate/MIGRATION.md` | the WordPress capture and what it cost |

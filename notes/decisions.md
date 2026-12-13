@@ -440,3 +440,15 @@ templated" for the head only; the body stays free. Chapters are not held to
 it. The limits (15 and 60 words) are mine, set to fit the pieces as they
 stood; change them in `spec.py`.
 
+
+## The essays reworked, not rewritten (12 December 2026)
+
+Sean asked for "the same treatment" essay by essay: extract the charts and
+figures, replicate with precision, clean and organise. What that came to mean:
+data that was a picture became data (tables, SVG drawn from the original
+analysis), and the prose was kept his, tightened, with every number checked.
+Checking found an error in every essay; the fixes are listed in
+`notes/essays.md`. The figures are drawn by hand-run tools rather than the
+build, so `make site` stays hermetic and the numbers stay reviewable in the
+diff. One essay, GameBoy Latent Space, was mostly Midjourney grids: Sean chose
+to archive it rather than clean it, the same rule as the gallery.
