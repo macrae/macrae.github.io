@@ -15,6 +15,8 @@ from sitegen import chrome, frontmatter, spec
 pytestmark = pytest.mark.skipif(spec.MARKS_SHOWN, reason="marks are shown again")
 
 PUBLISHED = "---\ntitle: T\nslug: x\ndate: 2026-01-01\nstatus: published\n"
+# A published piece always carries its head (subtitle, abstract).
+HEAD = "subtitle: S\nsummary: A.\n"
 
 
 def test_no_released_page_shows_a_mark(site):
@@ -46,7 +48,7 @@ def test_no_list_row_or_dateline_carries_a_label(site):
 
 
 def test_a_page_publishes_without_declaring_how_it_was_made():
-    meta, _ = frontmatter.parse(PUBLISHED + "---\nbody\n", "x", kind="piece")
+    meta, _ = frontmatter.parse(PUBLISHED + HEAD + "---\nbody\n", "x", kind="piece")
     assert "mark" not in meta and "disclosure" not in meta
 
 
@@ -55,7 +57,7 @@ def test_what_a_page_already_declares_is_accepted_and_kept(corpus):
     declared = [e for e in corpus.every_page() if e.meta.get("mark")]
     assert len(declared) >= 1
     meta, _ = frontmatter.parse(
-        PUBLISHED + "mark: ai-assisted\ndisclosure: [prose]\n---\nbody\n", "x", kind="piece")
+        PUBLISHED + HEAD + "mark: ai-assisted\ndisclosure: [prose]\n---\nbody\n", "x", kind="piece")
     assert meta["mark"] == "ai-assisted" and meta["disclosure"] == ["prose"]
 
 
@@ -64,4 +66,4 @@ def test_the_switch_restores_the_mark_and_the_requirement(monkeypatch):
     monkeypatch.setattr(spec, "MARKS_SHOWN", True)
     assert spec.MARK_LABELS["no-ai"] in chrome.mark("no-ai")
     with pytest.raises(frontmatter.FrontMatterError, match="required to publish"):
-        frontmatter.parse(PUBLISHED + "---\nbody\n", "x", kind="piece")
+        frontmatter.parse(PUBLISHED + HEAD + "---\nbody\n", "x", kind="piece")

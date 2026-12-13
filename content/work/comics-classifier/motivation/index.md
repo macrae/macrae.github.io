@@ -13,6 +13,7 @@ source: wordpress-rest-v2
 summary: "Why teach a neural network to reason about comic books at all. The fast.ai course, the Oxford pets benchmark, and machine creativity as a reason to build something."
 disclosure: [summary, prose]
 mark: ai-assisted
+trail: Why
 ---
 
 ComicsNet is my attempt to teach a neural network to read comic books. This chapter is the why, and where I decided to start: the cover.

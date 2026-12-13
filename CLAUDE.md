@@ -29,8 +29,11 @@ arguments about what to build:
    he rethinks it: no page shows a provenance mark and none is required
    (`spec.MARKS_SHOWN = False`). Do not re-enable, extend or replace the
    scheme without him.
-4. **Flexible, not templated.** A piece takes the shape that suits it. No
-   required sections, no status labels.
+4. **A fixed head, a free body.** Every piece's landing page opens the same
+   way (Sean, 12 December 2026): title, subtitle, date, the trail to its
+   pages, the abstract. Below that a piece takes the shape that suits it: no
+   required sections, no status labels. (Until that day it read "Flexible,
+   not templated" and nothing was required.)
 5. **Look and leave.** No comments, contact form, `mailto:`, feed or
    newsletter. A test refuses them.
 
@@ -339,17 +342,26 @@ the site uses AI; set it to that piece's slug and every mark links there.
   in Python so every label comes from `site.toml`; the script holds no words.
   Tested by driving it in a browser (Playwright from mana-map's venv), not
   only by the unit tests.
-- **`trail:` on a piece** (Fambam) replaces the contents list and the
-  previous/next links with one line under the date naming the piece and its
-  released pages, and one link onward at the foot. The value is the page's
-  name in that line; a chapter may set a shorter one than its title.
+- **The head of a piece's landing page is drawn by `render.render_piece`,
+  never by the piece**: `<h1>` title, `subtitle:` (one line, at most
+  `spec.SUBTITLE_MAX_WORDS`), the date, the trail, `summary:` as the abstract
+  (at most `spec.ABSTRACT_MAX_WORDS`). The front-matter gate refuses a
+  published piece without either, refuses `summary` in its `disclosure` (that
+  would hide the abstract), and refuses `subtitle:` on anything but a piece.
+  Chapters are not held to it.
+- **A piece with pages must have `trail:`** (content.load refuses one
+  without, even while every page is staged). The trail is one line under the
+  date naming the piece and its released pages, and one link onward at the
+  foot; the contents list and previous/next links are gone from the
+  renderer. The value is the page's name in that line; a chapter may set a
+  shorter one than its title. "Back to …" keeps a name's capital.
 - **A piece ships every file beside its `index.md`**; an essay ships only
   `fig/ js/ data/ media/`. Do not leave notes or drafts in a piece directory.
 - **A piece does NOT ship its pages' directories.** Each page (chapter) ships
   its own files when it is released. Without that, a staged chapter's pictures
   would be on the server for anyone who guessed the path. A test holds it.
-- **A piece requires title, slug, date, status, mark, disclosure and nothing
-  else.** `layout: prose | wide | full`. Raw HTML passes through markdown.
+- **A piece requires title, slug, date, status, and to publish a subtitle and
+  a summary** (mark and disclosure too, when marks are on). `layout: prose | wide | full`. Raw HTML passes through markdown.
 - **Journal is not built.** It joins the nav with its first post, not before.
 
 ## Pointers

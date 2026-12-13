@@ -3,11 +3,13 @@ title: ComicsNet
 slug: comics-classifier
 date: 2020-05-01
 status: published
+subtitle: "Teaching a neural network to read comic book covers, in 2020"
 summary: "A neural network that reads comic book covers: 112,000 covers scraped from the Grand Comics Database, a multi-label character classifier, and a second network that removes the barcodes the first one was secretly reading."
 category: machine-learning
 tags: [comics, fast-ai]
 disclosure: [prose]
 mark: ai-assisted
+trail: ComicsNet
 ---
 
 ComicsNet was built in 2020, a couple of years before diffusion models made

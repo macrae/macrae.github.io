@@ -22,6 +22,11 @@ BASE = ("---\ntitle: T\nslug: s\ndate: 2026-01-01\nstatus: published\n"
         "summary: S\ncategory: mathematics\ntags: [proof]\n")
 
 
+def _head(kind):
+    """A published piece also needs a subtitle; nothing else may carry one."""
+    return "subtitle: S\n" if kind == "piece" else ""
+
+
 def _published(corpus):
     return [e for e in corpus.all_entries if e.status == "published"]
 
@@ -53,9 +58,9 @@ def test_every_published_page_declares(corpus):
 def test_publishing_without_a_mark_is_refused(kind):
     """The gate, driven through the production parser, on every authored kind."""
     with pytest.raises(frontmatter.FrontMatterError, match="'mark' is required"):
-        frontmatter.parse(BASE + "disclosure: []\n---\nbody\n", kind=kind)
+        frontmatter.parse(BASE + _head(kind) + "disclosure: []\n---\nbody\n", kind=kind)
     meta, _ = frontmatter.parse(
-        BASE + "disclosure: []\nmark: no-ai\n---\nbody\n", kind=kind)
+        BASE + _head(kind) + "disclosure: []\nmark: no-ai\n---\nbody\n", kind=kind)
     assert meta["mark"] == "no-ai"
 
 

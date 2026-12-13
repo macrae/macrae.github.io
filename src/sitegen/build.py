@@ -57,14 +57,9 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
     for entry in corpus.pieces:
         put("piece", render.render_piece(corpus, entry, check_internal),
             slug=entry.slug)
-        pages = corpus.pages_of(entry)
-        for n, page in enumerate(pages):
+        for page in corpus.pages_of(entry):
             put("piece_page",
-                render.render_piece_page(
-                    corpus, entry, page,
-                    (pages[n - 1] if n else None,
-                     pages[n + 1] if n + 1 < len(pages) else None),
-                    check_internal),
+                render.render_piece_page(corpus, entry, page, check_internal),
                 slug=entry.slug, page=page.slug)
 
     # Assets an entry declares, copied verbatim beside its page. Images are

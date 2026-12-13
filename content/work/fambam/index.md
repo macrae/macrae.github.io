@@ -3,6 +3,7 @@ title: "Fambam, Hearth-Spark"
 slug: fambam
 date: 2026-12-09
 status: published
+subtitle: "A Commander deck where every legend is one of us"
 summary: "My family as a deck of 100 trading cards: the five of us, the grandparents, the cat, the gophers in the yard. A Christmas present, and a playable deck for the card game Magic: The Gathering."
 layout: full
 viewer: true

@@ -261,6 +261,14 @@ def load(include_unpublished=False):
     # published chapter of a staged book stays where the book is.
     subpages = {}
     for piece in pieces:
+        # A PIECE WITH PAGES IS WALKED BY ITS TRAIL, never a list at the foot
+        # (Sean, 12 December 2026). Checked whatever the pages' status, so a
+        # piece cannot start showing a different shape the day one is released.
+        if subpage_dirs(piece.directory) and not piece.meta.get("trail"):
+            raise ContentError(
+                f"{piece.directory / 'index.md'}: has pages but no `trail:`. "
+                "A piece with pages names them in one line under its date; "
+                "`trail:` is this page's name in that line.")
         pages = _load_subpages(piece, include_unpublished)
         if pages:
             subpages[piece.slug] = pages

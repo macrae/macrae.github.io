@@ -178,25 +178,30 @@ PIECE_LAYOUTS = {"prose": False, "wide": True, "full": "full"}
 
 
 def render_piece(corpus, entry, check_internal=None):
-    """A piece. THE SITE ADDS A TITLE, THE MARK AND THE SHELL, AND NOTHING ELSE.
+    """A piece's landing page. ITS HEAD IS FIXED, ITS BODY IS ITS OWN.
 
-    No required sections: the summary is optional, there is no category link,
-    no byline and no "read next". The body is the piece's own markdown or
-    hand-written HTML, at the width it asks for, with the styles and scripts it
-    declares. An interactive piece still owes a <noscript> fallback -- the
-    front-matter gate refuses `scripts` without one.
+    The head, always in this order (Sean, 12 December 2026): the title, the
+    subtitle, the date, the trail to its pages, the abstract (`summary`).
+    The front-matter gate requires the subtitle and the abstract to publish,
+    and content.load a trail on any piece with pages. Below the head there are
+    no required sections, no category link, no byline and no "read next": the
+    body is the piece's own markdown or hand-written HTML, at the width it asks
+    for, with the styles and scripts it declares. An interactive piece still
+    owes a <noscript> fallback.
     """
     summary = shown_summary(entry)
+    subtitle = entry.meta.get("subtitle")
     layout = entry.meta.get("layout", "prose")
     body = (f'<article class="sm-prose sm-piece sm-piece-{esc(layout)}">'
             f'<h1 class="sm-title">{esc(entry.title)}</h1>'
+            + (f'<p class="sm-subtitle">{esc(subtitle)}</p>' if subtitle else "")
             + _dateline(entry, link_category=False)
             + _trail(corpus, entry, entry)
-            + (f'<p class="sm-lede">{esc(summary)}</p>' if summary else "")
+            + (f'<p class="sm-lede sm-abstract">{esc(summary)}</p>' if summary else "")
             + _noscript_fallback(entry)
             + _body_html(entry, check_internal)
             + _tag_pills(entry)
-            + (_onward(corpus, entry, entry) or _contents(corpus, entry))
+            + _onward(corpus, entry, entry)
             + "</article>"
             + chrome.viewer(entry))
     return chrome.page(
@@ -242,35 +247,20 @@ def _onward(corpus, piece, here):
         text, url = words.get("pieces.next", title=esc(nxt.title)), nxt.url
     else:
         label = stops[0][1]
-        text = words.get("pieces.back", label=esc(label[:1].lower() + label[1:]))
+        # "The cards" reads "back to the cards"; a name ("Mana Map") keeps its
+        # capital. A label with a capital after its first letter is a name.
+        if label[1:] == label[1:].lower():
+            label = label[:1].lower() + label[1:]
+        text = words.get("pieces.back", label=esc(label))
         url = piece.url
     return f'<p class="sm-dateline sm-page-nav"><a href="{esc(url)}">{text}</a></p>'
 
 
-def _contents(corpus, piece):
-    """The piece's released pages, in order. Absent when there are none: a
-    piece with every chapter still staged shows no empty list, and says
-    nothing about how many are to come."""
-    pages = corpus.pages_of(piece)
-    if not pages:
-        return ""
-    items = "".join(f'<li><a href="{esc(p.url)}">{esc(p.title)}</a></li>'
-                    for p in pages)
-    return f'<ol class="sm-contents">{items}</ol>'
-
-
-def render_piece_page(corpus, piece, page, neighbours, check_internal=None):
+def render_piece_page(corpus, piece, page, check_internal=None):
     """One page of a piece: a chapter, a section. Its own title and its own
-    mark; previous, next and the way back up to the piece."""
-    prev_page, next_page = neighbours
+    mark, the piece's trail under the date and one link onward at the foot."""
     summary = shown_summary(page)
     layout = page.meta.get("layout", "prose")
-    nav = []
-    if prev_page:
-        nav.append(f'<a href="{esc(prev_page.url)}">&larr; {esc(prev_page.title)}</a>')
-    nav.append(f'<a href="{esc(piece.url)}">{esc(piece.title)}</a>')
-    if next_page:
-        nav.append(f'<a href="{esc(next_page.url)}">{esc(next_page.title)} &rarr;</a>')
     body = (f'<article class="sm-prose sm-piece sm-piece-{esc(layout)}">'
             f'<h1 class="sm-title">{esc(page.title)}</h1>'
             + _dateline(page, link_category=False)
@@ -278,8 +268,7 @@ def render_piece_page(corpus, piece, page, neighbours, check_internal=None):
             + (f'<p class="sm-lede">{esc(summary)}</p>' if summary else "")
             + _noscript_fallback(page)
             + _body_html(page, check_internal)
-            + (_onward(corpus, piece, page)
-               or f'<p class="sm-dateline sm-page-nav">{" &middot; ".join(nav)}</p>')
+            + _onward(corpus, piece, page)
             + "</article>"
             + chrome.viewer(page))
     return chrome.page(

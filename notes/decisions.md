@@ -428,3 +428,15 @@ ingest/embedding/theme tools, the index and the staged write-up about it.
 `/gallery/` redirects home. The originals stay in `archive/` (gitignored).
 The same day the page listing the work was renamed "Pieces", address included
 (`/pieces/`; `/work/…` redirects, so no link breaks), and the header link became "Home".
+
+## Every piece opens the same way (12 December 2026)
+
+Sean asked to codify the CardBERT page's head for every piece's landing
+page, and chose the shape: a new `subtitle:` (one line under the title) and
+`summary:` as the abstract (a short paragraph under the date), both required
+to publish; and a trail under the date on every piece with pages, ComicsNet
+included, in place of the list at the foot. This reverses "Flexible, not
+templated" for the head only; the body stays free. Chapters are not held to
+it. The limits (15 and 60 words) are mine, set to fit the pieces as they
+stood; change them in `spec.py`.
+

@@ -69,6 +69,9 @@ SCHEMA = {
     # contents list and previous/next. The value is this page's name in that
     # line; a page of the piece may give a shorter one than its title.
     "trail":     ("str",  None),
+    # A PIECE'S SUBTITLE: one line under its title. Required to publish a
+    # piece, with `summary` as its abstract; see spec.SUBTITLE_MAX_WORDS.
+    "subtitle":  ("str",  None),
     # The landing page's hand-set slots. Legal ONLY in fragments/home.md.
     "featured":  ("list", None),
     # The landing page's photograph: a file under content/assets/, and the
@@ -118,14 +121,18 @@ SCHEMA = {
 DEFAULTS = {"noindex": False}
 LAYOUTS = ("prose", "wide", "full")
 
-# THE WRITING TAXONOMY IS REQUIRED OF ESSAYS AND OF NOTHING ELSE. A piece is
-# freeform: it may be three paragraphs and some links, and demanding a summary,
-# a category and tags of it is demanding a template. A piece that DOES carry
+# THE WRITING TAXONOMY IS REQUIRED OF ESSAYS AND OF NOTHING ELSE. A piece's
+# BODY is freeform, and a category and tags are not asked of it. Its HEAD is
+# not: see PIECE_HEAD. A piece that DOES carry
 # tags has them held to the same closed vocabulary, because by_tag() indexes
 # every entry.
 CURATED_KINDS = ("essay",)
 # Keys that are required to publish whatever the kind.
 EVERY_KIND = ("disclosure", "mark")
+# A published piece's landing page opens the same way every time (Sean, 12
+# December 2026): a subtitle under the title, and the summary as its abstract.
+PIECE_HEAD = (("subtitle", spec.SUBTITLE_MAX_WORDS),
+              ("summary", spec.ABSTRACT_MAX_WORDS))
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -383,6 +390,31 @@ def validate(data, where, kind="essay"):
                 f"{where}: script {entry['src']!r} is remote. Scripts must be "
                 "committed local files — a CDN is a third party who can change "
                 "your page after you built it, and it breaks offline and print.")
+
+    # THE HEAD OF A PIECE, checked last so a more particular refusal above
+    # is the one an author sees first.
+    if kind == "piece" and status == "published":
+        for key, most in PIECE_HEAD:
+            value = str(data.get(key) or "").strip()
+            name = "subtitle" if key == "subtitle" else "abstract (`summary`)"
+            if not value:
+                raise FrontMatterError(
+                    f"{where}: a published piece needs `{key}`"
+                    + ("" if key == "subtitle" else ", its abstract") + ". "
+                    "Every piece's landing page opens with title, subtitle, "
+                    "date, its pages, abstract; see EDITING.md.")
+            if len(value.split()) > most:
+                raise FrontMatterError(
+                    f"{where}: the {name} is {len(value.split())} words; at "
+                    f"most {most}.")
+        if "summary" in data.get("disclosure", []):
+            raise FrontMatterError(
+                f"{where}: `disclosure` flags the summary, so it would be shown "
+                "nowhere -- and on a piece it is the abstract, which is always "
+                "shown. Write it yourself and take `summary` off the list.")
+    if "subtitle" in data and kind != "piece":
+        raise FrontMatterError(
+            f"{where}: `subtitle` belongs to a piece's landing page.")
     return data
 
 

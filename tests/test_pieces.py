@@ -1,9 +1,9 @@
-"""The freeform piece.
+"""The piece: a fixed head, a freeform body.
 
-A piece is a directory under content/work/. The site gives it a title, its
-provenance mark and the shell; everything else is the piece's own. These tests
-hold the three things that make that true: nothing is required of it beyond
-identity and provenance, its body is passed through as written, and every file
+A piece is a directory under content/work/. Its landing page opens the same
+way every time (title, subtitle, date, the trail to its pages, the abstract),
+and the rest is the piece's own. These tests hold that: the head is required
+and drawn in order, the body is passed through as written, and every file
 beside it ships.
 """
 
@@ -15,6 +15,7 @@ from sitegen import build, content, frontmatter, render
 
 MINIMAL = ("---\ntitle: T\nslug: s\ndate: 2026-01-01\nstatus: published\n"
            "mark: no-ai\ndisclosure: []\n")
+HEAD = "subtitle: A short line\nsummary: A short paragraph.\n"
 
 
 def _piece(tmp_path, body="Three paragraphs and some links.", **meta):
@@ -27,13 +28,13 @@ def _piece(tmp_path, body="Three paragraphs and some links.", **meta):
               "noindex": False, **meta})
 
 
-# ------------------------------------------------------- nothing is required
+# ------------------------------------------------------- the head
 
-def test_a_piece_needs_identity_and_provenance_and_nothing_else():
-    """No summary, no category, no tags: a piece may be three paragraphs and
-    some links, and demanding sections of it is demanding a template."""
-    meta, _ = frontmatter.parse(MINIMAL + "---\nbody\n", kind="piece")
-    assert "summary" not in meta and "category" not in meta and "tags" not in meta
+def test_a_piece_needs_its_head_and_no_taxonomy():
+    """A subtitle and an abstract, and no category or tags: the head is fixed,
+    the filing is not asked of a piece."""
+    meta, _ = frontmatter.parse(MINIMAL + HEAD + "---\nbody\n", kind="piece")
+    assert "category" not in meta and "tags" not in meta
 
     # The same front matter is NOT enough for an essay. If this stops raising,
     # the relaxation leaked out of pieces and essays lost their curation gate.
@@ -45,10 +46,10 @@ def test_a_piece_may_not_invent_a_tag_or_a_category():
     """Optional is not the same as open: by_tag() indexes every entry, so a
     piece's tags are held to the same closed vocabulary as an essay's."""
     with pytest.raises(frontmatter.FrontMatterError, match="not in spec.TAGS"):
-        frontmatter.parse(MINIMAL + "tags: [wizardry]\n---\nb\n", kind="piece")
+        frontmatter.parse(MINIMAL + HEAD + "tags: [wizardry]\n---\nb\n", kind="piece")
     with pytest.raises(frontmatter.FrontMatterError, match="closed vocabulary"):
-        frontmatter.parse(MINIMAL + "category: astrology\n---\nb\n", kind="piece")
-    meta, _ = frontmatter.parse(MINIMAL + "tags: [proof]\n---\nb\n", kind="piece")
+        frontmatter.parse(MINIMAL + HEAD + "category: astrology\n---\nb\n", kind="piece")
+    meta, _ = frontmatter.parse(MINIMAL + HEAD + "tags: [proof]\n---\nb\n", kind="piece")
     assert meta["tags"] == ["proof"]
 
 
@@ -94,7 +95,7 @@ def test_layout_sets_how_much_of_the_window_a_piece_takes(tmp_path, layout, cls)
 
 
 def test_layout_is_a_closed_vocabulary_and_belongs_to_pieces():
-    meta, _ = frontmatter.parse(MINIMAL + "layout: full\n---\nb\n", kind="piece")
+    meta, _ = frontmatter.parse(MINIMAL + HEAD + "layout: full\n---\nb\n", kind="piece")
     assert meta["layout"] == "full"
     with pytest.raises(frontmatter.FrontMatterError, match="is not one of"):
         frontmatter.parse(MINIMAL + "layout: sideways\n---\nb\n", kind="piece")
@@ -199,7 +200,9 @@ def _book(tmp_path, status="published"):
     book.mkdir(parents=True)
     (book / "index.md").write_text(
         f"---\ntitle: The Book\nslug: book\ndate: 2026-01-01\nstatus: {status}\n"
-        "mark: ai-assisted\ndisclosure: [prose]\n---\n\nAbout the book.\n",
+        "mark: ai-assisted\ndisclosure: [prose]\ntrail: The book\n"
+        "subtitle: A book in three pages\nsummary: What the book is about.\n"
+        "---\n\nAbout the book.\n",
         encoding="utf-8")
     (book / "cover.webp").write_text("cover", encoding="utf-8")
     for slug, order, st in (("zeta", 1, "published"), ("middle", 2, "staged"),
@@ -257,29 +260,22 @@ def test_a_staged_pages_files_do_not_ship(shelf):
     assert "pieces/book/middle/media/middle.webp" in preview
 
 
-@pytest.mark.needs_marks
-def test_the_piece_lists_its_released_pages_and_each_page_finds_its_way(shelf):
-    pages = build.plan(content.load())
-    book = pages["pieces/book/index.html"].decode("utf-8")
-    contents = book.split('<ol class="sm-contents">')[1].split("</ol>")[0]
-    assert contents.index("/pieces/book/zeta/") < contents.index("/pieces/book/alpha/")
-    assert "middle" not in book
-
-    zeta = pages["pieces/book/zeta/index.html"].decode("utf-8")
-    nav = zeta.split("sm-page-nav")[1].split("</p>")[0]
-    # Next is alpha: the staged page between them is skipped, not linked.
-    assert 'href="/pieces/book/alpha/"' in nav and "middle" not in nav
-    assert 'href="/pieces/book/"' in nav, "no way back up to the piece"
-    assert "&larr;" not in nav, "the first page has a previous link"
-    alpha = pages["pieces/book/alpha/index.html"].decode("utf-8")
-    assert 'href="/pieces/book/zeta/"' in alpha.split("sm-page-nav")[1]
-
-    # Its own title, its own mark, with the title.
-    assert '<h1 class="sm-title">Chapter zeta</h1><p class="sm-dateline">' in zeta
-    assert 'data-mark="no-ai"' in zeta.split("</h1>")[1].split("</p>")[0]
+def test_a_piece_with_pages_and_no_trail_is_refused(shelf):
+    """The links to a piece's pages live in the trail under its date, never in
+    a list at the foot. Refused even while every page is staged, so the piece
+    cannot change shape on the day one is released."""
+    index = shelf / "book" / "index.md"
+    index.write_text(index.read_text().replace("trail: The book\n", ""), encoding="utf-8")
+    with pytest.raises(content.ContentError, match="no `trail:`"):
+        content.load()
+    for slug in ("zeta", "alpha"):
+        page = shelf / "book" / slug / "index.md"
+        page.write_text(page.read_text().replace("published", "staged"), encoding="utf-8")
+    with pytest.raises(content.ContentError, match="no `trail:`"):
+        content.load()
 
 
-def test_a_piece_with_no_released_pages_shows_no_list(tmp_path, monkeypatch):
+def test_a_piece_with_no_released_pages_shows_no_trail(tmp_path, monkeypatch):
     work = _book(tmp_path)
     for slug in ("zeta", "alpha"):
         (work / "book" / slug / "index.md").write_text(
@@ -288,7 +284,8 @@ def test_a_piece_with_no_released_pages_shows_no_list(tmp_path, monkeypatch):
     monkeypatch.setattr(content, "POSTS", tmp_path / "none")
     monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "none")
     pages = build.plan(content.load())
-    assert "sm-contents" not in pages["pieces/book/index.html"].decode("utf-8")
+    book = pages["pieces/book/index.html"].decode("utf-8")
+    assert "sm-trail" not in book and "sm-page-nav" not in book
     assert sorted(p for p in pages if p.startswith("pieces/book/")) == [
         "pieces/book/cover.webp", "pieces/book/index.html"]
 
@@ -358,7 +355,7 @@ def test_a_trail_replaces_the_contents_and_offers_one_way_on(shelf):
     last page goes back to the piece. The contents list and previous/next go.
     Prove it by rendering both, or by listing the staged page."""
     index = shelf / "book" / "index.md"
-    index.write_text(index.read_text().replace("slug: book\n", "slug: book\ntrail: The shelf\n"),
+    index.write_text(index.read_text().replace("trail: The book\n", "trail: The shelf\n"),
                      encoding="utf-8")
     alpha = shelf / "book" / "alpha" / "index.md"
     alpha.write_text(alpha.read_text().replace("slug: alpha\n", "slug: alpha\ntrail: Last\n"),
@@ -388,3 +385,82 @@ def test_a_trail_replaces_the_contents_and_offers_one_way_on(shelf):
     assert 'href="/pieces/book/zeta/">Next: ' in foot(book)
     assert 'href="/pieces/book/alpha/">Next: ' in foot(zeta)
     assert 'href="/pieces/book/">Back to the shelf' in foot(last)
+
+
+def test_the_way_back_keeps_a_name_capitalised(shelf):
+    """"Back to the cards", but "Back to Mana Map": a label with a capital
+    after its first letter is a name, and lower-casing it misspells it."""
+    index = shelf / "book" / "index.md"
+    index.write_text(index.read_text().replace("trail: The book\n", "trail: Mana Map\n"),
+                     encoding="utf-8")
+    pages = {k: v.decode("utf-8") for k, v in build.plan(content.load()).items()
+             if k.endswith(".html")}
+    last = pages["pieces/book/alpha/index.html"]
+    assert 'href="/pieces/book/">Back to Mana Map' in last.split("sm-page-nav")[1]
+
+
+@pytest.mark.parametrize("drop, why", [
+    ("subtitle: A short line\n", "needs `subtitle`"),
+    ("summary: A short paragraph.\n", "needs `summary`"),
+])
+def test_a_published_piece_without_its_head_is_refused(drop, why):
+    with pytest.raises(frontmatter.FrontMatterError, match=why):
+        frontmatter.parse(MINIMAL + HEAD.replace(drop, "") + "---\nb\n", kind="piece")
+    # Staged, it may go without: a draft is still being written.
+    meta, _ = frontmatter.parse(
+        MINIMAL.replace("published", "staged") + HEAD.replace(drop, "") + "---\nb\n",
+        kind="piece")
+    assert meta["status"] == "staged"
+
+
+@pytest.mark.parametrize("key, words", [("subtitle", 15), ("summary", 60)])
+def test_the_subtitle_is_a_line_and_the_abstract_is_short(key, words):
+    def head(n):
+        values = {"subtitle": "A short line", "summary": "A short paragraph."}
+        values[key] = " ".join(["word"] * n)
+        return "".join(f"{k}: {v}\n" for k, v in values.items())
+    with pytest.raises(frontmatter.FrontMatterError, match=f"{words + 1} words; at most {words}"):
+        frontmatter.parse(MINIMAL + head(words + 1) + "---\nb\n", kind="piece")
+    frontmatter.parse(MINIMAL + head(words) + "---\nb\n", kind="piece")
+
+
+def test_a_pieces_abstract_cannot_be_flagged_away():
+    """A summary flagged `summary` is rendered nowhere; on a piece it is the
+    abstract, which is always shown, so the flag is refused."""
+    with pytest.raises(frontmatter.FrontMatterError, match="flags the summary"):
+        frontmatter.parse(MINIMAL.replace("disclosure: []", "disclosure: [summary]")
+                          + HEAD + "---\nb\n", kind="piece")
+
+
+@pytest.mark.parametrize("kind", ["essay", "piece_page"])
+def test_a_subtitle_belongs_to_a_piece(kind):
+    extra = "order: 1\n" if kind == "piece_page" else "summary: S\ncategory: mathematics\ntags: [proof]\n"
+    with pytest.raises(frontmatter.FrontMatterError, match="belongs to a piece"):
+        frontmatter.parse(MINIMAL + extra + "subtitle: S\n---\nb\n", kind=kind)
+
+
+def test_the_head_is_drawn_in_order(shelf):
+    """Title, subtitle, date, trail, abstract, then the body. Driven through
+    the production build, not a hand-made entry."""
+    book = build.plan(content.load())["pieces/book/index.html"].decode("utf-8")
+    marks = ['<h1 class="sm-title">The Book</h1>',
+             '<p class="sm-subtitle">A book in three pages</p>',
+             'class="sm-dateline"', 'class="sm-dateline sm-trail"',
+             '<p class="sm-lede sm-abstract">What the book is about.</p>',
+             "<p>About the book.</p>"]
+    at = [book.find(m) for m in marks]
+    assert -1 not in at, dict(zip(marks, at))
+    assert at == sorted(at), dict(zip(marks, at))
+
+
+def test_every_published_piece_carries_its_head():
+    """The real content, through the real loader. Completeness against the
+    corpus, not a floor."""
+    corpus = content.load()
+    checked = 0
+    for piece in corpus.pieces:
+        assert piece.meta.get("subtitle") and render.shown_summary(piece), piece.slug
+        if corpus.pages_of(piece):
+            assert piece.meta.get("trail"), piece.slug
+        checked += 1
+    assert checked == len(corpus.pieces) >= 1

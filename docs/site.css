@@ -198,6 +198,11 @@ img, video { max-width: 100%; height: auto; }
 .sm-mark a:hover { color: var(--sm-accent); border-color: var(--sm-accent); }
 
 .sm-lede { font-size: 1.24rem; line-height: 1.5; color: var(--sm-ink-soft); margin: 0 0 2.5rem; }
+/* A piece's subtitle: one line between its title and its date. */
+.sm-subtitle {
+  font-size: 1.35rem; line-height: 1.35; font-style: italic; color: var(--sm-ink-soft);
+  margin: -0.4rem 0 0.9rem;
+}
 
 .sm-prose > * + * { margin-top: 1.35em; }
 .sm-prose h2 {
@@ -247,6 +252,34 @@ figcaption {
   color: var(--sm-ink-faint); margin-top: 0.6rem;
 }
 figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
+
+/* A picture with its table beside it: a card and what was read off it. Two
+   children, always; one column on a phone. */
+.sm-beside {
+  display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: 1.5rem; align-items: start; margin: 2.5rem 0;
+}
+.sm-beside > figure, .sm-beside > table { margin: 0; }
+.sm-beside-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.sm-playing-card img { border-radius: 4.5%/3.2%; }
+@media (max-width: 36rem) {
+  .sm-beside { grid-template-columns: minmax(0, 1fr); }
+  .sm-beside > .sm-playing-card { max-width: 15rem; }
+}
+/* A value a card cannot have, as against one that is zero or "no". */
+.sm-absent { color: var(--sm-ink-faint); font-style: italic; }
+
+/* A drawn diagram. It takes its colours from the page, so it is right in
+   light and dark without a second file. */
+.sm-diagram svg { display: block; width: 100%; height: auto; max-width: 34rem; margin: 0 auto; }
+.sm-diagram text { font-family: var(--sm-sans); fill: var(--sm-ink); }
+.sm-diagram .sm-d-soft { fill: var(--sm-ink-faint); }
+.sm-diagram .sm-d-box { fill: var(--sm-paper-sunk); stroke: var(--sm-rule); }
+.sm-diagram .sm-d-hot { fill: var(--sm-accent); }
+.sm-diagram .sm-d-on-hot { fill: var(--sm-paper); }
+.sm-diagram .sm-d-line { stroke: var(--sm-ink-faint); fill: none; }
+.sm-diagram .sm-d-tip { fill: var(--sm-ink-faint); }
+.sm-diagram .sm-d-hidden { fill: none; stroke: var(--sm-ink-faint); stroke-dasharray: 4 3; }
 
 /* A gallery is a GROUP. Markdown cannot say "these four images are one
    thing", which is why the converter keeps galleries as raw HTML. */
@@ -551,10 +584,6 @@ dialog.sm-viewer::backdrop { background: var(--sm-viewer-room); }
    the gap. */
 .sm-title + .sm-list { margin-top: 2rem; }
 /* A piece's pages, listed on the piece: chapters, sections of a report. */
-.sm-contents { margin: 3rem 0 0; padding: 1.2rem 0 0 1.4rem; border-top: 1px solid var(--sm-rule); }
-.sm-contents li + li { margin-top: 0.5em; }
-.sm-contents a { text-decoration: none; }
-.sm-contents a:hover { text-decoration: underline; }
 .sm-trail { margin: 0.4rem 0 1.6rem; }
 .sm-trail [aria-current] { color: var(--sm-ink); }
 .sm-page-nav { margin: 3rem 0 0; padding-top: 1rem; border-top: 1px solid var(--sm-rule); }

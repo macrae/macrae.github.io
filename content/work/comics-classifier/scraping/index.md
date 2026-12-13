@@ -13,6 +13,7 @@ source: wordpress-rest-v2
 summary: "Lessons from a deliberately scrappy scraper: JSONL over JSON, an append-only log, and why the data-collection code does not deserve to be a proper package."
 disclosure: [summary, prose]
 mark: ai-assisted
+trail: The scraper
 ---
 
 ComicsNet needed labeled data, and a lot of it. I got it by scraping [https://www.comics.org](https://www.comics.org) with a module I don’t consider a _proper_ Python package at all yet; maybe ever. These are the lessons from building it:

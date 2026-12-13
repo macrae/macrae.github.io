@@ -39,7 +39,8 @@ slug: fambam                # must equal the folder name
 date: 2026-12-09
 updated: 2026-12-20         # optional; shows as "revised December 2026"
 status: staged              # staged | published | archived
-summary: "One sentence."    # shown under the title and in lists
+subtitle: "One line."       # pieces only, required to publish: under the title
+summary: "One sentence."    # a piece's abstract, under the date; also in lists
 mark: ai-assisted           # optional; shown nowhere while marks are off
 disclosure: [prose, images] # optional; `summary` here hides the summary
 layout: full                # pieces only: prose | wide | full
@@ -52,14 +53,21 @@ tags: [comics]              # essays only
 **Status.** `staged` shows in `make write` and nowhere public. `published` is
 live. `archived` is kept in the repository and shown nowhere. To release a
 page, change `staged` to `published` (an essay also needs `summary`,
-`category` and `tags`).
+`category` and `tags`; a piece needs `subtitle` and `summary`).
+
+**Every piece's landing page opens the same way**, in this order: the title,
+the subtitle (one line, at most 15 words), the date, the line naming its
+pages, and the abstract (`summary`, at most 60 words). The site draws that
+part; you write only the two lines. Everything below it is yours. The build
+refuses a published piece without them.
 
 **`trail: The cards`** on a piece puts one line under its date that names the
 piece and its chapters (the page you are on is plain text, the others are
 links), and one link at the foot to the next page. The value is the name the
 page goes by in that line; a chapter can set its own shorter name the same
-way. Without it a piece gets a numbered list of chapters at its foot. The
-foot link's wording is in `content/site.toml` under `[pieces]`.
+way. **A piece with chapters must have it**: the build refuses one without,
+even while every chapter is staged. The foot link's wording is in
+`content/site.toml` under `[pieces]`.
 
 **`viewer: true`** on a piece or a chapter turns its picture grids into a
 viewer: click a picture and it opens large, with a close button and arrows to

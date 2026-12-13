@@ -344,3 +344,12 @@ def absolute(url):
     if url.startswith(("http://", "https://")):
         return url
     return SITE_URL.rstrip("/") + url
+
+
+# THE HEAD OF A PIECE'S LANDING PAGE IS FIXED (Sean, 12 December 2026). Title,
+# subtitle, date, the trail to its pages, the abstract, in that order, drawn
+# by render.render_piece and never by the piece. The body below stays free.
+# The subtitle is one line; the abstract is a short paragraph. Words, counted
+# by whitespace.
+SUBTITLE_MAX_WORDS = 15
+ABSTRACT_MAX_WORDS = 60

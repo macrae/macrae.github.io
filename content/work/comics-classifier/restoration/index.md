@@ -13,6 +13,7 @@ source: wordpress-rest-v2
 summary: "A character classifier that looked accurate turned out to be reading logos and barcodes rather than drawings. Building a network to strip them away."
 disclosure: [summary, prose]
 mark: ai-assisted
+trail: The restoration
 ---
 
 I trained a network to remove the barcode from a comic book cover and fill in the drawing underneath, and a second one to sharpen and recolor the result. It works as a proof of concept. Barcodes are the only thing it removes so far; logos and titles are next.

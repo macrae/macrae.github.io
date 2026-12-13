@@ -4,9 +4,11 @@ slug: mana-map
 date: 2026-09-22
 updated: 2026-12-12
 status: published
+subtitle: "A map of every Magic card, for building Commander decks"
 summary: "About 35,000 Magic: The Gathering cards on one map, placed by what they do."
 category: machine-learning
 tags: [latent-space]
+trail: Mana Map
 disclosure: [prose]
 mark: ai-assisted
 ---

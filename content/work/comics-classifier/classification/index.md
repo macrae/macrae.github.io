@@ -14,6 +14,7 @@ updated: 2020-05-24
 summary: "112,000 comic covers scraped from the Grand Comics Database, and a multi-label classifier for the characters drawn on them."
 disclosure: [summary, prose]
 mark: ai-assisted
+trail: The classifier
 ---
 
 I trained a network to name the Justice League characters on a comic book cover. It reported 95% accuracy, and it got there by reading the barcode, the publisher logo and the series title instead of the drawing. This chapter covers the dataset, the model, and how I found that out.
