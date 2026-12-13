@@ -10,6 +10,7 @@ wp_excerpt: "Here I present the lessons I learned while creating a web-scraper m
 wp_categories: [Data Science]
 wp_tags: [ComicsNet, Web Scraping]
 source: wordpress-rest-v2
+updated: 2026-12-12
 summary: "Lessons from a deliberately scrappy scraper: JSONL over JSON, an append-only log, and why the data-collection code does not deserve to be a proper package."
 disclosure: [summary, prose]
 mark: ai-assisted
@@ -90,7 +91,7 @@ Here’s a single record in the scraped dataset. Each row in the JSONL file cont
 
 The value of the `save_to` key points to a path containing the cover image:
 
-![](media/Screen-Shot-2020-02-09-at-2.36.16-PM.webp)
+<figure class="sm-figure-narrow"><img alt="Action Comics #1, June 1938: Superman lifting a green car over his head." src="media/Screen-Shot-2020-02-09-at-2.36.16-PM.webp"/></figure>
 
 ## Start with Beautiful Soup
 
@@ -119,7 +120,7 @@ https://www.comics.org/publisher/54/?page=1
 
 That is publisher 54 (Detective Comics, or DC), page 1. Each publisher page has a table of its published Series with some metadata.
 
-![](media/Screen-Shot-2020-02-09-at-2.07.03-PM.webp)
+<figure class="sm-screenshot"><img alt="The DC publisher page on comics.org: a table of series with year, issue count, cover gallery link and dates." src="media/Screen-Shot-2020-02-09-at-2.07.03-PM.webp"/></figure>
 
 The “Covers” field links to a Series page. Click through and the path changes.
 
@@ -127,7 +128,7 @@ The “Covers” field links to a Series page. Click through and the path change
 https://www.comics.org/series/3370/covers/
 ```
 
-![](media/Screen-Shot-2020-02-09-at-2.16.02-PM.webp)
+<figure class="sm-screenshot"><img alt="The comics.org series page for ’Mazing Man Special, 1987, with three covers." src="media/Screen-Shot-2020-02-09-at-2.16.02-PM.webp"/></figure>
 
 From the Series page, it was an exercise in mapping over each issue, collecting the links, and following each to its Issue page.
 
@@ -135,7 +136,7 @@ From the Series page, it was an exercise in mapping over each issue, collecting 
 https://www.comics.org/issue/42256/
 ```
 
-![](media/Screen-Shot-2020-02-09-at-2.23.08-PM.webp)
+<figure class="sm-screenshot"><img alt="The comics.org issue page for ’Mazing Man Special #1, with price, pages, on-sale date and the cover’s credits." src="media/Screen-Shot-2020-02-09-at-2.23.08-PM.webp"/></figure>
 
 I scraped the cover metadata from the Issue page, then followed its link to the cover image:
 
@@ -143,7 +144,7 @@ I scraped the cover metadata from the Issue page, then followed its link to the 
 https://www.comics.org/issue/42256/cover/4/
 ```
 
-![](media/Screen-Shot-2020-02-09-at-2.25.20-PM.webp)
+<figure class="sm-screenshot"><img alt="The comics.org cover page for ’Mazing Man Special #1." src="media/Screen-Shot-2020-02-09-at-2.25.20-PM.webp"/></figure>
 
 Last, download the attached jpeg and log the issue metadata and the image.
 

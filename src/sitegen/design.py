@@ -379,6 +379,19 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
                  itself, and these grids hung off a phone screen. */
               grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
 .sm-gallery figure { margin: 0; }
+/* A fixed number of columns, when the columns mean something (input,
+   prediction, actual). Labels go in a header row of figcaptions. */
+.sm-gallery.sm-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sm-gallery.sm-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sm-gallery figcaption { text-align: center; }
+.sm-gallery .sm-col-head { font-size: var(--sm-text-sm); color: var(--sm-ink-soft); text-align: center;
+                           letter-spacing: var(--sm-track-label); text-transform: uppercase; }
+/* A screenshot of a web page stays one, framed, and a little dimmer in the dark. */
+.sm-screenshot img { border: 1px solid var(--sm-rule); border-radius: 6px; }
+@media (prefers-color-scheme: dark) { .sm-screenshot img { filter: brightness(0.84); } }
+.sm-diagram .sm-d-dot-soft circle { fill: var(--sm-ink-faint); stroke: none; }
+.sm-diagram .sm-d-down { stroke: var(--sm-accent); stroke-width: 1.4; fill: none; }
+.sm-diagram .sm-d-up { stroke: var(--sm-depart); stroke-width: 1.4; fill: none; }
 
 /* Playing cards. `auto-fill`, not `auto-fit`: a section holding ONE card must
    not stretch it across the page (the commander did, 1300px wide). */

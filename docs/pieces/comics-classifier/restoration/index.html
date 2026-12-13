@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Restoration of Original Drawings from Comic Book Covers — ComicsNet — Sean MacRae</title><link rel="canonical" href="https://seanmacrae.com/pieces/comics-classifier/restoration/"><link rel="stylesheet" href="/site.css?v=e22ff0d1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513"><meta property="og:site_name" content="Sean MacRae"><meta property="og:title" content="Restoration of Original Drawings from Comic Book Covers — ComicsNet"><meta property="og:type" content="article"><meta property="og:url" content="https://seanmacrae.com/pieces/comics-classifier/restoration/"><meta name="twitter:card" content="summary"><meta property="og:image" content="https://seanmacrae.com/assets/share-default.png"></head>
-<body><a class="sm-skip" href="#main">Skip to content</a><header class="sm-head"><div class="sm-head-inner"><a class="sm-wordmark" href="/">Home</a><nav class="sm-nav" aria-label="Site"><a href="/pieces/" aria-current="page">Pieces</a></nav></div></header><main class="sm-trim" id="main"><article class="sm-prose sm-piece sm-piece-prose"><h1 class="sm-title">Restoration of Original Drawings from Comic Book Covers</h1><p class="sm-dateline"><time datetime="2020-05-24">24 May 2020</time></p><nav class="sm-dateline sm-trail" aria-label="Pages of this piece"><a href="/pieces/comics-classifier/">ComicsNet</a> &middot; <a href="/pieces/comics-classifier/motivation/">Why</a> &middot; <a href="/pieces/comics-classifier/scraping/">The scraper</a> &middot; <a href="/pieces/comics-classifier/classification/">The classifier</a> &middot; <span aria-current="page">The restoration</span></nav><p>I trained a network to remove the barcode from a comic book cover and fill in the drawing underneath, and a second one to sharpen and recolor the result. It works as a proof of concept. Barcodes are the only thing it removes so far; logos and titles are next.</p>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Restoration of Original Drawings from Comic Book Covers — ComicsNet — Sean MacRae</title><link rel="canonical" href="https://seanmacrae.com/pieces/comics-classifier/restoration/"><link rel="stylesheet" href="/site.css?v=e7bfe842"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513"><meta property="og:site_name" content="Sean MacRae"><meta property="og:title" content="Restoration of Original Drawings from Comic Book Covers — ComicsNet"><meta property="og:type" content="article"><meta property="og:url" content="https://seanmacrae.com/pieces/comics-classifier/restoration/"><meta name="twitter:card" content="summary"><meta property="og:image" content="https://seanmacrae.com/assets/share-default.png"></head>
+<body><a class="sm-skip" href="#main">Skip to content</a><header class="sm-head"><div class="sm-head-inner"><a class="sm-wordmark" href="/">Home</a><nav class="sm-nav" aria-label="Site"><a href="/pieces/" aria-current="page">Pieces</a></nav></div></header><main class="sm-trim" id="main"><article class="sm-prose sm-piece sm-piece-prose"><h1 class="sm-title">Restoration of Original Drawings from Comic Book Covers</h1><p class="sm-dateline"><time datetime="2020-05-24">24 May 2020</time> &middot; revised December 2026</p><nav class="sm-dateline sm-trail" aria-label="Pages of this piece"><a href="/pieces/comics-classifier/">ComicsNet</a> &middot; <a href="/pieces/comics-classifier/motivation/">Why</a> &middot; <a href="/pieces/comics-classifier/scraping/">The scraper</a> &middot; <a href="/pieces/comics-classifier/classification/">The classifier</a> &middot; <span aria-current="page">The restoration</span></nav><p>I trained a network to remove the barcode from a comic book cover and fill in the drawing underneath, and a second one to sharpen and recolor the result. It works as a proof of concept. Barcodes are the only thing it removes so far; logos and titles are next.</p>
 <h2 id="why-the-detour">Why the detour<a class="sm-anchor" href="#why-the-detour" aria-label="Link to this section">¶</a></h2><p>In <a href="/pieces/comics-classifier/classification/">the last chapter</a>, I discovered that the classifier’s precision was spurious. It wasn’t using the drawing to classify characters, things like Superman’s “S” or Aquaman’s trident. It was keying off the series title, the publisher logo, and the price and on-sale-date inset.</p>
-<p><img src="media/Screen-Shot-2020-05-13-at-9.50.14-PM-2.webp" alt="" width="628" height="842" loading="lazy" decoding="async"></p>
+<figure class="sm-figure-narrow"><img alt="Grad-CAM heat map over Detective Comics #1000: the whole cover glows except the drawing of the Joker, Batman and Robin." src="media/gradcam-detective-1000.webp" width="536" height="790"/></figure>
 <p>The highlighted areas are the pixels that activated to correctly classify this image as containing Batman. The model is keying off almost everything except the art!</p>
 <p>Given that the goal of this project is machine-generated comic book art, this is not great. In hindsight, it is not at all surprising either. Logos, titles and insets give the most information about who may appear on a cover. A lot of Detective Comics carry the same headshot of Batman’s cape and cowl as an inset, <em>and it’s always the same; pixel for pixel, cover to cover</em>. Superman is always on Action Comics, and the Action Comics font and size have been the same <em>for decades</em>. These non-drawn features are more correlated with a character’s appearance than the drawings of the character are.</p>
 <p>Training a machine to reason about, and eventually create, comic book covers is entirely possible. It will take a detour first, and what may seem like some yak shaving.</p>
@@ -28,7 +28,117 @@
 <p>I’d call this a successful proof of concept for restoring covers to something like their original drawn form.</p>
 <h3 id="an-algorithmic-aside">An Algorithmic Aside<a class="sm-anchor" href="#an-algorithmic-aside" aria-label="Link to this section">¶</a></h3><p>All of these images went through <em>the same algorithm</em>. Nothing bespoke happens for any single image. It’s one model, with one set of learned weights, applied the same way to every image. That makes it 100% automated, as required, and it can be run on any image, barcode or not, comic book or not. I suspect it wouldn’t work well on a non-comic image, because it was trained on comic book data.</p>
 <h2 id="the-nuts-bolts">The Nuts &amp; Bolts<a class="sm-anchor" href="#the-nuts-bolts" aria-label="Link to this section">¶</a></h2><h3 id="model-definition">Model Definition<a class="sm-anchor" href="#model-definition" aria-label="Link to this section">¶</a></h3><p>Before any coding, I researched image restoration techniques and came across <a href="https://arxiv.org/abs/1505.04597" rel="noopener" class="sm-external">UNETs</a>. The UNET is a fully convolutional neural net (no fully connected layers) that maps an input image to an output image by first downsampling, then upsampling. Unlike many other neural nets, its output is not a class label or a number. It is a wholly new image.</p>
-<p><img src="media/Screen-Shot-2020-05-17-at-7.24.27-PM.webp" alt="" width="1478" height="972" loading="lazy" decoding="async"></p>
+<figure class="sm-diagram sm-chart">
+<!-- comicsnet:unet -->
+<svg viewBox="0 0 640 424" role="img" aria-label="The U-Net. On the left, the image shrinks from 572 to 28 pixels square through pairs of 3 by 3 convolutions and 2 by 2 max pools, while the channels grow from 64 to 1,024. On the right, up-convolutions grow it back to 388 pixels square and the channels fall to 64; at each level the left side's feature maps are copied across and joined to the right side's. Numbers over each bar are channels; the numbers beside each row are its width in pixels.">
+<defs><marker id="cn-tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="sm-d-tip" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="sm-d-box" x="70" y="40" width="4.6" height="50"/>
+<text class="sm-d-label" x="72.3" y="101" font-size="9" text-anchor="middle">1</text>
+<rect class="sm-d-box" x="87.6" y="40" width="9" height="50"/>
+<text class="sm-d-label" x="92.1" y="101" font-size="9" text-anchor="middle">64</text>
+<line class="sm-d-line" x1="75.6" y1="65.0" x2="86.6" y2="65.0" marker-end="url(#cn-tip2)"/>
+<rect class="sm-d-box" x="109.6" y="40" width="9" height="50"/>
+<text class="sm-d-label" x="114.1" y="101" font-size="9" text-anchor="middle">64</text>
+<line class="sm-d-line" x1="97.6" y1="65.0" x2="108.6" y2="65.0" marker-end="url(#cn-tip2)"/>
+<text class="sm-d-label" x="64" y="68" font-size="9" text-anchor="end">572²</text>
+<rect class="sm-d-box" x="109.6" y="116" width="9" height="44"/>
+<text class="sm-d-label" x="114.1" y="171" font-size="9" text-anchor="middle">64</text>
+<rect class="sm-d-box" x="131.6" y="116" width="11.1" height="44"/>
+<text class="sm-d-label" x="137.2" y="171" font-size="9" text-anchor="middle">128</text>
+<line class="sm-d-line" x1="119.6" y1="138.0" x2="130.6" y2="138.0" marker-end="url(#cn-tip2)"/>
+<rect class="sm-d-box" x="155.7" y="116" width="11.1" height="44"/>
+<text class="sm-d-label" x="161.2" y="171" font-size="9" text-anchor="middle">128</text>
+<line class="sm-d-line" x1="143.7" y1="138.0" x2="154.7" y2="138.0" marker-end="url(#cn-tip2)"/>
+<text class="sm-d-label" x="103.6" y="141" font-size="9" text-anchor="end">284²</text>
+<rect class="sm-d-box" x="155.7" y="192" width="11.1" height="38"/>
+<text class="sm-d-label" x="161.2" y="241" font-size="9" text-anchor="middle">128</text>
+<rect class="sm-d-box" x="179.8" y="192" width="14" height="38"/>
+<text class="sm-d-label" x="186.8" y="241" font-size="9" text-anchor="middle">256</text>
+<line class="sm-d-line" x1="167.8" y1="211.0" x2="178.8" y2="211.0" marker-end="url(#cn-tip2)"/>
+<rect class="sm-d-box" x="206.8" y="192" width="14" height="38"/>
+<text class="sm-d-label" x="213.8" y="241" font-size="9" text-anchor="middle">256</text>
+<line class="sm-d-line" x1="194.8" y1="211.0" x2="205.8" y2="211.0" marker-end="url(#cn-tip2)"/>
+<text class="sm-d-label" x="149.7" y="214" font-size="9" text-anchor="end">140²</text>
+<rect class="sm-d-box" x="206.8" y="268" width="14" height="32"/>
+<text class="sm-d-label" x="213.8" y="311" font-size="9" text-anchor="middle">256</text>
+<rect class="sm-d-box" x="233.8" y="268" width="18.1" height="32"/>
+<text class="sm-d-label" x="242.8" y="311" font-size="9" text-anchor="middle">512</text>
+<line class="sm-d-line" x1="221.8" y1="284.0" x2="232.8" y2="284.0" marker-end="url(#cn-tip2)"/>
+<rect class="sm-d-box" x="264.9" y="268" width="18.1" height="32"/>
+<text class="sm-d-label" x="274" y="311" font-size="9" text-anchor="middle">512</text>
+<line class="sm-d-line" x1="252.9" y1="284.0" x2="263.9" y2="284.0" marker-end="url(#cn-tip2)"/>
+<text class="sm-d-label" x="200.8" y="287" font-size="9" text-anchor="end">68²</text>
+<rect class="sm-d-box" x="264.9" y="344" width="18.1" height="26"/>
+<text class="sm-d-label" x="274" y="381" font-size="9" text-anchor="middle">512</text>
+<rect class="sm-d-box" x="296.1" y="344" width="24" height="26"/>
+<text class="sm-d-label" x="308.1" y="381" font-size="9" text-anchor="middle">1,024</text>
+<line class="sm-d-line" x1="284.1" y1="357.0" x2="295.1" y2="357.0" marker-end="url(#cn-tip2)"/>
+<rect class="sm-d-box" x="333.1" y="344" width="24" height="26"/>
+<text class="sm-d-label" x="345.1" y="381" font-size="9" text-anchor="middle">1,024</text>
+<line class="sm-d-line" x1="321.1" y1="357.0" x2="332.1" y2="357.0" marker-end="url(#cn-tip2)"/>
+<text class="sm-d-label" x="258.9" y="360" font-size="9" text-anchor="end">32²</text>
+<line class="sm-d-down" x1="112.6" y1="105" x2="112.6" y2="114" marker-end="url(#cn-tip2)"/>
+<line class="sm-d-down" x1="158.7" y1="175" x2="158.7" y2="190" marker-end="url(#cn-tip2)"/>
+<line class="sm-d-down" x1="209.8" y1="245" x2="209.8" y2="266" marker-end="url(#cn-tip2)"/>
+<line class="sm-d-down" x1="267.9" y1="315" x2="267.9" y2="342" marker-end="url(#cn-tip2)"/>
+<rect class="sm-d-box" x="333.1" y="268" width="24" height="32"/>
+<text class="sm-d-label" x="345.1" y="311" font-size="9" text-anchor="middle">1,024</text>
+<rect class="sm-d-box" x="370.1" y="268" width="18.1" height="32"/>
+<text class="sm-d-label" x="379.1" y="311" font-size="9" text-anchor="middle">512</text>
+<line class="sm-d-line" x1="358.1" y1="284.0" x2="369.1" y2="284.0" marker-end="url(#cn-tip2)"/>
+<rect class="sm-d-box" x="401.2" y="268" width="18.1" height="32"/>
+<text class="sm-d-label" x="410.3" y="311" font-size="9" text-anchor="middle">512</text>
+<line class="sm-d-line" x1="389.2" y1="284.0" x2="400.2" y2="284.0" marker-end="url(#cn-tip2)"/>
+<line class="sm-d-up" x1="336.1" y1="342" x2="336.1" y2="315" marker-end="url(#cn-tip2)"/>
+<text class="sm-d-label" x="425.3" y="287" font-size="9" text-anchor="start">52²</text>
+<rect class="sm-d-box" x="401.2" y="192" width="18.1" height="38"/>
+<text class="sm-d-label" x="410.3" y="241" font-size="9" text-anchor="middle">512</text>
+<rect class="sm-d-box" x="432.3" y="192" width="14" height="38"/>
+<text class="sm-d-label" x="439.3" y="241" font-size="9" text-anchor="middle">256</text>
+<line class="sm-d-line" x1="420.3" y1="211.0" x2="431.3" y2="211.0" marker-end="url(#cn-tip2)"/>
+<rect class="sm-d-box" x="459.3" y="192" width="14" height="38"/>
+<text class="sm-d-label" x="466.3" y="241" font-size="9" text-anchor="middle">256</text>
+<line class="sm-d-line" x1="447.3" y1="211.0" x2="458.3" y2="211.0" marker-end="url(#cn-tip2)"/>
+<line class="sm-d-up" x1="404.2" y1="266" x2="404.2" y2="245" marker-end="url(#cn-tip2)"/>
+<text class="sm-d-label" x="479.3" y="214" font-size="9" text-anchor="start">100²</text>
+<rect class="sm-d-box" x="459.3" y="116" width="14" height="44"/>
+<text class="sm-d-label" x="466.3" y="171" font-size="9" text-anchor="middle">256</text>
+<rect class="sm-d-box" x="486.3" y="116" width="11.1" height="44"/>
+<text class="sm-d-label" x="491.9" y="171" font-size="9" text-anchor="middle">128</text>
+<line class="sm-d-line" x1="474.3" y1="138.0" x2="485.3" y2="138.0" marker-end="url(#cn-tip2)"/>
+<rect class="sm-d-box" x="510.4" y="116" width="11.1" height="44"/>
+<text class="sm-d-label" x="515.9" y="171" font-size="9" text-anchor="middle">128</text>
+<line class="sm-d-line" x1="498.4" y1="138.0" x2="509.4" y2="138.0" marker-end="url(#cn-tip2)"/>
+<line class="sm-d-up" x1="462.3" y1="190" x2="462.3" y2="175" marker-end="url(#cn-tip2)"/>
+<text class="sm-d-label" x="527.5" y="141" font-size="9" text-anchor="start">196²</text>
+<rect class="sm-d-box" x="510.4" y="40" width="11.1" height="50"/>
+<text class="sm-d-label" x="515.9" y="101" font-size="9" text-anchor="middle">128</text>
+<rect class="sm-d-box" x="534.5" y="40" width="9" height="50"/>
+<text class="sm-d-label" x="539" y="101" font-size="9" text-anchor="middle">64</text>
+<line class="sm-d-line" x1="522.5" y1="65.0" x2="533.5" y2="65.0" marker-end="url(#cn-tip2)"/>
+<rect class="sm-d-box" x="556.5" y="40" width="9" height="50"/>
+<text class="sm-d-label" x="561" y="101" font-size="9" text-anchor="middle">64</text>
+<line class="sm-d-line" x1="544.5" y1="65.0" x2="555.5" y2="65.0" marker-end="url(#cn-tip2)"/>
+<line class="sm-d-up" x1="513.4" y1="114" x2="513.4" y2="105" marker-end="url(#cn-tip2)"/>
+<text class="sm-d-label" x="593.5" y="68" font-size="9" text-anchor="start">388²</text>
+<line class="sm-d-line" x1="121.6" y1="65" x2="507.4" y2="65" stroke-dasharray="2 3" marker-end="url(#cn-tip2)"/>
+<line class="sm-d-line" x1="169.8" y1="138" x2="456.3" y2="138" stroke-dasharray="2 3" marker-end="url(#cn-tip2)"/>
+<line class="sm-d-line" x1="223.8" y1="211" x2="398.2" y2="211" stroke-dasharray="2 3" marker-end="url(#cn-tip2)"/>
+<line class="sm-d-line" x1="286.1" y1="284" x2="330.1" y2="284" stroke-dasharray="2 3" marker-end="url(#cn-tip2)"/>
+<line class="sm-d-line" x1="567.5" y1="65.0" x2="587.5" y2="65.0" marker-end="url(#cn-tip2)"/>
+<text class="sm-d-label" x="577.5" y="32" font-size="10" text-anchor="middle">output</text>
+<text class="sm-d-label" x="70" y="32" font-size="10" text-anchor="start">input</text>
+<line class="sm-d-line" x1="40" y1="410" x2="62" y2="410"/>
+<text class="sm-d-label" x="68" y="414" font-size="11" text-anchor="start">3×3 convolution</text>
+<line class="sm-d-down" x1="190" y1="410" x2="212" y2="410"/>
+<text class="sm-d-label" x="218" y="414" font-size="11" text-anchor="start">2×2 max pool</text>
+<line class="sm-d-up" x1="340" y1="410" x2="362" y2="410"/>
+<text class="sm-d-label" x="368" y="414" font-size="11" text-anchor="start">2×2 up-convolution</text>
+<line class="sm-d-line" x1="490" y1="410" x2="512" y2="410" stroke-dasharray="2 3"/>
+<text class="sm-d-label" x="518" y="414" font-size="11" text-anchor="start">copy across</text>
+</svg>
+<figcaption>The U-Net, redrawn from Ronneberger, Fischer and Brox (2015) with its sizes.</figcaption>
+</figure>
 <p>Downsampling shrinks the image through consecutive convolution and max-pooling operations. As the image gets smaller, the number of convolution channels increases, a typical pattern in CNNs that helps the model understand <em>what</em> is in an image. That understanding comes at the cost of locality, or <em>where</em> something is.</p>
 <p>Upsampling restores location. It uses a process known as <a href="https://medium.com/activating-robotic-minds/up-sampling-with-transposed-convolution-9ae4f2df52d0" rel="noopener" class="sm-external">transposed convolution</a>. In a convolution, you map many pixels to one, so to go backward you map one pixel to many. There are many possible solutions in that direction, and the learnable parameters work to find the most workable one.</p>
 <h3 id="the-dataset">The Dataset<a class="sm-anchor" href="#the-dataset" aria-label="Link to this section">¶</a></h3><p>I trained a UNET to go from an image with barcodes to the same image without them. I didn’t have two datasets configured like that, so I made them:</p>
@@ -40,11 +150,119 @@
 <figure class="sm-gallery-fig"><div class="sm-gallery"><figure><img alt="Green Lantern #164, original cover (2003)" height="480" src="media/Green-Lantern-Green-Lantern-164-Original-2003-05-14-1.webp" width="400"/></figure><figure><img alt="Detective Comics #33, original cover (2014)" height="480" src="media/Detective-Comics-Detective-Comics-33-Original-2014-07-09-1.webp" width="400"/></figure><figure><img alt="Injustice vs. Masters of the Universe #2, original cover (2018)" height="480" src="media/Injustice-vs.-Masters-of-the-Universe-Injustice-vs.-Masters-of-the-Universe-2-Original-2018-08-15.webp" width="400"/></figure><figure><img alt="Green Lantern #49, neal adams variant cover (2016)" height="480" src="media/Green-Lantern-Green-Lantern-49-Neal-Adams-Variant-2016-02-03.webp" width="400"/></figure><figure><img alt="Detective Comics #35, cliff chiang variant cover cover (2014)" height="480" src="media/Detective-Comics-Detective-Comics-35-Cliff-Chiang-Variant-Cover-2014-10-01.webp" width="400"/></figure><figure><img alt="Action Comics #510, original cover (1980)" height="480" src="media/Action-Comics-Action-Comics-510-Original-1980-05-27-3.webp" width="400"/></figure></div><figcaption>Each of the above images is an input in the UNET. Each input has a corresponding target, which is the same image without barcodes. The model will attempt to map the input to the target image.</figcaption></figure>
 <h3 id="model-training">Model Training<a class="sm-anchor" href="#model-training" aria-label="Link to this section">¶</a></h3><p>I used <a href="https://www.fast.ai/" rel="noopener" class="sm-external">fastai</a> to load a UNET quickly. There are times when fastai is so good at what it does, it feels like cheating. For a first pass, where the goal is to show the approach is feasible and build intuition for model choice and hyperparameters, that’s OK. Moving forward, I’d want to inspect and tweak the UNET in the fastai library and customize it for this task.</p>
 <p>Due to memory constraints, I resized the images to 200 x 300 and used a batch size of 32. I set the learning rate with fastai’s handy learning rate finder and trained for ten epochs.</p>
-<p><img src="media/Screen-Shot-2020-05-17-at-9.04.25-PM.webp" alt="" width="762" height="734" loading="lazy" decoding="async"></p>
-<p>Excellent! It’s definitely learning something! I then trained for five more epochs at a lower learning rate.</p>
-<p><img src="media/Screen-Shot-2020-05-17-at-9.04.43-PM.webp" alt="" width="762" height="416" loading="lazy" decoding="async"></p>
-<p>This looks about as good as it’s going to get. Here’s what the model learned, comparing the input to the predicted and actual images.</p>
-<h4 id="input-prediction-actual">Input / Prediction / Actual<a class="sm-anchor" href="#input-prediction-actual" aria-label="Link to this section">¶</a></h4><p><img src="media/Screen-Shot-2020-05-17-at-9.02.39-PM.webp" alt="" width="1368" height="1438" loading="lazy" decoding="async"></p>
+<div class="sm-table-scroll"><table><thead>
+<tr>
+<th style="text-align:right">Epoch</th>
+<th style="text-align:right">Train loss</th>
+<th style="text-align:right">Valid loss</th>
+<th style="text-align:right">Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.456586</td>
+<td style="text-align:right">0.443290</td>
+<td style="text-align:right">04:10</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0.418201</td>
+<td style="text-align:right">0.412821</td>
+<td style="text-align:right">04:07</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.408808</td>
+<td style="text-align:right">0.401137</td>
+<td style="text-align:right">04:07</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0.395104</td>
+<td style="text-align:right">0.397912</td>
+<td style="text-align:right">04:07</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0.393539</td>
+<td style="text-align:right">0.394097</td>
+<td style="text-align:right">04:08</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0.390271</td>
+<td style="text-align:right">0.392835</td>
+<td style="text-align:right">04:07</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0.389064</td>
+<td style="text-align:right">0.393468</td>
+<td style="text-align:right">04:08</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">0.387193</td>
+<td style="text-align:right">0.390400</td>
+<td style="text-align:right">04:08</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0.375428</td>
+<td style="text-align:right">0.387582</td>
+<td style="text-align:right">04:08</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">0.376051</td>
+<td style="text-align:right">0.387029</td>
+<td style="text-align:right">04:08</td>
+</tr>
+</tbody>
+</table></div><p>Excellent! It’s definitely learning something! I then trained for five more epochs at a lower learning rate.</p>
+<div class="sm-table-scroll"><table><thead>
+<tr>
+<th style="text-align:right">Epoch</th>
+<th style="text-align:right">Train loss</th>
+<th style="text-align:right">Valid loss</th>
+<th style="text-align:right">Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.378109</td>
+<td style="text-align:right">0.388310</td>
+<td style="text-align:right">04:20</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0.372489</td>
+<td style="text-align:right">0.388344</td>
+<td style="text-align:right">04:20</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.372875</td>
+<td style="text-align:right">0.387135</td>
+<td style="text-align:right">04:20</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0.370693</td>
+<td style="text-align:right">0.387328</td>
+<td style="text-align:right">04:20</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0.368503</td>
+<td style="text-align:right">0.387504</td>
+<td style="text-align:right">04:20</td>
+</tr>
+</tbody>
+</table></div><p>This looks about as good as it’s going to get. Here’s what the model learned, comparing the input to the predicted and actual images.</p>
+<div class="sm-gallery sm-cols-3"><p class="sm-col-head">Input</p><p class="sm-col-head">Prediction</p><p class="sm-col-head">Actual</p><figure><img alt="JLA cover, input" src="media/debarcoder-1-input.webp" width="277" height="413"/></figure><figure><img alt="JLA cover, prediction" src="media/debarcoder-1-prediction.webp" width="277" height="413"/></figure><figure><img alt="JLA cover, actual" src="media/debarcoder-1-actual.webp" width="277" height="413"/></figure><figure><img alt="Justice League cover, input" src="media/debarcoder-2-input.webp" width="277" height="413"/></figure><figure><img alt="Justice League cover, prediction" src="media/debarcoder-2-prediction.webp" width="277" height="413"/></figure><figure><img alt="Justice League cover, actual" src="media/debarcoder-2-actual.webp" width="277" height="413"/></figure><figure><img alt="Wonder Woman cover, input" src="media/debarcoder-3-input.webp" width="277" height="413"/></figure><figure><img alt="Wonder Woman cover, prediction" src="media/debarcoder-3-prediction.webp" width="277" height="413"/></figure><figure><img alt="Wonder Woman cover, actual" src="media/debarcoder-3-actual.webp" width="277" height="413"/></figure></div>
 <p>Comparing prediction to actual, the model is doing OK. It looks like somebody spilled water on an ink drawing and blotted it up. But this task would be tricky even for a human. Artistic ability aside, if somebody handed you a cover with barcodes pasted over it, you would struggle to recreate what’s underneath, depending on where they fall.</p>
 <p>The model reflects that pretty well:</p>
 <ul>
@@ -56,12 +274,81 @@
 <p>Now, notice that the prediction is discolored! It’s also been downsampled to 200 x 300 (a choice I made). So the barcode has been replaced with a smudge, and the image is blurry and discolored. Not ideal, but that’s OK, I can just train another model to fix it!</p>
 <h2 id="the-high-reser">The High-Reser<a class="sm-anchor" href="#the-high-reser" aria-label="Link to this section">¶</a></h2><p>The debarcoder kind of works, but its output is lower resolution and discolored. The second model upsamples that image back to 400 x 600 and recolors it, using a similar UNET architecture.</p>
 <p>At the larger image size, I could only train with a batch size of 1 on my hardware. That is Stochastic Gradient Descent (SGD): the weights are updated once for every image, and each image is selected at random, hence <em>stochastic</em>. SGD is <em>noisy</em> for that reason. The noise can help move the loss out of local minimums, and it can also keep it from converging to a global minimum. Just something to keep in mind when training this way.</p>
-<p>Here’s an example of the training data. We want to go from the image on the right, 200 x 300 and discolored, to the image on the left, 400 x 600 and accurately colored.</p>
-<p><img src="media/Screen-Shot-2020-05-17-at-9.05.50-PM.webp" alt="" width="1016" height="1264" loading="lazy" decoding="async"></p>
+<p>Here’s an example of the training data. We want to go from the image on the left, 200 x 300 and discolored, to the image on the right, 400 x 600 and accurately colored.</p>
+<div class="sm-gallery sm-cols-2"><p class="sm-col-head">Input</p><p class="sm-col-head">Target</p><figure><img alt="Action Comics, The Shrinking Superman, discolored input" src="media/highreser-pair-1-input.webp" width="403" height="600"/></figure><figure><img alt="Action Comics, The Shrinking Superman, target" src="media/highreser-pair-1-target.webp" width="402" height="600"/></figure><figure><img alt="Detective Comics, discolored input" src="media/highreser-pair-2-input.webp" width="403" height="600"/></figure><figure><img alt="Detective Comics, target" src="media/highreser-pair-2-target.webp" width="402" height="600"/></figure></div>
 <p>I trained it for 10 epochs initially, and it’s definitely learning something.</p>
-<p><img src="media/Screen-Shot-2020-05-17-at-9.06.09-PM.webp" alt="" width="758" height="724" loading="lazy" decoding="async"></p>
-<p>Comparing the input to the predicted and actual images shows promise! The color looks much better. The lines are not perfect, and some fine detail won’t be recovered, but it’s much better than what came out of the debarcoder.</p>
-<h3 id="input-prediction-actual-2">Input / Prediction / Actual<a class="sm-anchor" href="#input-prediction-actual-2" aria-label="Link to this section">¶</a></h3><p><img src="media/Screen-Shot-2020-05-17-at-9.07.08-PM.webp" alt="" width="1358" height="1014" loading="lazy" decoding="async"></p>
+<div class="sm-table-scroll"><table><thead>
+<tr>
+<th style="text-align:right">Epoch</th>
+<th style="text-align:right">Train loss</th>
+<th style="text-align:right">Valid loss</th>
+<th style="text-align:right">Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.166625</td>
+<td style="text-align:right">0.163988</td>
+<td style="text-align:right">22:39</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0.163967</td>
+<td style="text-align:right">0.153139</td>
+<td style="text-align:right">22:56</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.152010</td>
+<td style="text-align:right">0.149810</td>
+<td style="text-align:right">22:57</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0.145177</td>
+<td style="text-align:right">0.150252</td>
+<td style="text-align:right">23:00</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0.141297</td>
+<td style="text-align:right">0.145592</td>
+<td style="text-align:right">23:01</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0.136942</td>
+<td style="text-align:right">0.139332</td>
+<td style="text-align:right">23:02</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0.145647</td>
+<td style="text-align:right">0.141893</td>
+<td style="text-align:right">23:02</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">0.131482</td>
+<td style="text-align:right">0.131824</td>
+<td style="text-align:right">23:04</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0.129537</td>
+<td style="text-align:right">0.128567</td>
+<td style="text-align:right">23:04</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td style="text-align:right">0.120155</td>
+<td style="text-align:right">0.122526</td>
+<td style="text-align:right">23:05</td>
+</tr>
+</tbody>
+</table></div><p>Comparing the input to the predicted and actual images shows promise! The color looks much better. The lines are not perfect, and some fine detail won’t be recovered, but it’s much better than what came out of the debarcoder.</p>
+<div class="sm-gallery sm-cols-3"><p class="sm-col-head">Input</p><p class="sm-col-head">Prediction</p><p class="sm-col-head">Actual</p><figure><img alt="JLA cover, input" src="media/highreser-1-input.webp" width="292" height="437"/></figure><figure><img alt="JLA cover, prediction" src="media/highreser-1-prediction.webp" width="292" height="437"/></figure><figure><img alt="JLA cover, actual" src="media/highreser-1-actual.webp" width="292" height="437"/></figure><figure><img alt="Justice League cover, input" src="media/highreser-2-input.webp" width="292" height="437"/></figure><figure><img alt="Justice League cover, prediction" src="media/highreser-2-prediction.webp" width="292" height="437"/></figure><figure><img alt="Justice League cover, actual" src="media/highreser-2-actual.webp" width="292" height="437"/></figure></div>
 <h3 id="model-evaluation">Model Evaluation<a class="sm-anchor" href="#model-evaluation" aria-label="Link to this section">¶</a></h3><p>This kind of research is challenging to evaluate. Loss metrics on pixel-level accuracy aren’t super helpful, mainly because there is no baseline. For the time being, there isn’t a great way to assess how well this learner removes barcodes other than by eyeballing it.</p>
 <p>Because this model will feed other models, I may be able to measure it by the boost it gives to downstream models that are more straightforward to evaluate.</p>
 <h2 id="next-steps">Next Steps!<a class="sm-anchor" href="#next-steps" aria-label="Link to this section">¶</a></h2><ol>

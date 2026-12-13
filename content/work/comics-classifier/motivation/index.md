@@ -10,6 +10,7 @@ wp_excerpt: "Motivation Achievements in machine learning over the last decade, e
 wp_categories: [Uncategorized]
 wp_tags: []
 source: wordpress-rest-v2
+updated: 2026-12-12
 summary: "Why teach a neural network to reason about comic books at all. The fast.ai course, the Oxford pets benchmark, and machine creativity as a reason to build something."
 disclosure: [summary, prose]
 mark: ai-assisted
@@ -24,9 +25,15 @@ Machine learning for vision and language has come a long way in a decade. I hadn
 
 That video covers image classification on the [Oxford-IIIT Pets Dataset](http://www.robots.ox.ac.uk/~vgg/data/pets/): about 7,400 photos of thirty-seven dog and cat breeds, and the task is to name the breed.
 
-![](media/Screen-Shot-2020-02-07-at-12.58.57-PM.webp)
+<figure>
+<table>
+<thead><tr><th rowspan="2"></th><th rowspan="2">Shape</th><th colspan="2">Appearance</th><th>Family</th><th colspan="2">Breed</th><th colspan="2">Both</th></tr><tr><th>layout</th><th>ground truth</th><th>cat or dog</th><th>cat</th><th>dog</th><th>hierarchical</th><th>flat</th></tr></thead>
+<tbody><tr><td>1</td><td>✓</td><td>–</td><td>–</td><td>94.21</td><td class="sm-absent">NA</td><td class="sm-absent">NA</td><td class="sm-absent">NA</td><td class="sm-absent">NA</td></tr><tr><td>2</td><td>–</td><td>Image</td><td>–</td><td>82.56</td><td>52.01</td><td>40.59</td><td class="sm-absent">NA</td><td>39.64</td></tr><tr><td>3</td><td>–</td><td>Image+Head</td><td>–</td><td>85.06</td><td>60.37</td><td>52.10</td><td class="sm-absent">NA</td><td>51.23</td></tr><tr><td>4</td><td>–</td><td>Image+Head+Body</td><td>–</td><td>87.78</td><td>64.27</td><td>54.31</td><td class="sm-absent">NA</td><td>54.05</td></tr><tr><td>5</td><td>–</td><td>Image+Head+Body</td><td>✓</td><td>88.68</td><td>66.12</td><td>57.29</td><td class="sm-absent">NA</td><td>56.60</td></tr><tr><td>6</td><td>✓</td><td>Image</td><td>–</td><td>94.88</td><td>50.27</td><td>42.94</td><td>42.29</td><td>43.30</td></tr><tr><td>7</td><td>✓</td><td>Image+Head</td><td>–</td><td>95.07</td><td>59.11</td><td>54.56</td><td>52.78</td><td>54.03</td></tr><tr><td>8</td><td>✓</td><td>Image+Head+Body</td><td>–</td><td>94.89</td><td>63.48</td><td>55.68</td><td>55.26</td><td>56.68</td></tr><tr><td>9</td><td>✓</td><td>Image+Head+Body</td><td>✓</td><td>95.37</td><td>66.07</td><td>59.18</td><td>57.77</td><td>59.21</td></tr></tbody>
+</table>
+<figcaption>Classification accuracy (%) on the Oxford-IIIT Pets dataset, from Parkhi, Vedaldi, Zisserman and Jawahar, <em>Cats and Dogs</em> (CVPR 2012), Table 4. “Both” is the full task: the breed, out of 37.</figcaption>
+</figure>
 
-The table shows what researchers could do in 2012. The approaches land between 50% and 60% accuracy, which is not bad at all when guessing would get you under 3%.
+The table shows what researchers could do in 2012. On the full task, naming the breed out of 37, the approaches land between 40% and 59% accuracy, which is not bad at all when guessing would get you under 3%.
 
 ## ML for fun
 
@@ -58,17 +65,17 @@ It’s like Bizarro’s world, Earth-29, compared to Earth-0. For those not fami
 
 What’s always interested me about Bizarro is that he’s a commentary on Superman more than anything else. Bizarro can only be the way he is because Superman is the way he is. It’s all relative, I guess: people on Earth-29 would think Superman is a commentary on Bizarro, which is fine.
 
-<figure><img alt="Earth-29 Un-superheroes" height="422" src="media/Screen-Shot-2020-02-07-at-2.25.41-PM.webp" width="512"/><figcaption><strong>Earth-29 Un-superheroes</strong></figcaption></figure>
+<figure><img alt="The Bizarro Justice League of Earth-29: a zombie-green Green Lantern, Wonder Woman, Bizarro, Flash, Batman and Martian Manhunter." src="media/earth-29.webp" width="1348" height="1114"/><figcaption>Earth-29’s un-superheroes</figcaption></figure>
 
 These artifacts are interesting for what they say about us, more than for what they say about themselves. Computer creativity is the same. It says more about us as humans than about the machines that made it.
 
 Not every alternate universe is as stark as Earth-29. Some draw subtler parallels. On Earth-10, the Nazi-themed world, everybody’s favorite caped crusaders formed under the Third Reich. A world where the Justice League fights alongside Adolf Hitler has something to say about our own beliefs and morals.
 
-<figure><img alt="Earth-10 Superheros" height="512" src="media/Screen-Shot-2020-02-07-at-2.05.37-PM.webp" width="429"/><figcaption><strong>Earth-10 Superheros</strong></figcaption></figure>
+<figure class="sm-figure-narrow"><img alt="The heroes of Earth-10, in grey and red uniforms: Batman, Wonder Woman, Superman and others, with Uncle Sam." src="media/earth-10.webp" width="921" height="1119"/><figcaption>Earth-10’s superheroes</figcaption></figure>
 
 On Earth-23, every superhero is black. Superman is also the President of the United States, and Wonder Woman, who is called Nubia, brought anti-war technology to the world. A world without the bonds of slavery has something to say about our own social construct. So does Earth-11, the matriarchal world of Superwoman, Batwoman and Wonder Man, about our own sex and gender biases.
 
-<figure><img alt="Earth-23 Superheroes" height="512" src="media/Screen-Shot-2020-02-07-at-2.06.27-PM.webp" width="492"/><figcaption><strong>Earth-23 Superheroes</strong></figcaption></figure>
+<figure class="sm-figure-narrow"><img alt="The heroes of Earth-23: Superman, Nubia, Green Lantern, Batman, Vixen and a robot." src="media/earth-23.webp" width="1297" height="1581"/><figcaption>Earth-23’s superheroes</figcaption></figure>
 
 As machines get better at appearing human, their artifacts feel less like something from the Bizarro-verse and more like something from a universe indistinguishable from our own. We are moving from a world where computer-generated media is interesting for what it tells us about us, to one where it is interchangeable with our own. How simultaneously wondrous and horrifying. Any technology can be bent to the will of its practitioner, so it’s worth reflecting on how this one has been, or could be, weaponized.
 
