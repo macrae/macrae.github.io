@@ -47,6 +47,9 @@ SAME_AS = {
     25: "Tail Slash",        # Creek Patrol
 }
 
+# Cards the prose links to: name -> the id its figure carries.
+ANCHORS = {"Family Photo": "family-photo"}
+
 # Where a real card lives on Mana Map. A copy of sitegen.spec.MANAMAP_URL (a
 # test holds the two together); the viewer there opens on `?card=<name>`.
 MANAMAP_URL = "https://seanmacrae.com/manamap/"
@@ -97,8 +100,11 @@ def grid(cards, group, thumb_size):
             return ""
         return (f'<figcaption><a class="sm-external" href="{escape(map_link(c["plays_as"]))}" '
                 f'rel="noopener">{escape(c["plays_as"])}</a></figcaption>')
+    # A card the prose points at gets an address on the page.
+    def anchor(c):
+        return f' id="{ANCHORS[c["name"]]}"' if c["name"] in ANCHORS else ""
     figs = "".join(
-        f'<figure><a href="cards/{c["num"]:03d}.webp">'
+        f'<figure{anchor(c)}><a href="cards/{c["num"]:03d}.webp">'
         f'<img alt="{escape(c["name"])}" height="{h}" loading="lazy" '
         f'src="cards/t/{c["num"]:03d}.webp" width="{w}"/></a>{caption(c)}</figure>'
         for c in rows)

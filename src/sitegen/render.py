@@ -191,11 +191,12 @@ def render_piece(corpus, entry, check_internal=None):
     body = (f'<article class="sm-prose sm-piece sm-piece-{esc(layout)}">'
             f'<h1 class="sm-title">{esc(entry.title)}</h1>'
             + _dateline(entry, link_category=False)
+            + _trail(corpus, entry, entry)
             + (f'<p class="sm-lede">{esc(summary)}</p>' if summary else "")
             + _noscript_fallback(entry)
             + _body_html(entry, check_internal)
             + _tag_pills(entry)
-            + _contents(corpus, entry)
+            + (_onward(corpus, entry, entry) or _contents(corpus, entry))
             + "</article>"
             + chrome.viewer(entry))
     return chrome.page(
@@ -204,6 +205,46 @@ def render_piece(corpus, entry, check_internal=None):
         image=entry.meta.get("hero"), noindex=entry.meta.get("noindex", False),
         wide=PIECE_LAYOUTS[layout],
         styles=entry.meta.get("styles", ()), scripts=chrome.viewer_scripts(entry))
+
+
+def _stops(corpus, piece):
+    """[(entry, label)] for a piece that asked for a trail, else []. The
+    piece first, then its released pages in order."""
+    label = piece.meta.get("trail")
+    pages = corpus.pages_of(piece)
+    if not label or not pages:
+        return []
+    return [(piece, label)] + [(p, p.meta.get("trail") or p.title) for p in pages]
+
+
+def _trail(corpus, piece, here):
+    """One line under the date: every stop, the current one as plain text."""
+    stops = _stops(corpus, piece)
+    if not stops:
+        return ""
+    items = " &middot; ".join(
+        f'<span aria-current="page">{esc(label)}</span>' if entry is here
+        else f'<a href="{esc(entry.url)}">{esc(label)}</a>'
+        for entry, label in stops)
+    return (f'<nav class="sm-dateline sm-trail" '
+            f'aria-label="{words.get("pieces.trail")}">{items}</nav>')
+
+
+def _onward(corpus, piece, here):
+    """One link at the foot: the next stop, or from the last one back to the
+    piece. A reader is never offered two directions."""
+    stops = _stops(corpus, piece)
+    if not stops:
+        return ""
+    n = [entry for entry, _ in stops].index(here)
+    if n + 1 < len(stops):
+        nxt = stops[n + 1][0]
+        text, url = words.get("pieces.next", title=esc(nxt.title)), nxt.url
+    else:
+        label = stops[0][1]
+        text = words.get("pieces.back", label=esc(label[:1].lower() + label[1:]))
+        url = piece.url
+    return f'<p class="sm-dateline sm-page-nav"><a href="{esc(url)}">{text}</a></p>'
 
 
 def _contents(corpus, piece):
@@ -233,10 +274,12 @@ def render_piece_page(corpus, piece, page, neighbours, check_internal=None):
     body = (f'<article class="sm-prose sm-piece sm-piece-{esc(layout)}">'
             f'<h1 class="sm-title">{esc(page.title)}</h1>'
             + _dateline(page, link_category=False)
+            + _trail(corpus, piece, page)
             + (f'<p class="sm-lede">{esc(summary)}</p>' if summary else "")
             + _noscript_fallback(page)
             + _body_html(page, check_internal)
-            + f'<p class="sm-dateline sm-page-nav">{" &middot; ".join(nav)}</p>'
+            + (_onward(corpus, piece, page)
+               or f'<p class="sm-dateline sm-page-nav">{" &middot; ".join(nav)}</p>')
             + "</article>"
             + chrome.viewer(page))
     return chrome.page(

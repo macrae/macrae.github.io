@@ -7,16 +7,19 @@ order: 2
 summary: "How 100 cards went from reference photos to a print order in ten days: an image model painted, code set the type, and I approved every picture."
 disclosure: [summary, prose, images]
 mark: ai-assisted
+trail: Making it
 ---
 
-The art for all 100 cards was painted by an image model from my own photos, between 30 November and 9 December 2026, when the files went to the printer. I picked every picture. Code set every letter. The recorded cost was about $95 in image generation and $271.14 in printing.
+Paint the grown-ups young. The first brief said "at their real age" and every wrinkle came through. These are fantasy cards. It now says about thirty.
+
+The art for all 100 cards was painted by an image model from my own photos, between 30 November and 9 December 2026, when the files went to the printer. I picked every picture. Code set every letter. It came to about $95 in image generation and $271.14 in printing.
 
 ## The numbers
 
 - **100 cards and a card back**, each a different painting.
-- **About 225 rounds of generation**, usually four candidates a round, on OpenAI's `gpt-image-2.6-sunburst`.
-- **About $95 in image calls:** $76 for art, $14.56 for polish, $4.06 for touch-ups, $0.55 for the back. A round of four ran $0.25 to $0.45.
-- **$271.14 for printing and shipping:** three decks plus extras for the grandparents, 310 cards in all.
+- **About 225 rounds of generation**, usually four candidates a round, on OpenAI's `gpt-image-2.6-sunburst`. That is roughly 900 paintings for 101 keepers, or about one kept in nine.
+- **About $95 in image calls:** $76 for art, $14.56 for polish, $4.06 for touch-ups, $0.55 for the back. A round of four ran $0.25 to $0.45. Under a dollar per finished card.
+- **$271.14 for printing and shipping:** three decks plus extras for the grandparents, 310 cards in all. About 87 cents a card.
 
 ## Nine stages, two sign-offs
 
@@ -34,15 +37,13 @@ Every card went through the same nine stages. Two of them are mine alone.
 
 ## What made the art good
 
-Each of these cost at least one paid round to learn.
+Each of these, like the wrinkles, cost at least one paid round to learn.
 
 **No base image, no round.** I ran twelve lands from text alone: 48 candidates, $2.48, all rejected. Without one of my photos the model paints a generic postcard. After that, nothing was generated without a real photo attached.
 
 **Let the photo lead.** Three lands changed completely once photos were attached. Three others came back nearly identical to the rejected round, because a long, specific brief written before the photos overpowered them. With a photo, the brief shrinks to a sentence about the scene.
 
 **Not every card in oil.** A warm oil-and-gouache look suits 60 to 70% of the set. The rest break from it on purpose: carved prints, ink line, hyperrealism, graphic posters. Every brief opens by saying which kind it is.
-
-**Paint the grown-ups young.** The first brief said "at their real age" and every wrinkle came through. These are fantasy cards. It now says about thirty.
 
 **No hands unless asked.** Hands with no reference come out old and weathered. An object card is a hero shot of the object.
 

@@ -54,6 +54,13 @@ live. `archived` is kept in the repository and shown nowhere. To release a
 page, change `staged` to `published` (an essay also needs `summary`,
 `category` and `tags`).
 
+**`trail: The cards`** on a piece puts one line under its date that names the
+piece and its chapters (the page you are on is plain text, the others are
+links), and one link at the foot to the next page. The value is the name the
+page goes by in that line; a chapter can set its own shorter name the same
+way. Without it a piece gets a numbered list of chapters at its foot. The
+foot link's wording is in `content/site.toml` under `[pieces]`.
+
 **`viewer: true`** on a piece or a chapter turns its picture grids into a
 viewer: click a picture and it opens large, with a close button and arrows to
 step through every picture on the page (arrow keys and swipes work too). The

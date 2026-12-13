@@ -603,6 +603,8 @@ _CARDS = """
 .sm-contents li + li { margin-top: 0.5em; }
 .sm-contents a { text-decoration: none; }
 .sm-contents a:hover { text-decoration: underline; }
+.sm-trail { margin: 0.4rem 0 1.6rem; }
+.sm-trail [aria-current] { color: var(--sm-ink); }
 .sm-page-nav { margin: 3rem 0 0; padding-top: 1rem; border-top: 1px solid var(--sm-rule); }
 /* A piece wider than the reading measure keeps its title and its prose at the
    measure; only what the piece itself makes wide goes wide. */

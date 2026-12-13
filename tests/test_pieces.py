@@ -350,3 +350,41 @@ def test_two_pages_cannot_share_a_position(tmp_path, monkeypatch):
     monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "none")
     with pytest.raises(content.ContentError, match="already taken"):
         content.load()
+
+
+def test_a_trail_replaces_the_contents_and_offers_one_way_on(shelf):
+    """`trail:` on a piece: one line under the date naming every released
+    stop (this one as plain text), and one link at the foot, which from the
+    last page goes back to the piece. The contents list and previous/next go.
+    Prove it by rendering both, or by listing the staged page."""
+    index = shelf / "book" / "index.md"
+    index.write_text(index.read_text().replace("slug: book\n", "slug: book\ntrail: The shelf\n"),
+                     encoding="utf-8")
+    alpha = shelf / "book" / "alpha" / "index.md"
+    alpha.write_text(alpha.read_text().replace("slug: alpha\n", "slug: alpha\ntrail: Last\n"),
+                     encoding="utf-8")
+    corpus = content.load()
+    pages = {k: v.decode("utf-8") for k, v in build.plan(corpus).items() if k.endswith(".html")}
+    book, zeta, last = (pages[f"pieces/book/{p}index.html"] for p in ("", "zeta/", "alpha/"))
+    title = corpus.find("book").pages[0].title if hasattr(corpus.find("book"), "pages") \
+        else corpus.pages_of(corpus.find("book"))[0].title
+
+    def trail(html):
+        return html.split('class="sm-dateline sm-trail"')[1].split("</nav>")[0]
+
+    def foot(html):
+        return html.split("sm-page-nav")[1].split("</p>")[0]
+
+    assert '<span aria-current="page">The shelf</span>' in trail(book)
+    assert f'<a href="/pieces/book/zeta/">{title}</a>' in trail(book)
+    assert '<a href="/pieces/book/alpha/">Last</a>' in trail(book)
+    assert "middle" not in trail(book), "a staged page is on the trail"
+    assert '<a href="/pieces/book/">The shelf</a>' in trail(zeta)
+    assert f'<span aria-current="page">{title}</span>' in trail(zeta)
+    assert '<span aria-current="page">Last</span>' in trail(last)
+    for html in (book, zeta, last):
+        assert "sm-contents" not in html
+        assert foot(html).count("<a ") == 1
+    assert 'href="/pieces/book/zeta/">Next: ' in foot(book)
+    assert 'href="/pieces/book/alpha/">Next: ' in foot(zeta)
+    assert 'href="/pieces/book/">Back to the shelf' in foot(last)

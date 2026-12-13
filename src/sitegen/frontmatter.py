@@ -64,6 +64,11 @@ SCHEMA = {
     "layout":    ("str",  None),
     # Where a PAGE OF A PIECE falls among its siblings: a whole number.
     "order":     ("str",  None),
+    # A PIECE WITH `trail:` is walked by one line under its date (the piece
+    # and its pages, in order) and one link onward at the foot, instead of a
+    # contents list and previous/next. The value is this page's name in that
+    # line; a page of the piece may give a shorter one than its title.
+    "trail":     ("str",  None),
     # The landing page's hand-set slots. Legal ONLY in fragments/home.md.
     "featured":  ("list", None),
     # The landing page's photograph: a file under content/assets/, and the

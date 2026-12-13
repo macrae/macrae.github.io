@@ -339,6 +339,10 @@ the site uses AI; set it to that piece's slug and every mark links there.
   in Python so every label comes from `site.toml`; the script holds no words.
   Tested by driving it in a browser (Playwright from mana-map's venv), not
   only by the unit tests.
+- **`trail:` on a piece** (Fambam) replaces the contents list and the
+  previous/next links with one line under the date naming the piece and its
+  released pages, and one link onward at the foot. The value is the page's
+  name in that line; a chapter may set a shorter one than its title.
 - **A piece ships every file beside its `index.md`**; an essay ships only
   `fig/ js/ data/ media/`. Do not leave notes or drafts in a piece directory.
 - **A piece does NOT ship its pages' directories.** Each page (chapter) ships

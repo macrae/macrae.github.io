@@ -21,6 +21,12 @@ essays_heading = "Essays"
 # The link back to this page from a tag or a category.
 all = "all pieces"
 
+# A piece with `trail:` (Fambam): the link at the foot of each of its pages.
+[pieces]
+trail = "Pages of this piece"
+next = "Next: {title} →"
+back = "Back to {label} →"
+
 [reading]
 read_next = "Read next"
 # "revised December 2026" in a dateline.
