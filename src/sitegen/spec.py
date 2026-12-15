@@ -74,6 +74,10 @@ MANAMAP_URL = SITE_URL.rstrip("/") + MANAMAP_PATH
 # "Nothing here yet" is a page published to fill space.
 NAV = (
     ("work", "Pieces", "internal", "work"),
+    # Essays got their own page and nav link (Sean, 15 December 2026): the
+    # writing is some of the strongest evidence of the work and sat buried
+    # under the pieces.
+    ("essays", "Essays", "internal", "essays"),
 )
 
 # ADDRESSES THAT MOVED, and where each went. The Worker answers these with a
@@ -89,7 +93,7 @@ NAV = (
 #
 # ORDER MATTERS ONLY IN THAT NO ROW MAY SHADOW ANOTHER; a test checks that.
 REDIRECTS = (
-    ("/writing/",  "/pieces/", "exact"),
+    ("/writing/",  "/essays/", "exact"),
     ("/projects/", "/pieces/", "prefix"),
     # There is no About page. The work speaks for itself, and the page that
     # used to be here said where its author lives.
@@ -119,6 +123,8 @@ PAGE_KINDS = (
     ("essay",      "{slug}/index.html",                "authored"),
     # EVERY RELEASED PIECE, on one page. It replaced /writing/ and /projects/.
     ("work",       "pieces/index.html",                 "generated"),
+    # EVERY RELEASED ESSAY (15 December 2026). /writing/ redirects here.
+    ("essays",     "essays/index.html",                 "generated"),
     # A PIECE IS FREEFORM: a directory under content/work/ whose index.md is
     # markdown, hand-written HTML or both, with its own files beside it. The
     # site adds the header, the type and the provenance mark, and nothing else.
@@ -283,7 +289,7 @@ DISCLOSURE_QUALIFIERS = {
 RESERVED_SLUGS = frozenset({
     "mana-map",          # would shadow MANAMAP_URL; see the note above
     "manamap",           # MANAMAP_PATH: another Worker owns it
-    "work", "pieces", "tags", "gallery", "assets", "index", "404",
+    "work", "pieces", "essays", "tags", "gallery", "assets", "index", "404",
     "index.html", "404.html",
     "sitemap.xml", "robots.txt", "site.css", "CNAME", ".nojekyll",
     # Redirected by the Worker (REDIRECTS above), so an essay at any of these
@@ -352,4 +358,10 @@ def absolute(url):
 # The subtitle is one line; the abstract is a short paragraph. Words, counted
 # by whitespace.
 SUBTITLE_MAX_WORDS = 15
+
+# THIN LISTS ARE NOT SHOWN (Sean, 15 December 2026). A category filter reading
+# "(1)" three times, or a "Recently updated" table of one row, looks empty:
+# principle 2. Each appears once it has this many.
+CATEGORY_PILLS_MIN = 3
+RECENT_ROWS_MIN = 3
 ABSTRACT_MAX_WORDS = 60

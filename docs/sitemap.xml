@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://seanmacrae.com/</loc></url>
 <url><loc>https://seanmacrae.com/pieces/</loc></url>
+<url><loc>https://seanmacrae.com/essays/</loc></url>
 <url><loc>https://seanmacrae.com/writing/culture/</loc></url>
 <url><loc>https://seanmacrae.com/writing/data-science/</loc></url>
 <url><loc>https://seanmacrae.com/writing/mathematics/</loc></url>
@@ -17,6 +18,7 @@
 <url><loc>https://seanmacrae.com/hyperreality-a-primer/</loc><lastmod>2026-12-12</lastmod></url>
 <url><loc>https://seanmacrae.com/kochs-snowflake/</loc><lastmod>2026-12-12</lastmod></url>
 <url><loc>https://seanmacrae.com/inverse-modeling-covid-19/</loc><lastmod>2026-12-12</lastmod></url>
+<url><loc>https://seanmacrae.com/sphere-packing/</loc><lastmod>2026-12-15</lastmod></url>
 <url><loc>https://seanmacrae.com/pieces/fambam/</loc></url>
 <url><loc>https://seanmacrae.com/pieces/mana-map/</loc><lastmod>2026-12-12</lastmod></url>
 <url><loc>https://seanmacrae.com/pieces/comics-classifier/</loc></url>

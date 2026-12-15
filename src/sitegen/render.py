@@ -389,6 +389,23 @@ def _banner(home):
             f'fetchpriority="high">')
 
 
+def _intro(corpus, name):
+    """A list page's opening words, from fragments/<name>.md; absent, nothing."""
+    if name not in corpus.fragments:
+        return ""
+    return f'<div class="sm-prose sm-section-intro">{_fragment_html(corpus, name)}</div>'
+
+
+def _section(corpus, fragment, heading, entries):
+    """One of the landing page's lists: a heading linking to the full page,
+    the page's opening words, the entries."""
+    kind = {"work": "work", "essays": "essays"}[fragment]
+    return (f'<section class="sm-featured">'
+            f'<h2 class="sm-section-head"><a href="{esc(spec.url_for(kind))}">'
+            f'{heading}</a></h2>'
+            + _intro(corpus, fragment) + _entry_list(entries) + "</section>")
+
+
 def render_home(corpus, include_unpublished=False):
     """TOP TO BOTTOM: the opening (a banner if there is one, his name, the
     site in his words), what he chose to show first, and what
@@ -418,13 +435,17 @@ def render_home(corpus, include_unpublished=False):
             opening.append('<p class="sm-meta sm-intro-mark">'
                            + chrome.mark(home.meta["mark"], home.meta.get("disclosure", ()))
                            + '</p>')
+    # TWO SECTIONS, PIECES THEN ESSAYS (Sean, 15 December 2026), each with
+    # a line saying what you are looking at: the same fragment as the top of
+    # its own page, so the two never disagree.
     rest = []
     picks = featured(corpus)
     if picks:
-        rest.append(f'<div class="sm-featured">{_entry_list(picks)}</div>')
+        rest.append(_section(corpus, "work", words.get("landing.pieces_heading"), picks))
+    if corpus.essays:
+        rest.append(_section(corpus, "essays", words.get("landing.essays_heading"),
+                             corpus.essays))
     rest.append(activity.render(corpus, activity.load(), human_date))
-    rest.append(f'<p class="sm-meta sm-all-work">'
-                f'<a href="{esc(spec.url_for("work"))}">{words.get("landing.all_work")}</a></p>')
     if banner:
         marked = " sm-with-emblem" if emblem else ""
         body = (f'<div class="sm-stage">{banner}'
@@ -438,25 +459,40 @@ def render_home(corpus, include_unpublished=False):
 
 
 def render_work(corpus, include_unpublished=False):
-    """EVERY RELEASED PIECE, ON ONE PAGE. Pieces first, then the essays. Finished and unfinished work sit side by side and nothing here
-    says which is which."""
-    intro = (f'<div class="sm-prose">{_fragment_html(corpus, "work")}</div>'
-             if "work" in corpus.fragments else "")
-    cats = corpus.by_category()
-    pills = "".join(
-        f'<li><a href="{esc(spec.url_for("category", category=c))}">'
-        f'{esc(spec.CATEGORY_LABELS[c])} ({len(v)})</a></li>'
-        for c, v in cats.items())
+    """EVERY RELEASED PIECE, ON ONE PAGE. Finished and unfinished work sit
+    side by side and nothing here says which is which. The essays have their
+    own page (render_essays) since 15 December 2026."""
     body = (f'<h1 class="sm-title">{words.get("work.title")}</h1>'
-            + intro
+            + _intro(corpus, "work")
             + _entry_list(corpus.pieces))
-    if corpus.essays:
-        body += (f'<h2 class="sm-section-head" id="essays">{words.get("work.essays_heading")}</h2>'
-                 + (f'<ul class="sm-pills">{pills}</ul>' if pills else "")
-                 + f'<div class="sm-essays">{_entry_list(corpus.essays)}</div>')
     return chrome.page(title=words.raw("work.title"), body=body, current="work",
                        description=words.raw("work.description"),
                        url=spec.url_for("work"))
+
+
+def category_pills(corpus):
+    """The category filters, or "" while they would be thin: a category is
+    offered once it holds spec.CATEGORY_PILLS_MIN essays, and the row only
+    when two are (one filter is no choice)."""
+    cats = [(c, v) for c, v in corpus.by_category().items()
+            if len(v) >= spec.CATEGORY_PILLS_MIN]
+    if len(cats) < 2:
+        return ""
+    pills = "".join(
+        f'<li><a href="{esc(spec.url_for("category", category=c))}">'
+        f'{esc(spec.CATEGORY_LABELS[c])} ({len(v)})</a></li>' for c, v in cats)
+    return f'<ul class="sm-pills">{pills}</ul>'
+
+
+def render_essays(corpus, include_unpublished=False):
+    """EVERY RELEASED ESSAY, newest first."""
+    body = (f'<h1 class="sm-title">{words.get("essays.title")}</h1>'
+            + _intro(corpus, "essays")
+            + category_pills(corpus)
+            + f'<div class="sm-essays">{_entry_list(corpus.essays)}</div>')
+    return chrome.page(title=words.raw("essays.title"), body=body, current="essays",
+                       description=words.raw("essays.description"),
+                       url=spec.url_for("essays"))
 
 
 def render_category_index(corpus, category):
@@ -465,9 +501,9 @@ def render_category_index(corpus, category):
     body = (f'<h1 class="sm-title">{esc(label)}</h1>'
             f'<p class="sm-dateline">{len(entries)} '
             f'{"post" if len(entries) == 1 else "posts"} &middot; '
-            f'<a href="{esc(spec.url_for("work"))}">{words.get("work.all")}</a></p>'
+            f'<a href="{esc(spec.url_for("essays"))}">{words.get("essays.all")}</a></p>'
             + _entry_list(entries))
-    return chrome.page(title=label, body=body, current="work",
+    return chrome.page(title=label, body=body, current="essays",
                        description=words.raw("tags.category_description", label=label.lower()),
                        url=spec.url_for("category", category=category))
 

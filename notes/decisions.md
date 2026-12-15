@@ -452,3 +452,20 @@ Checking found an error in every essay; the fixes are listed in
 build, so `make site` stays hermetic and the numbers stay reviewable in the
 diff. One essay, GameBoy Latent Space, was mostly Midjourney grids: Sean chose
 to archive it rather than clean it, the same rule as the gallery.
+
+## Who he is, and Essays on its own (15 December 2026)
+
+Sean is linking the site from LinkedIn, so someone sizing him up will arrive
+and needs to know in seconds what this is. His line on personal detail moved:
+anything already on his LinkedIn may be on the site (employer, titles, the Bay
+Area); photos of him, his home or his family, his address and any signature
+stay out. He wanted to lead as a person ("father, husband, born and raised in
+the Bay Area", not "native", which he finds exclusive), with the profession
+second, under the dictionary entry he likes. He also wants room for creative
+writing and weekend projects with his kids, as pieces or essays; no
+microblog. So the landing page became two plain sections, Pieces then Essays,
+each saying what you are looking at; Essays got a page and a nav link
+(`/writing/` redirects there); filters and "Recently updated" hide until they
+have three rows each. ComicsNet and the COVID essay got a line dating them
+(2020, at Change Healthcare, before ChatGPT). A Bluesky feed on the site is an
+idea for later, not built. X is out.

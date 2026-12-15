@@ -17,6 +17,10 @@ disclosure: [summary, prose]
 mark: ai-assisted
 ---
 
+*March 2020. A global pandemic was taking hold, and I was working at Change
+Healthcare. This is me working backward from the case counts to the model that
+could have produced them.*
+
 ## Introduction
 
 I have mixed feelings about data scientists sharing ad-hoc COVID-19 analyses

@@ -19,6 +19,8 @@ them, unused, until you decide what replaces the scheme. The switch is
 | You want to change | Edit |
 |---|---|
 | The landing page's opening | `content/fragments/home.md` |
+| The words above the pieces (Pieces page and landing page) | `content/fragments/work.md` |
+| The words above the essays (Essays page and landing page) | `content/fragments/essays.md` |
 | A piece (Mana Map, ComicsNet, Fambam) | `content/work/<slug>/index.md` |
 | A chapter of a piece | `content/work/<slug>/<chapter>/index.md` |
 | An essay | `content/posts/<slug>/index.md` |
@@ -27,8 +29,10 @@ them, unused, until you decide what replaces the scheme. The switch is
 What is **not** content: addresses, the navigation, the list of marks and
 categories, the design. Those are code (`src/sitegen/spec.py`, `design.py`).
 
-The landing page and the Pieces page list pieces by themselves. You never add a
-piece to a list.
+The landing page, the Pieces page and the Essays page list everything by
+themselves. You never add a piece or an essay to a list. A category filter
+shows up on the Essays page once three essays share it, and "Recently updated"
+on the landing page once three things have moved.
 
 ## The top of a page (front matter)
 

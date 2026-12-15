@@ -161,30 +161,39 @@ def test_the_row_reconciles_with_the_data_and_says_its_units(released):
     """The figure printed beside the bars is the sum the bars draw, and the
     caption carries what a chart's subtitle must: the unit, the window, the
     date it was true."""
-    essay = released.essays[0]
+    if len(released.essays) < spec.RECENT_ROWS_MIN:
+        pytest.skip("too few released essays to fill the table")
+    essay, *others = released.essays[:spec.RECENT_ROWS_MIN]
     weekly = [0, 0, 1, 0, 0, 2, 0, 0, 0, 3, 0, 1]
-    html = activity.render(released, _data(_item(essay.slug, weekly, "2026-12-09")),
+    filler = [_item(e.slug, [1] + [0] * 11, "2026-09-01") for e in others]
+    html = activity.render(released, _data(_item(essay.slug, weekly, "2026-12-09"), *filler),
                            render.human_date)
-    row = html.split("<tbody>")[1]
-    assert f'<a href="{essay.url}">' in row
+    rows = html.split("<tbody>")[1].split("<tr>")
+    row = next(r for r in rows if f'<a href="{essay.url}">' in r)
     assert f"{sum(weekly)} days" in row
     assert sum(h for _, _, h in _bars(row)) == sum(weekly) * activity.UNIT
     assert "9 December 2026" in row
     caption = html.split("<caption>")[1].split("</caption>")[0]
     assert "Days with changes" in caption and "12 weeks" in caption
     assert "10 December 2026" in caption
-    one = activity.render(released, _data(_item(essay.slug, [1] + [0] * 11, "2026-09-20")),
-                          render.human_date)
-    assert ">1 day<" in one, "no naive pluralisation"
+    assert ">1 day<" in html, "no naive pluralisation"
+
+
+def test_a_thin_table_is_not_shown(released):
+    """Fewer rows than spec.RECENT_ROWS_MIN read as a site nobody works on
+    (Sean, 15 December 2026): the section is left out, heading and all."""
+    items = [_item(e.slug, [1] + [0] * 11, "2026-12-01")
+             for e in released.essays[:spec.RECENT_ROWS_MIN - 1]]
+    assert items, "no released essay to list"
+    assert activity.render(released, _data(*items), render.human_date) == ""
 
 
 def test_the_landing_page_carries_the_list_under_the_featured_work(released, site):
     data = activity.load()
-    if not activity.rows(released, data, True):
-        pytest.skip("nothing released has moved in the window")
+    if len(activity.rows(released, data, True)) < spec.RECENT_ROWS_MIN:
+        pytest.skip("too little released work has moved in the window")
     html = site["index.html"].decode("utf-8")
-    assert html.index('class="sm-featured"') < html.index('class="sm-recent"') \
-        < html.index('class="sm-meta sm-all-work"')
+    assert html.index('class="sm-featured"') < html.index('class="sm-recent"')
     for _, url, _ in activity.rows(released, data, True):
         assert f'<a href="{url}">' in html.split('class="sm-recent"')[1]
 

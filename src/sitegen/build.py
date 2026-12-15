@@ -39,6 +39,7 @@ def plan(corpus, *, check_internal=None, include_unpublished=False):
 
     put("home", render.render_home(corpus, include_unpublished))
     put("work", render.render_work(corpus, include_unpublished))
+    put("essays", render.render_essays(corpus, include_unpublished))
     put("notfound", render.render_404(corpus))
     put("stylesheet", design.stylesheet())
     put("sitemap", sitemap.render_sitemap(corpus))

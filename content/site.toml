@@ -8,18 +8,24 @@
 [landing]
 # <meta name="description"> for the front page: what a search result shows.
 description = "Data science, mathematics, and things I have been thinking about."
+pieces_heading = "Pieces"
+essays_heading = "Essays"
 recent_heading = "Recently updated"
 recent_caption = "Days with changes in each of the {weeks} weeks to {date}, and the latest."
 day = "day"
 days = "days"
-all_work = "All pieces →"
 
 [work]
 title = "Pieces"
-description = "Everything released here: things built, and essays."
-essays_heading = "Essays"
-# The link back to this page from a tag or a category.
+description = "Things I made because I wanted to: some finished, some not."
+# The link back to this page from a tag.
 all = "all pieces"
+
+[essays]
+title = "Essays"
+description = "Where I think something through on paper, usually with data."
+# The link back to this page from a category.
+all = "all essays"
 
 # A piece with `trail:` (Fambam): the link at the foot of each of its pages.
 [pieces]

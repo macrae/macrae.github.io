@@ -15,7 +15,8 @@ shape       a portfolio since December 2026: Home and Pieces in the nav.
 pieces      3 under /pieces/ (source content/work/): mana-map (with the
             CardBERT chapter), comics-classifier (4 chapters), fambam
 essays      3 published (Koch's Snowflake, Inverse Modeling COVID-19,
-            Hyperreality), 4 archived; permalinks intact
+            Hyperreality), 4 archived; permalinks intact. Sphere Packing
+            (new, from a 2009 deck) is staged until Sean has read it
 rework      every published essay and the ComicsNet chapters reworked
             12 December 2026: screenshots -> tables and drawn SVG, numbers
             checked against the source, errors corrected. notes/essays.md

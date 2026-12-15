@@ -103,14 +103,39 @@ def test_the_gallery_is_gone_from_the_site(site):
 # ---------------------------------------------------------------------- work
 
 def test_work_lists_every_released_entry(released, site):
-    """S5: Work lists every released piece. Completeness against the corpus,
-    not a floor -- the count changes every time something is released."""
-    html = site["pieces/index.html"].decode("utf-8")
+    """S5: Pieces lists every released piece and Essays every released essay;
+    the landing page lists both. Completeness against the corpus, not a floor
+    -- the count changes every time something is released."""
+    pieces = site["pieces/index.html"].decode("utf-8")
+    essays = site["essays/index.html"].decode("utf-8")
+    home = site["index.html"].decode("utf-8")
     checked = 0
-    for entry in released.all_entries:
-        assert f'<a href="{entry.url}">' in html, f"{entry.slug} is not on Work"
+    for entry in released.pieces:
+        assert f'<a href="{entry.url}">' in pieces, f"{entry.slug} is not on Pieces"
+        assert f'<a href="{entry.url}">' in home, f"{entry.slug} is not on the landing page"
+        checked += 1
+    for entry in released.essays:
+        assert f'<a href="{entry.url}">' in essays, f"{entry.slug} is not on Essays"
+        assert f'<a href="{entry.url}">' not in pieces, f"{entry.slug} is on Pieces"
+        assert f'<a href="{entry.url}">' in home, f"{entry.slug} is not on the landing page"
         checked += 1
     assert checked == len(released.all_entries) >= 1
+
+
+def test_landing_lists_pieces_before_essays(site):
+    html = site["index.html"].decode("utf-8")
+    assert html.index(f'href="{spec.url_for("work")}">') < html.index(f'href="{spec.url_for("essays")}">')
+
+
+def test_thin_category_filters_are_hidden(released, site):
+    """A filter reading "(1)" looks empty (Sean, 15 December 2026)."""
+    html = site["essays/index.html"].decode("utf-8")
+    shown = [c for c, v in released.by_category().items()
+             if len(v) >= spec.CATEGORY_PILLS_MIN]
+    assert ("sm-pills" in html) == (len(shown) >= 2)
+    for c, v in released.by_category().items():
+        if len(v) < spec.CATEGORY_PILLS_MIN:
+            assert f'{spec.CATEGORY_LABELS[c]} ({len(v)})' not in html
 
 
 def test_work_never_lists_staged_work(corpus, released, site):
@@ -205,14 +230,14 @@ def test_the_landing_page_has_one_h1(corpus):
         assert trace not in html
 
 
-def test_the_nav_is_one_link_and_never_a_departure(site):
-    """Home is the first link; Pieces is everything else. No link in the
-    site's navigation leaves the site."""
+def test_the_nav_is_pieces_and_essays_and_never_a_departure(site):
+    """Home is the first link, then Pieces and Essays (Essays since 15
+    December 2026). No link in the site's navigation leaves the site."""
     html = render.chrome.nav("work")
     nav = html.split('<nav class="sm-nav"')[1].split("</nav>")[0]
-    assert nav.count("<a ") == len(spec.NAV) == 1
+    assert nav.count("<a ") == len(spec.NAV) == 2
     assert f'href="{spec.url_for("work")}" aria-current="page"' in nav
-    assert ">Pieces</a>" in nav and "Work" not in nav
+    assert ">Pieces</a>" in nav and ">Essays</a>" in nav and "Work" not in nav
     assert "sm-depart" not in nav
     for _, _, kind, target in spec.NAV:
         assert spec.path_for(target) in site, f"the nav links to {target}, unbuilt"

@@ -12,3 +12,6 @@ portfolio *noun*
 
 1. The things I finished.
 2. *(see: the things I started)*
+
+Father, husband, born and raised in the Bay Area.\
+Applied scientist in statistics and machine learning.

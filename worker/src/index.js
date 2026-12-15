@@ -84,7 +84,7 @@ async function serveAsset(request, env, path) {
  * /writing/ is `exact` because the category pages still live under it.
  */
 const MOVED = [
-  ["/writing/", "/pieces/", "exact"],
+  ["/writing/", "/essays/", "exact"],
   ["/projects/", "/pieces/", "prefix"],
   ["/about/", "/", "all"],
   ["/comicsnet/", "/pieces/comics-classifier/motivation/", "prefix"],

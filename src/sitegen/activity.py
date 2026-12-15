@@ -93,7 +93,8 @@ def render(corpus, data, human_date):
     """The section, or "" when nothing released has moved. An empty "Recently
     updated" heading is a page published to fill space."""
     listed = rows(corpus, data)
-    if not listed:
+    # A table of one or two rows reads as a site nobody works on.
+    if len(listed) < spec.RECENT_ROWS_MIN:
         return ""
     weeks = data["weeks"]
     body = "".join(

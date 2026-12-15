@@ -663,6 +663,17 @@ _CARDS = """
 .sm-entry > ol em a { color: inherit; text-decoration-color: var(--sm-rule); text-underline-offset: 4px; }
 .sm-entry > ol em a:hover { color: var(--sm-ink); text-decoration-color: var(--sm-ink); }
 .sm-intro-mark { margin: 1.2rem 0 0; }
+/* Who he is, under the entry: plain words after the conceit (15 Dec 2026). */
+.sm-entry > ol + p {
+  margin: 1.4rem 0 0; font-family: var(--sm-serif); font-size: 1.15rem;
+  line-height: 1.5; color: var(--sm-ink-soft);
+}
+/* A list's opening words, on the landing page and atop its own page. */
+.sm-section-intro { margin: 0 0 1.2rem; color: var(--sm-ink-soft); }
+/* The landing page's two lists: the heading's own rule is the divider. */
+section.sm-featured { border-top: 0; padding-top: 0; margin-top: 3rem; }
+.sm-section-head a { color: inherit; text-decoration: none; }
+.sm-section-head a:hover { text-decoration: underline; }
 /* The hand-set slots. Rows like the Work list, set off by rules above and
    below so they read as chosen. */
 .sm-featured {

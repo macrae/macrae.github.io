@@ -9,7 +9,7 @@ from .chrome import esc
 
 
 def render_sitemap(corpus):
-    urls = [spec.url_for("home"), spec.url_for("work")]
+    urls = [spec.url_for("home"), spec.url_for("work"), spec.url_for("essays")]
     urls += [spec.url_for("category", category=c) for c in corpus.by_category()]
     urls += [spec.url_for("tag", tag=t) for t in corpus.by_tag()]
     rows = []

@@ -12,8 +12,9 @@ mark: ai-assisted
 trail: ComicsNet
 ---
 
-ComicsNet was built in 2020, a couple of years before diffusion models made
-"a neural network and some pictures" an ordinary sentence. It is three pieces
+I built ComicsNet in 2020, while I was working at Change Healthcare, about two
+and a half years before ChatGPT, and a couple of years before diffusion models
+made "a neural network and some pictures" an ordinary sentence. It is three pieces
 of work and the reason for them, each written up at the time and collected
 here as four chapters.
 

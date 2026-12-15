@@ -20,10 +20,15 @@ Five principles, from Sean's requirements of December 2026. They decide
 arguments about what to build:
 
 1. **The work speaks for itself.** No About page, biography, byline, résumé.
-   Nothing on the site says where he lives, his age, schools or employers.
-   **One exception, his call (11 December 2026): the Fambam piece** shows a
-   deck of cards that name his family and their places, as printed. The
-   exception is the cards; the prose around them adds nothing further.
+   **The line, since 15 December 2026 (Sean): if it is on his LinkedIn, it
+   may be on the site.** He links the site from there, so his employers (Change
+   Healthcare), his work titles and that he was born and raised in the Bay
+   Area are fine, and the landing page says who he is in two plain lines.
+   Still never: photos of him, his house, his kids or family; his address; a
+   signature or handwriting; anything that is not already public there. It is
+   not a photo-sharing site. **One exception, his call (11 December 2026): the
+   Fambam piece** shows a deck of cards that name his family and their places,
+   as printed; the prose around them adds nothing further.
 2. **No slop.** Nothing is published to fill space: no empty index, no
    placeholder page, no nav link to "Nothing here yet".
 3. **Say how it was made.** SUSPENDED 11 December 2026 at Sean's word, while
@@ -71,7 +76,7 @@ tools/                HAND-RUN. None of these are part of `make site`.
   new.py              `make new`: a staged page with no mark
   *_figures.py        an essay's charts as inline SVG, `--write` swaps them in
                       between `<!-- prefix:name -->` markers (koch, covid,
-                      comicsnet; helpers live in covid_figures.py)
+                      comicsnet, sphere; helpers live in covid_figures.py)
   koch_gif.py, cardbert_figure.py, make_icons.py   one-off drawings
 worker/               the Cloudflare Worker in front of docs/ (JavaScript)
   src/index.js        routing, directory indexes, 404 status, the 301s (MOVED)
@@ -164,6 +169,14 @@ Each of these cost something. The full record is in `notes/`.
 - **The page that lists the pieces is called "Pieces"**, not Work (same
   day), and so is its address: `/pieces/`, with `/work/` and everything under
   it redirecting. The source folder is still `content/work/`.
+- **Essays have their own page, `/essays/`, and nav link** (15 December
+  2026); `/writing/` redirects there (the category pages stay under it). The
+  landing page is two sections, Pieces then Essays, each opened by the same
+  words as the top of its own page: `content/fragments/work.md` and
+  `essays.md`.
+- **Thin lists are hidden** (`spec.CATEGORY_PILLS_MIN`, `RECENT_ROWS_MIN`,
+  both 3): a category filter appears once it holds three essays, "Recently
+  updated" once three rows have moved. A row of "(1)"s looked empty.
 
 ### The front end
 

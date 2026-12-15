@@ -17,6 +17,7 @@ this order, each reported and pushed only on his word:
 | Hyperreality: A Primer | 7c66233a | one drawn map/territory figure; three film clips kept, captioned and credited; four factual errors fixed |
 | Explorations in GameBoy Latent Space | 5f5df549 | **archived**: eleven grids of Midjourney pictures and two paragraphs. Sean's rule: an essay made mostly of generated images is archived, not cleaned up |
 | ComicsNet (four chapters) | a529c1e2 | tables, five SVG figures (`tools/comicsnet_figures.py`), cut galleries, four corrected claims |
+| Sphere Packing (new, 15 Dec 2026) | — | written from a March 2009 Keynote deck Sean found (not in the repo); dated 2009 at his word, `updated:` today; six SVG figures (`tools/sphere_figures.py`); portraits and stock photos left out; his argument shown, then where it falls short |
 
 Every published essay and chapter has now had the pass. The other four essays
 were already `status: archived`.
@@ -71,6 +72,10 @@ were already `status: archived`.
   40–59% on the 37-breed task, not 50–60% (Parkhi et al. 2012, Table 4). The
   restoration text had input and target on the wrong sides.
 - **Koch:** an unfinished proof and INSERT/TODO placeholders in published text.
+- **Sphere Packing (the 2009 deck):** `sin(π/14)` where `sin(π/7)` gives the
+  slide's own 1.002 Dx; the closing bound T ≥ n·0.866 Dx² is false for small n
+  (it holds per point in the limit); the argument assumes each point owns a
+  regular hexagon, which is the thing to prove. The essay says all three.
 
 ## Drawing figures
 
@@ -95,6 +100,14 @@ were already `status: archived`.
   white-topped covers; fixed coordinates measured once are faster.
 - **Check orientation by eye.** The high-reser pair was cut the wrong way
   round and only a side-by-side render caught it.
+
+- **A Keynote '09 deck** (`.key` that is a zip with `index.apxl`): slide text
+  is the `<sf:p>` elements of `index.apxl`, per `<key:slide>`; the drawings
+  are `.pict` files that `sips` converts. Keynote's own PDF export (`osascript`,
+  on a copy) drops most of the picts, so read both.
+- **The page's maths renderer does not know `\,` or `\%`.** It prints a
+  comma and drops the sign. Leave thin spaces out and put percentages in the
+  prose.
 
 ## Gotchas this pass cost
 
