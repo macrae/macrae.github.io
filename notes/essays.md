@@ -17,6 +17,7 @@ this order, each reported and pushed only on his word:
 | Hyperreality: A Primer | 7c66233a | one drawn map/territory figure; three film clips kept, captioned and credited; four factual errors fixed |
 | Explorations in GameBoy Latent Space | 5f5df549 | **archived**: eleven grids of Midjourney pictures and two paragraphs. Sean's rule: an essay made mostly of generated images is archived, not cleaned up |
 | ComicsNet (four chapters) | a529c1e2 | tables, five SVG figures (`tools/comicsnet_figures.py`), cut galleries, four corrected claims |
+| The Next NFL City (new, 15 Dec 2026) | — | a small-data essay on public data: Forbes 2026 values, Census, BEA, ACS. `tools/nfl_data.py` → `nfl_model.py` → `nfl_figures.py`; the essay ships `data/`. Published as a placeholder: Sean will refactor and rewrite it himself |
 | Sphere Packing (new, 15 Dec 2026) | — | written from a March 2009 Keynote deck Sean found (not in the repo); dated 2009 at his word, `updated:` today; six SVG figures (`tools/sphere_figures.py`); portraits and stock photos left out; his argument shown, then where it falls short |
 
 Every published essay and chapter has now had the pass. The other four essays

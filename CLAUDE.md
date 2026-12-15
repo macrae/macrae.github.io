@@ -78,6 +78,10 @@ tools/                HAND-RUN. None of these are part of `make site`.
                       between `<!-- prefix:name -->` markers (koch, covid,
                       comicsnet, sphere; helpers live in covid_figures.py)
   koch_gif.py, cardbert_figure.py, make_icons.py   one-off drawings
+  nfl_data.py         NETWORKED, hand-run: public Census/BEA files -> archive/nfl/
+                      (gitignored) -> the NFL essay's data/*.csv
+  nfl_model.py        stdlib only: data/*.csv -> data/results.json
+  nfl_figures.py      results.json -> the essay's charts (`--write`)
 worker/               the Cloudflare Worker in front of docs/ (JavaScript)
   src/index.js        routing, directory indexes, 404 status, the 301s (MOVED)
   src/admin.js, access.js   /admin: browser edits to a CLOSED LIST of text files
@@ -85,7 +89,8 @@ worker/               the Cloudflare Worker in front of docs/ (JavaScript)
   src/api.js, ../schema.sql /api: read-only D1. Nothing calls it yet.
 wrangler.toml         Cloudflare config: custom domains, assets = docs/, D1
 migrate/              One-shot WordPress capture. NETWORKED; never in CI.
-  fetch_wp.py         the ONLY module that touches the network
+  fetch_wp.py         touches the network (so does tools/nfl_data.py; nothing
+                      else, and never the build)
   convert.py          reads archive/, never the network
   media.py            archive/media-original -> optimised post media
   review.py           side-by-side review page for the migrated posts
