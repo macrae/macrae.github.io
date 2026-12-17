@@ -2,7 +2,7 @@
 title: The Next NFL City
 slug: the-next-nfl-city
 date: 2026-12-15
-status: published
+status: staged
 summary: "Thirty-two teams is not much data. Where should the NFL put its next one? A small-data model on public numbers, the traps it walks past on the way, and a pick: Austin."
 category: data-science
 tags: [evaluation]
