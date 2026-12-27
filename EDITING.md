@@ -80,6 +80,23 @@ one with `.venv/bin/python tools/hero.py <slug> <picture> [<picture> ...]`
 `content/work/<slug>/hero.jpg`. Leave the line out and the piece has no
 picture; nothing stands in for it.
 
+**A photograph in a page goes through `make photo`, never by copying the
+file in.** A phone photo records where it was taken, when, and on which
+phone.
+
+```bash
+make photo TO=mana-map SRC=~/Downloads/IMG_4032.HEIC          # a piece
+make photo TO=mana-map/cardbert SRC="~/a.jpg ~/b.jpg"         # a page of one
+make photo TO=kochs-snowflake SRC=~/Downloads/board.jpg       # an essay
+```
+
+It turns the picture upright, scales it to at most 1600 pixels, writes it as
+WebP beside the page (in an essay's `media/`) with nothing in it but the
+picture, and prints the line to paste, with the description left for you to
+write. A test reads every picture under `content/` and fails on one that
+carries anything else. The tool cannot see what is in the frame: look for a
+face, a house number or a screen in the background before you publish.
+
 **`viewer: true`** on a piece or a chapter turns its picture grids into a
 viewer: click a picture and it opens large, with a close button and arrows to
 step through every picture on the page (arrow keys and swipes work too). The

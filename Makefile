@@ -12,7 +12,7 @@ PREVIEW_PORT ?= 8765
 
 .DEFAULT_GOAL := help
 .PHONY: help setup site validate test check serve preview preview-serve \
-        migrate clean deploy dev activity lock
+        migrate clean deploy dev activity lock photo
 
 help:  ## Show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -96,6 +96,10 @@ new:  ## A valid staged page. make new KIND=piece|chapter|essay SLUG=my-thing [I
 landing:  ## The landing page's pictures. HAND-RUN: make landing BANNER=<wide photo> EMBLEM=<photo of a drawing> [CROP=l,t,r,b]
 	@test -n "$(BANNER)$(EMBLEM)" || (echo "usage: make landing BANNER=<photo> EMBLEM=<photo> [CROP=0,0.15,1,1]"; exit 2)
 	$(PY) tools/landing_assets.py $(if $(BANNER),--banner "$(BANNER)") $(if $(EMBLEM),--emblem "$(EMBLEM)") $(if $(CROP),--crop "$(CROP)")
+
+photo:  ## A photograph for a page, metadata stripped. HAND-RUN: make photo TO=<piece | piece/page | essay> SRC="<photo> ..."
+	@test -n "$(TO)" -a -n "$(SRC)" || (echo 'usage: make photo TO=<piece | piece/page | essay> SRC="<photo> [<photo> ...]"'; exit 2)
+	$(PY) tools/photo.py "$(TO)" $(SRC)
 
 fambam:  ## Import the printed Fambam cards. HAND-RUN: make fambam SRC=<the private folder>
 	@test -n "$(SRC)" || (echo "usage: make fambam SRC=<path to the fambam folder>"; exit 2)

@@ -80,6 +80,7 @@ tools/                HAND-RUN. None of these are part of `make site`.
                       swap loop live in figures.py; a test re-swaps every
                       figure into its committed page and expects no change
   hero.py             a piece's picture -> content/work/<slug>/hero.jpg, 1200x630
+  photo.py            a photograph -> beside its page as WebP, PIXELS ONLY (`make photo`)
   links.py            NETWORKED, hand-run or weekly in CI: every outbound link
   koch_gif.py, cardbert_figure.py, make_icons.py   one-off drawings
   nfl_data.py         NETWORKED, hand-run: public Census/BEA files -> archive/nfl/
@@ -380,6 +381,12 @@ the site uses AI; set it to that piece's slug and every mark links there.
 
 ### Pieces
 
+- **Every picture under `content/` holds pixels only**, and
+  `tests/test_photos.py` reads all of them: no EXIF, no GPS, no profile, no
+  comment. A photograph comes in through `tools/photo.py` (`make photo`),
+  which applies the camera's rotation BEFORE dropping the metadata that
+  holds it. HEIC and raw files are refused outright. The check cannot see
+  what is in the frame: principle 1 is still a matter of looking.
 - **Money is not maths.** `$95 and $271` was set as an equation. The maths
   pattern follows pandoc's rule (no space inside the dollars, no digit after
   the closing one); a test holds it.
