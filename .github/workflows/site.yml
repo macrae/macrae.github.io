@@ -43,7 +43,7 @@ jobs:
       # depth 1 is correct here. The sibling mana-map repo needs fetch-depth: 0
       # because it derives artifacts from a git walk; nothing here does, so
       # don't copy that across.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
@@ -125,7 +125,7 @@ jobs:
 
       # The commit the build job ended on: the push itself, or the rendering
       # it committed on top. Never "whatever main is now".
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         if: env.CLOUDFLARE_API_TOKEN != ''
         with:
           ref: ${{ needs.build.outputs.sha }}
@@ -173,7 +173,7 @@ jobs:
       # library only). A dead one fails this weekly run, which is an email and
       # nothing else: it never blocks a push. A server that refuses a robot is
       # listed as unsure and does not fail it.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         if: always()
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         if: always()
