@@ -234,9 +234,9 @@
 Colors: Mark Buckingham
 Colors: ?
 
-Characters: [&#39;Strange&#39;, &#39;The Brilliant One&#39;]
+Characters: ['Strange', 'The Brilliant One']
 
-Synopsis: Strange searches for the next piece of Earth Magic, the Corel Crab, in the cave of The Brilliant One a Leviathan near Namor&#39;s Aquaria. On land, Salomé gives us a brief glimpse of her new servant, Wong!
+Synopsis: Strange searches for the next piece of Earth Magic, the Corel Crab, in the cave of The Brilliant One a Leviathan near Namor's Aquaria. On land, Salomé gives us a brief glimpse of her new servant, Wong!
 </code></pre></div>
 <h2 id="designing-an-ml-task">Designing an ML Task<a class="sm-anchor" href="#designing-an-ml-task" aria-label="Link to this section">¶</a></h2><p>Next, I need to design a task and train a learner. My intuition is that <code>cover_characters</code> carries one of the strongest signals in the metadata. I started there, and not with <code>cover_pencils</code>, <code>genre</code> or <code>synopsis</code>, for two reasons.</p>
 <p><strong>Characters look different; artists often don’t.</strong> It seems more feasible to tell Superman from Batman in a drawing than to tell whether Dan DeCarlo or Curt Swan drew it. Many artists, especially of the same era, share qualities in their work. Superman is distinct from Batman in very consistent ways.</p>
