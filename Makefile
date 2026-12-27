@@ -12,7 +12,7 @@ PREVIEW_PORT ?= 8765
 
 .DEFAULT_GOAL := help
 .PHONY: help setup site validate test check serve preview preview-serve \
-        migrate clean deploy dev db activity
+        migrate clean deploy dev activity lock
 
 help:  ## Show this help
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -21,6 +21,11 @@ help:  ## Show this help
 setup:  ## Create .venv and install everything
 	uv venv --python 3.12
 	uv pip install -e ".[migrate,dev]"
+
+lock:  ## Rewrite requirements.txt from pyproject.toml (after changing a pin)
+	uv pip compile pyproject.toml --extra dev --python-version 3.12 --no-header -q -o requirements.txt.new
+	@{ sed -n '/^#/p;/^[^#]/q' requirements.txt; cat requirements.txt.new; } > requirements.txt.tmp
+	@mv requirements.txt.tmp requirements.txt && rm requirements.txt.new
 
 site:  ## Render content/ into docs/   <-- THE GATE TARGET
 	$(PY) -m sitegen.build
@@ -74,9 +79,6 @@ dev: site  ## Render, then run the Cloudflare Worker locally on :8787
 
 activity:  ## Refresh the landing page's "recently updated" data (hand-run; reads sibling repos)
 	$(PY) tools/activity.py
-
-db:  ## Apply the D1 schema (only /api uses it)
-	npx wrangler d1 execute seanmacrae --remote --file worker/schema.sql
 
 migrate:  ## One-shot WordPress capture + convert. NETWORKED; never in CI.
 	$(PY) migrate/fetch_wp.py all

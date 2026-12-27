@@ -13,7 +13,8 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from covid_figures import Plot, f, num, svg, text  # noqa: E402  the same chart helpers
+import figures  # noqa: E402
+from figures import Plot, f, num, svg, text  # noqa: E402  the shared chart helpers
 
 POST = pathlib.Path(__file__).resolve().parent.parent / "content" / "posts" / "the-next-nfl-city"
 ESSAY = POST / "index.md"
@@ -206,19 +207,12 @@ FIGURES = {"value": value(), "leak": leak(), "overfit": overfit(), "extrapolate"
            "college": college(), "candidates": candidates(), "shared": shared()}
 
 
-def main(write):
-    if not write:
-        for name, markup in FIGURES.items():
-            print(f"<!-- nfl:{name} -->\n{markup}\n")
-        return
-    s = ESSAY.read_text(encoding="utf-8")
-    for name, markup in FIGURES.items():
-        pattern = re.compile(rf"<!-- nfl:{name} -->\n<svg.*?</svg>", re.S)
-        if not pattern.search(s):
-            raise SystemExit(f"no <!-- nfl:{name} --> block in the essay")
-        s = pattern.sub(lambda _m: f"<!-- nfl:{name} -->\n{markup}", s)
-    ESSAY.write_text(s, encoding="utf-8")
+def pages():
+    return {ESSAY: FIGURES}
 
+
+def main(write):
+    figures.run("nfl", pages(), write)
 
 if __name__ == "__main__":
     main("--write" in sys.argv)

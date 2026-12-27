@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CardBERT — Mana Map — Sean MacRae</title><meta name="description" content="What the map is drawn from, how it is trained, and what it is good at."><link rel="canonical" href="https://seanmacrae.com/pieces/mana-map/cardbert/"><link rel="stylesheet" href="/site.css?v=41804863"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513"><meta property="og:site_name" content="Sean MacRae"><meta property="og:title" content="CardBERT — Mana Map"><meta property="og:description" content="What the map is drawn from, how it is trained, and what it is good at."><meta property="og:type" content="article"><meta property="og:url" content="https://seanmacrae.com/pieces/mana-map/cardbert/"><meta name="twitter:card" content="summary"><meta property="og:image" content="https://seanmacrae.com/assets/share-default.png"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CardBERT — Mana Map — Sean MacRae</title><meta name="description" content="What the map is drawn from, how it is trained, and what it is good at."><link rel="canonical" href="https://seanmacrae.com/pieces/mana-map/cardbert/"><link rel="stylesheet" href="/site.css?v=c91802b3"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513"><meta property="og:site_name" content="Sean MacRae"><meta property="og:title" content="CardBERT — Mana Map"><meta property="og:description" content="What the map is drawn from, how it is trained, and what it is good at."><meta property="og:type" content="article"><meta property="og:url" content="https://seanmacrae.com/pieces/mana-map/cardbert/"><meta name="twitter:card" content="summary"><meta property="og:image" content="https://seanmacrae.com/assets/share-default.png"></head>
 <body><a class="sm-skip" href="#main">Skip to content</a><header class="sm-head"><div class="sm-head-inner"><a class="sm-wordmark" href="/">Home</a><nav class="sm-nav" aria-label="Site"><a href="/pieces/" aria-current="page">Pieces</a><a href="/essays/">Essays</a></nav></div></header><main class="sm-trim" id="main"><article class="sm-prose sm-piece sm-piece-prose"><h1 class="sm-title">CardBERT</h1><p class="sm-dateline"><time datetime="2026-12-12">12 December 2026</time></p><nav class="sm-dateline sm-trail" aria-label="Pages of this piece"><a href="/pieces/mana-map/">Mana Map</a> &middot; <span aria-current="page">CardBERT</span></nav><p class="sm-lede">What the map is drawn from, how it is trained, and what it is good at.</p><p>The first CardBERT I shipped had never been trained. It ran 40 epochs, its loss fell, and
 every check passed. The 128 numbers it produced for each card were a random projection of
 an untrained state, and they scored like one: 0.093 recall@10, with 5.53 of 128 dimensions
@@ -58,7 +58,7 @@ on theme (0.444 against 0.387), and PCA did better on everything.</p>
 <figure>
 <a href="autoencoder-light.webp"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="autoencoder-dark.webp">
-<img alt="A scatter plot of 12,000 cards in the autoencoder's space, coloured by colour identity. A few large blobs, with the colours mixed through each." height="712" loading="lazy" src="autoencoder-light.webp" width="690">
+<img alt="A scatter plot of 12,000 cards in the autoencoder's space, coloured by colour identity. A few large blobs, with the colours mixed through each." height="712" loading="lazy" src="autoencoder-light.webp" width="690" decoding="async">
 </picture></a>
 </figure>
 <table>
@@ -79,7 +79,7 @@ to hold text. So CardBERT reads it that way.</p>
 <p>Here is the same card as CardBERT gets it. The text goes into slots by kind of ability:</p>
 <div class="sm-beside">
 <figure class="sm-playing-card">
-<img alt="The card Gishath, Sun's Avatar: a legendary Dinosaur Avatar creature costing five generic, one red, one green and one white mana, with vigilance, trample and haste, power 7 and toughness 6." height="680" loading="lazy" src="gishath.webp" width="488">
+<img alt="The card Gishath, Sun's Avatar: a legendary Dinosaur Avatar creature costing five generic, one red, one green and one white mana, with vigilance, trample and haste, power 7 and toughness 6." height="680" loading="lazy" src="gishath.webp" width="488" decoding="async">
 <figcaption>Gishath, Sun's Avatar. Illustrated by Zack Stella. ©Wizards of the Coast. Image from Scryfall.</figcaption>
 </figure>
 <table>
@@ -399,7 +399,7 @@ CardBERT reads types, subtypes, keywords and ability text, so tribe is legible t
 <h3 id="the-same-cards-two-ways">The same cards, two ways<a class="sm-anchor" href="#the-same-cards-two-ways" aria-label="Link to this section">¶</a></h3><figure>
 <a href="spaces-light.webp"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="spaces-dark.webp">
-<img alt="Two scatter plots of the same 12,000 cards, coloured by colour identity. In the function space the colours are mixed through every cluster. In CardBERT each cluster splits into a wedge per colour." height="672" loading="lazy" src="spaces-light.webp" width="1416">
+<img alt="Two scatter plots of the same 12,000 cards, coloured by colour identity. In the function space the colours are mixed through every cluster. In CardBERT each cluster splits into a wedge per colour." height="672" loading="lazy" src="spaces-light.webp" width="1416" decoding="async">
 </picture></a>
 <figcaption>12,000 of the cards in each space, flattened to two dimensions with the same PaCMAP settings and seed, and coloured by colour identity. The September model.</figcaption>
 </figure>

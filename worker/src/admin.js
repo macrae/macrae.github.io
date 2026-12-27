@@ -84,6 +84,7 @@ async function listFiles(env) {
   const res = await gh(env, `/repos/${env.GITHUB_REPO}/git/trees/${branch(env)}?recursive=1`);
   if (!res.ok) throw new Error(`listing the repository: HTTP ${res.status}`);
   const out = [];
+  out.expires = res.headers.get("github-authentication-token-expiration");
   for (const e of (await res.json()).tree || []) {
     if (e.type !== "blob") continue;
     const hit = editable(e.path);
@@ -102,15 +103,34 @@ async function getFile(env, path) {
 
 class Stale extends Error {}
 
-async function saveFile(env, path, text, sha, email) {
+// THE REPOSITORY IS PUBLIC, so a commit made here never carries the address
+// its author signed in with. It did: the Access email went in as committer.
+const COMMITTER = { name: "seanmacrae.com admin", email: "noreply@seanmacrae.com" };
+
+/**
+ * When the token that makes these commits runs out, as GitHub reports it on
+ * every answer. {text, soon}, or null for a token with no expiry (or a
+ * header GitHub did not send).
+ */
+export function expiry(header, now = Date.now()) {
+  if (!header) return null;
+  const when = Date.parse(header.replace(/^(\d{4}-\d{2}-\d{2}) /, "$1T").replace(/ UTC$/, "Z").replace(/ ([+-]\d{2})(\d{2})$/, "$1:$2"));
+  if (Number.isNaN(when)) return { text: `The publishing token expires ${header}.`, soon: true };
+  const days = Math.floor((when - now) / 86400000);
+  const date = new Date(when).toISOString().slice(0, 10);
+  if (days < 0) return { text: `The publishing token expired on ${date}. Nothing can be saved until it is replaced (DEPLOY.md).`, soon: true };
+  return { text: `The publishing token expires on ${date}, in ${days} day${days === 1 ? "" : "s"}.`,
+           soon: days <= WARN_DAYS };
+}
+const WARN_DAYS = 30;
+
+async function saveFile(env, path, text, sha) {
   const body = {
     message: `${label(path)}: edited in the browser`,
     content: b64encode(text),
     sha,
     branch: branch(env),
-    // Attributed to whoever Access authenticated, so the history says who
-    // published rather than "the Worker".
-    committer: { name: "seanmacrae.com admin", email: email || "noreply@seanmacrae.com" },
+    committer: COMMITTER,
   };
   const res = await gh(env, `/repos/${env.GITHUB_REPO}/contents/${path}`,
                        { method: "PUT", body: JSON.stringify(body) });
@@ -185,7 +205,17 @@ const esc = (s) =>
 
 const back = '<p><a href="/admin">&larr; everything</a></p>';
 
+/** GitHub being down or the token being dead is a page, not a Worker crash. */
 export async function handle(request, env, email) {
+  try {
+    return await respond(request, env, email);
+  } catch (e) {
+    const res = page("Error", `<h1>Something went wrong</h1><p class="err">${esc(e.message)}</p>${back}`);
+    return new Response(res.body, { status: 502, headers: res.headers });
+  }
+}
+
+async function respond(request, env, email) {
   const url = new URL(request.url);
 
   if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
@@ -208,7 +238,7 @@ export async function handle(request, env, email) {
       // file had. The repository's text is LF; the first save from here
       // rewrote every line of the landing page's words.
       const text = String(form.get("text") ?? "").replace(/\r\n?/g, "\n");
-      const commit = await saveFile(env, path, text, form.get("sha"), email);
+      const commit = await saveFile(env, path, text, form.get("sha"));
       return Response.redirect(`${url.origin}/admin?done=${commit}&path=${encodeURIComponent(path)}`, 303);
     } catch (e) {
       if (e instanceof Stale) {
@@ -275,7 +305,9 @@ export async function handle(request, env, email) {
   const section = (name) => (groups[name] || []).length ? `<h2>${esc(name)}</h2><ul>${
     groups[name].map((f) => `<li><b><a href="/admin?path=${encodeURIComponent(f.path)}">${
       esc(label(f.path))}</a></b><a class="d" href="${esc(f.live)}">view</a></li>`).join("")}</ul>` : "";
+  const token = expiry(files.expires);
   return page("Admin", `<h1>Edit</h1>
     <p class="sub">${files.length} files &middot; signed in as ${esc(email || "unknown")}</p>
+    ${token ? `<p class="${token.soon ? "err" : "sub"}">${esc(token.text)}</p>` : ""}
     ${section("Pieces")}${section("Essays")}${section("Site words")}`);
 }

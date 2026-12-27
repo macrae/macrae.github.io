@@ -17,7 +17,7 @@ ADMIN = ROOT / "worker" / "src" / "admin.js"
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
 HARNESS = r"""
-import { handle, editable } from %(admin)s;
+import { handle, editable, expiry } from %(admin)s;
 const calls = [];
 const out = {};
 const TREE = { tree: [
@@ -34,7 +34,7 @@ globalThis.fetch = async (url, init = {}) => {
   calls.push([init.method || "GET", url.replace("https://api.github.com", "")]);
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status });
   if (url.includes("/git/trees/")) return json(TREE);
-  if ((init.method || "GET") === "PUT") { out.saved = atob(JSON.parse(init.body).content); return %(put)s; }
+  if ((init.method || "GET") === "PUT") { out.saved = atob(JSON.parse(init.body).content); out.committer = JSON.parse(init.body).committer; return %(put)s; }
   if (url.includes("/contents/")) return json({ sha: "abc", content: btoa("---\nstatus: staged\n---\nhi") });
   if (url.includes("/jobs")) return json({ jobs: [{ steps: [{ name: "make test", conclusion: "failure" }] }] });
   if (url.includes("/actions/runs")) return json({ workflow_runs: %(runs)s });
@@ -63,6 +63,12 @@ const done = await handle(new Request("https://site.test/admin?done=" + "a".repe
 out.done = await done.text();
 out.puts = calls.filter((c) => c[0] === "PUT").map((c) => c[1]);
 out.traversal = editable("content/work/../../wrangler.toml");
+const NOW = Date.parse("2027-01-01T00:00:00Z");
+out.expiry = [expiry(null, NOW), expiry("2027-03-11 08:00:00 UTC", NOW), expiry("2027-01-20 08:00:00 -0800", NOW),
+              expiry("2026-12-25 00:00:00 UTC", NOW), expiry("soon", NOW)];
+globalThis.fetch = async () => { throw new Error("GitHub is down"); };
+const down = await handle(new Request("https://site.test/admin"), env, "me@x");
+out.down = [down.status, await down.text()];
 console.log(JSON.stringify(out));
 """
 
@@ -132,3 +138,28 @@ def test_the_verdict_is_this_sites_workflow_and_not_githubs_pages_run():
 def test_a_save_keeps_the_repositorys_line_endings():
     """A form posts CRLF. Prove it by saving form.get("text") unchanged."""
     assert _run()["saved"] == "one\ntwo\n"
+
+
+def test_a_browser_edit_never_publishes_the_address_that_made_it():
+    """The repository is public and the committer was the Access email. Prove
+    it by passing `email` to the committer again."""
+    out = _run()
+    assert out["committer"] == {"name": "seanmacrae.com admin", "email": "noreply@seanmacrae.com"}
+    assert "me@x" not in json.dumps(out["committer"])
+
+
+def test_the_list_says_when_the_token_runs_out():
+    """The token behind /admin expires, and the first sign was a failed save.
+    GitHub reports the date on every answer; the list page repeats it and
+    turns it into a warning inside thirty days."""
+    none, far, near, gone, odd = _run()["expiry"]
+    assert none is None
+    assert far == {"text": "The publishing token expires on 2027-03-11, in 69 days.", "soon": False}
+    assert near["soon"] and "2027-01-20" in near["text"] and "in 19 days" in near["text"]
+    assert gone["soon"] and "expired on 2026-12-25" in gone["text"]
+    assert odd["soon"] and "soon" in odd["text"], "an unreadable date must still be shown"
+
+
+def test_github_being_down_is_a_page_and_not_a_crash():
+    status, body = _run()["down"]
+    assert status == 502 and "GitHub is down" in body

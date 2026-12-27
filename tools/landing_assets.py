@@ -38,7 +38,10 @@ ORIGINALS = ROOT / "archive" / "landing"
 BANNER_W = (2016, 1008)     # the large one and the one a phone fetches
 BANNER_QUALITY = 80
 
-EMBLEM_W = 900              # twice the widest it is shown
+EMBLEM_W = 600              # three times the widest it is shown (12.5rem)
+# The mask's soft edge in sixteen steps rather than 256. On a line drawing the
+# eye cannot tell, and the file is a quarter of the size (113 KB -> 29 KB).
+ALPHA_STEP = 17
 # How far below the paper a pixel must be before it counts as ink (0-255, in
 # its most-changed channel). Below LO is paper; above HI is solid ink; between
 # is the soft edge that keeps a line from looking cut out with scissors.
@@ -104,6 +107,7 @@ def emblem(src, dest, crop=None, width=EMBLEM_W):
            min(alpha.width, box[2] + pad), min(alpha.height, box[3] + pad))
     alpha = alpha.crop(box)
     alpha = alpha.resize((width, round(alpha.height * width / alpha.width)), Image.LANCZOS)
+    alpha = alpha.point(lambda v: round(v / ALPHA_STEP) * ALPHA_STEP)
     out = Image.new("LA", alpha.size, 0)
     out.putalpha(alpha)
     dest.parent.mkdir(parents=True, exist_ok=True)

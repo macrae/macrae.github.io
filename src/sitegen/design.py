@@ -38,7 +38,9 @@ _TOKENS = """
   --sm-paper-sunk: #f3f1ea;
   --sm-ink:        #1b1a17;
   --sm-ink-soft:   #5f5b52;
-  --sm-ink-faint:  #8c877c;
+  /* Faint is still TEXT (datelines, captions, the footer), so it holds 4.5:1
+     on the paper and on the sunk ground in both schemes. It was 3.4:1. */
+  --sm-ink-faint:  #726d62;
   --sm-rule:       #ddd8cc;
   --sm-rule-soft:  #ebe7dd;
 
@@ -103,7 +105,7 @@ _TOKENS = """
     --sm-paper-sunk: #1e1c19;
     --sm-ink:        #ece7dc;
     --sm-ink-soft:   #a9a294;
-    --sm-ink-faint:  #7d7668;
+    --sm-ink-faint:  #8a8375;
     --sm-rule:       #3a352c;
     --sm-rule-soft:  #2a261f;
     --sm-accent:     #e0937c;
@@ -121,6 +123,10 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
+  /* The footer sits at the foot of the window on a page shorter than it (the
+     404 page, a short list) and after the content everywhere else. */
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column;
   background: var(--sm-paper);
   color: var(--sm-ink);
   font-family: var(--sm-serif);
@@ -137,6 +143,10 @@ body {
 
 a { color: var(--sm-accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 a:hover { color: var(--sm-accent-soft); }
+
+/* <main> is a flex item with auto side margins, which would shrink it to its
+   content; the width keeps it filling the column up to its own maximum. */
+main { flex: 1 0 auto; width: 100%; }
 
 hr { border: 0; border-top: 1px solid var(--sm-rule); margin: 2.5rem 0; }
 
@@ -211,10 +221,11 @@ _CHROME = """
 .sm-nav a.sm-depart::after { content: " \\2197"; font-size: 0.9em; }
 
 .sm-foot {
-  border-top: 1px solid var(--sm-rule); margin-top: 5rem; padding: 2rem 1.5rem 3rem;
+  border-top: 1px solid var(--sm-rule); margin-top: 5rem; padding: 2rem 0 3rem;
   font-family: var(--sm-sans); font-size: var(--sm-text-sm); color: var(--sm-ink-faint);
 }
-.sm-foot-inner { max-width: var(--sm-wide); margin: 0 auto;
+/* The same box as .sm-head-inner, so the footer starts on the header's edge. */
+.sm-foot-inner { max-width: var(--sm-wide); margin: 0 auto; padding: 0 1.5rem;
                  display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 .sm-foot a { color: var(--sm-ink-soft); }
 """
@@ -240,6 +251,11 @@ _PROSE = """
 .sm-mark a:hover { color: var(--sm-accent); border-color: var(--sm-accent); }
 
 .sm-lede { font-size: 1.24rem; line-height: 1.5; color: var(--sm-ink-soft); margin: 0 0 2.5rem; }
+/* A PIECE'S HEAD READS AS ONE BLOCK: title, subtitle, date, trail, abstract.
+   The date and the trail are the same small capitals and sat 40px apart, as
+   if they were two things; together they are the piece's fine print. */
+.sm-dateline:has(+ .sm-trail) { margin-bottom: 0.3rem; }
+.sm-abstract { margin-bottom: 2rem; }
 /* A piece's subtitle: one line between its title and its date. */
 .sm-subtitle {
   font-size: 1.35rem; line-height: 1.35; font-style: italic; color: var(--sm-ink-soft);
@@ -343,6 +359,14 @@ figcaption b, figcaption strong { color: var(--sm-ink-soft); font-weight: 600; }
 /* Charts: data in the accent and a few page colours, everything else pale.
    A series names its colour with sm-d-c1..c4 and is labelled in it. */
 .sm-chart svg { max-width: 40rem; }
+/* ON A PHONE A CHART KEEPS ITS SIZE AND SCROLLS SIDEWAYS. Scaled to a 342px
+   column its 11px labels were 6px. The caption stays put while the chart
+   moves under the thumb. */
+@media (max-width: 36rem) {
+  .sm-chart { overflow-x: auto; overscroll-behavior-x: contain; }
+  .sm-chart svg { min-width: 34rem; margin: 0; }
+  .sm-chart figcaption { position: sticky; left: 0; }
+}
 .sm-diagram .sm-d-c1 {
   --sm-d-c: var(--sm-accent);
 }
@@ -507,9 +531,29 @@ _CARDS = """
 .sm-list { list-style: none; padding: 0; margin: 0; }
 .sm-item { padding: 1.6rem 0; border-bottom: 1px solid var(--sm-rule-soft); }
 .sm-item:first-child { padding-top: 0; }
-.sm-item h2 { font-size: 1.35rem; line-height: 1.25; font-weight: 600; margin: 0 0 0.3rem; }
-.sm-item h2 a { color: var(--sm-ink); text-decoration: none; }
-.sm-item h2 a:hover { color: var(--sm-accent); text-decoration: underline; }
+.sm-item h2, .sm-item h3 { font-size: 1.35rem; line-height: 1.25; font-weight: 600; margin: 0 0 0.3rem; }
+.sm-item :is(h2, h3) a { color: var(--sm-ink); text-decoration: none; }
+.sm-item :is(h2, h3) a:hover { color: var(--sm-accent); text-decoration: underline; }
+/* AN ENTRY'S PICTURE (`hero:`). On a list's own page it runs across the top
+   of its row; every picture is cut to the same shape so the rows line up. */
+.sm-item-picture { display: block; margin: 0 0 1rem; }
+.sm-item-picture img {
+  display: block; width: 100%; height: auto; aspect-ratio: 40 / 21; object-fit: cover;
+  border-radius: 4px; border: 1px solid var(--sm-rule-soft); background: var(--sm-paper-sunk);
+}
+/* THE LANDING PAGE'S ROWS: a title and one line. With a picture, it sits
+   small to the left. Two children, always: the picture and the words. */
+.sm-item-brief { padding: 1rem 0; }
+.sm-item-brief h3 { font-size: 1.2rem; margin: 0 0 0.15rem; }
+.sm-item-brief p { margin: 0; }
+.sm-item-beside {
+  display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+  gap: 1.1rem; align-items: center;
+}
+.sm-item-beside .sm-item-picture { margin: 0; }
+@media (max-width: 26rem) {
+  .sm-item-beside { grid-template-columns: minmax(0, 6rem) minmax(0, 1fr); gap: 0.9rem; }
+}
 .sm-item p { margin: 0.3rem 0 0; color: var(--sm-ink-soft); font-size: 1rem; }
 .sm-meta {
   font-family: var(--sm-sans); font-size: var(--sm-text-xs); letter-spacing: var(--sm-track-label);
@@ -535,14 +579,6 @@ _CARDS = """
 }
 .sm-pills a:hover { border-color: var(--sm-accent); color: var(--sm-accent); }
 
-/* A hand-off card: a link out of the page it is on, drawn as a card you
-   leave through. Authored pages use it (the gallery piece, the Game Boy
-   essay). */
-.sm-depart-card {
-  display: block; border: 1px solid var(--sm-rule); border-left: 3px solid var(--sm-depart);
-  padding: 1.2rem 1.4rem; margin: 2rem 0; text-decoration: none; color: inherit;
-  background: var(--sm-paper-sunk);
-}
 /* WHAT AN ESSAY HANDS A STRANGER. It sits OUTSIDE the <article> because it is
    not part of the piece: it exists because someone arriving from a search
    result finished the essay and found only the exit. */
@@ -602,6 +638,12 @@ _CARDS = """
 .sm-has-stage .sm-head {
   position: absolute; top: 0; left: 0; right: 0; z-index: 2;
   border-bottom: 0; margin-bottom: 0;
+}
+/* Over a photograph the nav is in full ink with the page colour behind each
+   letter: grey capitals on a bright sky could not be read. */
+.sm-has-stage .sm-nav a, .sm-has-stage .sm-wordmark {
+  color: var(--sm-ink);
+  text-shadow: 0 0 0.25rem var(--sm-paper), 0 0 0.75rem var(--sm-paper), 0 0 1.5rem var(--sm-paper);
 }
 .sm-stage-page { margin: 0; padding: 0; }
 .sm-stage {
@@ -680,7 +722,6 @@ section.sm-featured { border-top: 0; padding-top: 0; margin-top: 3rem; }
   margin: 3rem 0 0; padding: 1.6rem 0 0; border-top: 1px solid var(--sm-rule);
 }
 .sm-featured .sm-item:last-child { border-bottom: 0; }
-.sm-all-work { margin: 0 0 1rem; }
 
 /* The portrait leads the landing page, at the full reading measure. */
 .sm-portrait { margin: 0 0 2.5rem; }
@@ -718,13 +759,14 @@ section.sm-featured { border-top: 0; padding-top: 0; margin-top: 3rem; }
   .sm-recent td.sm-recent-when { display: none; }
   .sm-recent td.sm-recent-n { padding-right: 0; }
 }
-.sm-all-work a { color: var(--sm-ink-soft); }
 .sm-essays { margin-top: 1.6rem; }
 /* A list directly under a page title, with no dateline between them to make
    the gap. */
 .sm-title + .sm-list { margin-top: 2rem; }
 /* A piece's pages, listed on the piece: chapters, sections of a report. */
-.sm-trail { margin: 0.4rem 0 1.6rem; }
+.sm-trail { margin: 0 0 1.4rem; }
+/* A line may break between two stops and never inside one ("Making / it"). */
+.sm-trail a, .sm-trail span { white-space: nowrap; }
 .sm-trail [aria-current] { color: var(--sm-ink); }
 .sm-page-nav { margin: 3rem 0 0; padding-top: 1rem; border-top: 1px solid var(--sm-rule); }
 /* A piece wider than the reading measure keeps its title and its prose at the
@@ -755,9 +797,9 @@ _PRINT = """
     --sm-ink-soft: #333; --sm-ink-faint: #555;
     --sm-rule: #bbb; --sm-rule-soft: #ddd; --sm-accent: #000; --sm-depart: #000;
   }
-  body { font-size: 11pt; }
+  body { font-size: 11pt; display: block; min-height: 0; }
   .sm-head, .sm-foot, .sm-nav, .sm-anchor, .sm-skip,
-  .sm-read-next, .sm-pills, .sm-depart-card, .sm-all-work { display: none; }
+  .sm-read-next, .sm-pills { display: none; }
   .sm-trim, .sm-wide, .sm-full { max-width: none; padding: 0; }
   /* The landing page on paper: no picture and no full-screen stage. */
   .sm-banner, .sm-stage::before, .sm-emblem { display: none; }

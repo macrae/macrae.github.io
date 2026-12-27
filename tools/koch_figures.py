@@ -14,6 +14,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import figures  # noqa: E402
 from koch_gif import koch  # noqa: E402  the same construction as the animation
 
 ESSAY = pathlib.Path(__file__).resolve().parent.parent / "content/posts/kochs-snowflake/index.md"
@@ -130,19 +131,12 @@ FIGURES = {"height": height(), "growth-1": growth(1), "growth-2": growth(2),
            "sides-0": sides(0), "sides-1": sides(1), "sides-2": sides(2)}
 
 
-def main(write):
-    if not write:
-        for name, markup in FIGURES.items():
-            print(f"<!-- koch:{name} -->\n{markup}\n")
-        return
-    s = ESSAY.read_text(encoding="utf-8")
-    for name, markup in FIGURES.items():
-        pattern = re.compile(rf"<!-- koch:{name} -->\n<svg.*?</svg>", re.S)
-        if not pattern.search(s):
-            raise SystemExit(f"no <!-- koch:{name} --> block in the essay")
-        s = pattern.sub(lambda _m: f"<!-- koch:{name} -->\n{markup}", s)
-    ESSAY.write_text(s, encoding="utf-8")
+def pages():
+    return {ESSAY: FIGURES}
 
+
+def main(write):
+    figures.run("koch", pages(), write)
 
 if __name__ == "__main__":
     main("--write" in sys.argv)

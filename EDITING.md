@@ -73,6 +73,13 @@ way. **A piece with chapters must have it**: the build refuses one without,
 even while every chapter is staged. The foot link's wording is in
 `content/site.toml` under `[pieces]`.
 
+**`hero: hero.jpg`** on a piece is its picture: small beside it on the landing
+page, across its row on the Pieces page, and what a shared link shows. Make
+one with `.venv/bin/python tools/hero.py <slug> <picture> [<picture> ...]`
+(one picture fills the frame; several sit side by side), which writes
+`content/work/<slug>/hero.jpg`. Leave the line out and the piece has no
+picture; nothing stands in for it.
+
 **`viewer: true`** on a piece or a chapter turns its picture grids into a
 viewer: click a picture and it opens large, with a close button and arrows to
 step through every picture on the page (arrow keys and swipes work too). The

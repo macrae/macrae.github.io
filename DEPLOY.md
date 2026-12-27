@@ -10,9 +10,10 @@ seanmacrae.com, www  ──►  Cloudflare Worker  (wrangler.toml, worker/src/)
                             ├─ www.*            301 → seanmacrae.com
                             ├─ moved pages      301 (MOVED; mirrors spec.REDIRECTS)
                             ├─ /mana-map*       301 → /manamap/
-                            ├─ /api/*           D1, read-only (nothing calls it yet)
                             ├─ /admin*          GitHub Contents API, behind Cloudflare Access
                             └─ everything else  docs/, exactly as committed
+                          every response: security headers; hashed CSS/JS kept a
+                          year, pictures a day, pages always revalidated
 
 seanmacrae.com/manamap* ──►  Worker `manamap`, repo macrae/mana-map
                              Its routes win over this Worker's custom domain.
@@ -81,9 +82,9 @@ describes the subdomain as it was set up then.
 `sitegen.validate` enforces both, and `make deploy` depends on `validate`,
 because over either limit a deploy is rejected outright.
 
-### `/admin` and `/api`
+### `/admin`
 
-Both are optional, and the site works without them.
+Optional: the site works without it.
 
 - **`/admin`** edits the site's text files from a browser (pieces, chapters,
   essays, fragments, `content/site.toml`: a closed list, nothing else) by
@@ -99,7 +100,16 @@ Both are optional, and the site works without them.
   3. Create a fine-grained GitHub token for this repository only, with
      Contents: read and write, and Actions: read. Store it with
      `npx wrangler secret put GITHUB_TOKEN`. Never commit it.
-  4. Deploy, then open `/admin`.
+  4. Say who may publish: `npx wrangler secret put ADMIN_EMAILS`, and enter
+     the address you sign in to Access with (several: comma separated).
+     **Required since 27 December 2026**: unset, `/admin` refuses everyone,
+     whatever the Access policy allows. It is a secret because this
+     repository is public.
+  5. Deploy, then open `/admin`.
+
+  The list page says when the GitHub token expires and warns inside thirty
+  days. Commits made from `/admin` carry `noreply@seanmacrae.com`, never the
+  address you signed in with.
 
 ### Push = live (the two secrets)
 
@@ -117,8 +127,26 @@ gh secret set CLOUDFLARE_ACCOUNT_ID   # the dashboard sidebar, or `npx wrangler 
 The rendering commit is made with the workflow's own token, which starts no
 new run. If the GitHub Pages mirror does not rebuild after such a commit,
 that is the known limit of that token; the domain is unaffected.
-- **`/api`** is a read-only query API over D1 (`worker/schema.sql`). No page
-  calls it today. It answers 500 until `make db` has applied the schema.
+
+### What was removed
+
+`/api` (a read-only query API over D1 that no page called), its binding and
+`worker/schema.sql` left the repository on 27 December 2026. The D1 database
+`seanmacrae` still exists in the Cloudflare account, empty of anything the
+site uses; delete it there with `npx wrangler d1 delete seanmacrae` when you
+like. The `workers.dev` address is off (`workers_dev = false`).
+
+### Headers
+
+`worker/src/index.js` puts a Content-Security-Policy, HSTS, `nosniff`, a
+referrer policy and `frame-ancestors 'none'` on every response. The policy
+allows the site's own files and nothing from anywhere else, so **a page that
+loads a script, font or picture from another origin will not work** until the
+policy says so; `tests/test_worker.py` holds the pages to it.
+
+A stylesheet or script with `?v=<hash>` is kept by browsers for a year, a
+picture for a day. Replace a picture under the same name and some visitors
+see the old one until tomorrow; give it a new name to avoid that.
 
 ### Analytics
 

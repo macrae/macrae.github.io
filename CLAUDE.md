@@ -2,7 +2,7 @@
 
 **Sean's portfolio: a hand-built static site**, with freeform pieces and essays
 migrated from WordPress (four of them now chapters of the ComicsNet piece;
-three published, four archived). Python 3.12, no framework. `content/` is the
+four essays published, one staged, four archived). Python 3.12, no framework. `content/` is the
 source; `docs/` is the rendered output and is **committed** — pushing to `main`
 is deploying (CI renders, checks and runs `wrangler deploy`; working since
 11 December 2026, `make deploy` is the fallback), to Cloudflare (the domain) and GitHub Pages (`macrae.github.io`,
@@ -76,21 +76,25 @@ tools/                HAND-RUN. None of these are part of `make site`.
   new.py              `make new`: a staged page with no mark
   *_figures.py        an essay's charts as inline SVG, `--write` swaps them in
                       between `<!-- prefix:name -->` markers (koch, covid,
-                      comicsnet, sphere; helpers live in covid_figures.py)
+                      comicsnet, sphere, nfl). Shared helpers and the one
+                      swap loop live in figures.py; a test re-swaps every
+                      figure into its committed page and expects no change
+  hero.py             a piece's picture -> content/work/<slug>/hero.jpg, 1200x630
+  links.py            NETWORKED, hand-run or weekly in CI: every outbound link
   koch_gif.py, cardbert_figure.py, make_icons.py   one-off drawings
   nfl_data.py         NETWORKED, hand-run: public Census/BEA files -> archive/nfl/
                       (gitignored) -> the NFL essay's data/*.csv
   nfl_model.py        stdlib only: data/*.csv -> data/results.json
   nfl_figures.py      results.json -> the essay's charts (`--write`)
 worker/               the Cloudflare Worker in front of docs/ (JavaScript)
-  src/index.js        routing, directory indexes, 404 status, the 301s (MOVED)
+  src/index.js        routing, directory indexes, 404 status, the 301s (MOVED),
+                      security headers and cache lifetimes on every response
   src/admin.js, access.js   /admin: browser edits to a CLOSED LIST of text files
                             -> GitHub API, behind Access; reports what CI did
-  src/api.js, ../schema.sql /api: read-only D1. Nothing calls it yet.
-wrangler.toml         Cloudflare config: custom domains, assets = docs/, D1
+wrangler.toml         Cloudflare config: custom domains, assets = docs/
 migrate/              One-shot WordPress capture. NETWORKED; never in CI.
-  fetch_wp.py         touches the network (so does tools/nfl_data.py; nothing
-                      else, and never the build)
+  fetch_wp.py         touches the network (so do tools/nfl_data.py and
+                      tools/links.py; nothing else, and never the build)
   convert.py          reads archive/, never the network
   media.py            archive/media-original -> optimised post media
   review.py           side-by-side review page for the migrated posts
@@ -100,6 +104,8 @@ archive/              GITIGNORED, ~2.8 GB. The capture, and the Midjourney
 notes/                the long-form record; read the one that covers your work
 tests/                pytest; `make test`
 .github/workflows/site.yml   the gate, the Cloudflare deploy, weekly link check
+.github/dependabot.yml       monthly update PRs: pip, npm (wrangler), Actions
+requirements.txt      THE LOCK: what CI installs. `make lock` rewrites it
 ```
 
 ## Commands
@@ -119,6 +125,7 @@ make publish MSG="…"  # check, commit content/ + docs/, push main (content onl
 make new KIND=piece SLUG=x   # a staged page; KIND=chapter needs IN=<piece>
 
 make activity         # refresh the landing page's "recently updated" (hand-run)
+make lock             # rewrite requirements.txt after changing a pin in pyproject.toml
 make deploy           # Cloudflare (needs `npx wrangler login`); CI does this on push
 ```
 
@@ -161,7 +168,15 @@ Each of these cost something. The full record is in `notes/`.
   redirect before it looks for a file, so that page would be unreachable.
   `/writing/` is `exact` because the category pages still live beneath it.
 - **`make serve` is not what production does.** It is a plain file server; the
-  Worker adds redirects and the 404 status. `make dev` runs the Worker.
+  Worker adds redirects, the 404 status, the security headers and caching.
+  `make dev` runs the Worker.
+- **The Content-Security-Policy allows this origin and nothing else.** A page
+  that loads a script, font, frame or picture from elsewhere, or carries an
+  inline `<script>` or `<style>`, breaks in the browser and nowhere else;
+  `tests/test_worker.py` holds the rendered pages to the policy. Widen
+  `SITE_CSP` in `worker/src/index.js` deliberately or not at all.
+- **`/admin` needs the secret `ADMIN_EMAILS`** (27 December 2026) and refuses
+  everyone without it. `/api`, D1 and the `workers.dev` address are gone.
 
 ### The gallery is gone
 
@@ -185,6 +200,21 @@ Each of these cost something. The full record is in `notes/`.
 
 ### The front end
 
+- **Every text colour holds 4.5:1 on both grounds in both schemes**, and a
+  test computes it from the tokens. `--sm-ink-faint` was 3.4:1 and carried
+  every dateline and caption.
+- **The measure is `spec.MEASURE`, 40rem** (about 70 characters a line; it was
+  46rem). Change it there, then look at the charts and tables.
+- **`<body>` is a flex column so the footer reaches the foot of a short page.**
+  `<main>` has auto side margins, which in a flex column would shrink it to
+  its content; `main { width: 100% }` is what stops that. Do not remove it.
+- **A chart keeps its size on a phone and scrolls sideways** (`.sm-chart`,
+  under 36rem). Scaled to the column its labels were 6px.
+- **A class in the stylesheet that nothing writes fails a test.** Remove the
+  rule with the feature.
+- **Every `<img>` in a body gets `loading`, `decoding` and its size from
+  `render.finish_images`**, hand-written HTML included; the first picture of
+  a body is left eager.
 - **`hidden` only works because the browser says `[hidden]{display:none}`.**
   Any author rule setting `display` on the same element beats it — author
   origin outranks user-agent. One missing `[hidden]{display:none!important}`
@@ -213,6 +243,13 @@ Each of these cost something. The full record is in `notes/`.
 
 ### The landing page
 
+- **The landing page's rows are brief** (27 December 2026): a title and one
+  line (a piece's subtitle; an essay's date and category), with the piece's
+  picture small beside it. The blurb is on `/pieces/` and `/essays/`, where a
+  piece's picture runs across its row.
+- **A piece's picture is `hero:` in its front matter**, a 1200x630 JPEG beside
+  its `index.md`, made by `tools/hero.py`. It is the list picture AND the
+  link-preview image. Absent means absent. A test reads each for metadata.
 - **Every piece in the build is on the landing page and the Pieces page without
   being listed anywhere.** Adding `content/work/<slug>/` is the whole act.
   `featured:` in `fragments/home.md` only pins an order at the top; the other

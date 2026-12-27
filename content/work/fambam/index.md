@@ -10,6 +10,7 @@ viewer: true
 disclosure: [prose, images]
 mark: ai-assisted
 trail: The cards
+hero: hero.jpg
 ---
 
 There's a card in this deck called [Family Photo](#family-photo). If a Sean, a Michelle, a Charlotte, a Levi and an Alice are all on the table at the start of your turn, you win the game. Everybody has to be in the picture.

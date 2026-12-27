@@ -8,7 +8,8 @@ requires-python = ">=3.12"
 # THESE LIBRARIES PRODUCE COMMITTED BYTES, so they are source, not tooling.
 # A bump that changes one glyph of rendered output turns the byte-diff gate
 # red, which is the system telling the truth. The exact `==` pins are what
-# enforce it; there is no lockfile, so transitive dependencies (mdurl) float.
+# enforce it. requirements.txt is the lock, transitive packages included
+# (`make lock` rewrites it; CI installs from it; a test holds the two together).
 dependencies = [
   "markdown-it-py==4.0.0",
   "mdit-py-plugins==0.5.0",

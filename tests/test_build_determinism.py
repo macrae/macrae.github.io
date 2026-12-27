@@ -122,3 +122,22 @@ def test_the_page_chrome_carries_no_date_at_all(corpus):
         assert checked >= 10, f"only {checked} pages checked"
     finally:
         shutil.rmtree(root)
+
+
+def test_the_lock_agrees_with_pyproject(repo):
+    """requirements.txt is what CI installs; pyproject.toml is what a person
+    edits. A pin changed in one and not the other would build one site here
+    and another there. `make lock` rewrites the lock."""
+    import re
+    import tomllib
+    project = tomllib.loads((repo / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    wanted = project["dependencies"] + project["optional-dependencies"]["dev"]
+    locked = dict(re.findall(r"^([A-Za-z0-9_.-]+)==(\S+)$",
+                             (repo / "requirements.txt").read_text(encoding="utf-8"), re.M))
+    checked = 0
+    for pin in wanted:
+        name, version = pin.split("==")
+        assert locked.get(name) == version, f"{name}: pyproject {version}, lock {locked.get(name)}"
+        checked += 1
+    assert checked == len(set(wanted)) >= 5
+    assert len(locked) > checked, "the lock must name the transitive packages too"

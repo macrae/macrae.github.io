@@ -64,7 +64,7 @@ export async function identify(request, env) {
 
   const keys = await publicKeys(env.ACCESS_TEAM);
   const key = keys[head.kid];
-  if (!key) return null;
+  if (!key || head.alg !== "RS256") return null;
 
   const ok = await crypto.subtle.verify(
     "RSASSA-PKCS1-v1_5",
@@ -74,8 +74,10 @@ export async function identify(request, env) {
   );
   if (!ok) return null;
 
+  // A token with no expiry is not one Access issued. `exp` was only checked
+  // when present, so leaving it out made a token good forever.
   const now = Math.floor(Date.now() / 1000);
-  if (body.exp && body.exp < now) return null;
+  if (typeof body.exp !== "number" || body.exp < now) return null;
   if (body.nbf && body.nbf > now) return null;
 
   const aud = Array.isArray(body.aud) ? body.aud : [body.aud];

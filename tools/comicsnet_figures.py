@@ -30,7 +30,8 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from covid_figures import Plot, f, num, svg, text  # noqa: E402  the same chart helpers
+import figures  # noqa: E402
+from figures import Plot, f, num, svg, text  # noqa: E402  the shared chart helpers
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PIECE = ROOT / "content/work/comics-classifier"
@@ -264,24 +265,13 @@ FIGURES = {
 }
 
 
-def main(argv):
-    write = "--write" in argv
-    for chapter, figs in FIGURES.items():
-        path = PIECE / chapter / "index.md"
-        s = path.read_text()
-        for name, fn in figs.items():
-            markup = fn()
-            if not write:
-                print(f"<!-- comicsnet:{name} -->\n{markup}\n")
-                continue
-            pattern = re.compile(rf"<!-- comicsnet:{name} -->\n<svg.*?</svg>", re.S)
-            if not pattern.search(s):
-                raise SystemExit(f"no <!-- comicsnet:{name} --> block in {chapter}")
-            s = pattern.sub(lambda _m: f"<!-- comicsnet:{name} -->\n{markup}", s)
-        if write:
-            path.write_text(s)
-            print(f"wrote {len(figs)} figures into {path.relative_to(ROOT)}")
+def pages():
+    return {PIECE / chapter / "index.md": {name: fn() for name, fn in figs.items()}
+            for chapter, figs in FIGURES.items()}
 
+
+def main(argv):
+    figures.run("comicsnet", pages(), "--write" in argv)
 
 if __name__ == "__main__":
     main(sys.argv[1:])

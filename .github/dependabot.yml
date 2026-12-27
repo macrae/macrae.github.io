@@ -1,0 +1,16 @@
+# Monthly, and each as a pull request: a branch keeps the strict gate, so a
+# bump that changes one byte of the rendered site turns it red and somebody
+# looks. Nothing here merges itself.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      python: { patterns: ["*"] }
+  - package-ecosystem: npm          # wrangler. Mana Map's repo needs 4.148 or later.
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

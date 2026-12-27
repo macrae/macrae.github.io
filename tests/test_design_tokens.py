@@ -94,3 +94,63 @@ def test_focus_motion_and_scheme_are_handled():
     assert ":focus-visible {" in css, "no focus ring; keyboard readers get the browser default"
     assert "prefers-reduced-motion: reduce" in css
     assert "color-scheme: light dark" in css
+
+
+def _luminance(colour):
+    h = colour.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    parts = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def _contrast(a, b):
+    hi, lo = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_every_text_colour_holds_aa_contrast_on_both_grounds():
+    """--sm-ink-faint was 3.4:1 on the paper (4.1:1 in the dark scheme) and it
+    carries datelines, captions and the footer. WCAG AA is 4.5:1 for text."""
+    light, dark = design._TOKENS.split("@media (prefers-color-scheme: dark)")
+    checked = 0
+    for name, block in (("light", light), ("dark", dark)):
+        tokens = dict(re.findall(r"^\s*(--sm-[a-z-]+):\s*(#[0-9a-fA-F]{3,6});", block, re.M))
+        for ink in ("--sm-ink", "--sm-ink-soft", "--sm-ink-faint", "--sm-accent",
+                    "--sm-accent-soft", "--sm-depart"):
+            for ground in ("--sm-paper", "--sm-paper-sunk"):
+                ratio = _contrast(tokens[ink], tokens[ground])
+                assert ratio >= 4.5, f"{name}: {ink} on {ground} is {ratio:.2f}:1"
+                checked += 1
+    assert checked == 24
+
+
+def test_every_class_in_the_stylesheet_is_used_somewhere():
+    """Rules outlive what they styled: the gallery left, and its hand-off card
+    and "all work" link stayed in the stylesheet for weeks. A class must be
+    written by the renderer, by a script, or in the content (staged pages
+    included). Prove it by adding a rule for a class nothing writes."""
+    import pathlib
+    from sitegen import build, content, render
+    root = pathlib.Path(__file__).resolve().parent.parent
+    css = re.sub(r"/\*.*?\*/", "", design.stylesheet(), flags=re.S)
+    classes = set(re.findall(r"\.(sm-[a-z0-9-]+)", css))
+    assert len(classes) > 100
+
+    corpus = content.load(include_unpublished=True)
+    site = build.plan(corpus, include_unpublished=True)
+    hay = [v.decode("utf-8", "ignore") if isinstance(v, bytes) else v
+           for k, v in site.items() if str(k).endswith((".html", ".js"))]
+    hay += [p.read_text(encoding="utf-8") for p in (root / "src" / "sitegen").glob("*.py")
+            if p.name != "design.py"]
+    hay += [p.read_text(encoding="utf-8") for p in (root / "tools").glob("*.py")]
+    hay = "\n".join(hay)
+    # Written by a format string, so the whole name appears nowhere.
+    built = {f"sm-piece-{layout}" for layout in render.PIECE_LAYOUTS}
+    # The fourth series colour: the palette is c1..c4 whether or not a chart
+    # has four series today.
+    palette = {"sm-d-c4"}
+    unused = sorted(c for c in classes - built - palette
+                    if not re.search(rf"(?<![a-z0-9-]){re.escape(c)}(?![a-z0-9-])", hay))
+    assert not unused, f"styled and never written: {unused}"

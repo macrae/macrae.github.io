@@ -10,6 +10,7 @@ tags: [comics, fast-ai]
 disclosure: [prose]
 mark: ai-assisted
 trail: ComicsNet
+hero: hero.jpg
 ---
 
 I built ComicsNet in 2020, while I was working at Change Healthcare, about two

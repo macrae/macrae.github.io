@@ -1,0 +1,28 @@
+# THE LOCK. Every package the build and the tests install, pinned, transitive
+# ones included (mdurl, pluggy, ...): pyproject.toml pins only what it names.
+# CI installs from this file. Regenerate with `make lock` after changing a pin
+# in pyproject.toml; a test holds the two together.
+iniconfig==2.3.1
+    # via pytest
+latex2mathml==3.81.1
+    # via seanmacrae-com (pyproject.toml)
+markdown-it-py==4.0.0
+    # via
+    #   seanmacrae-com (pyproject.toml)
+    #   mdit-py-plugins
+mdit-py-plugins==0.5.0
+    # via seanmacrae-com (pyproject.toml)
+mdurl==0.1.2
+    # via markdown-it-py
+packaging==26.4
+    # via pytest
+pillow==12.2.0
+    # via seanmacrae-com (pyproject.toml)
+pluggy==1.7.0
+    # via pytest
+pygments==2.20.0
+    # via
+    #   seanmacrae-com (pyproject.toml)
+    #   pytest
+pytest==8.4.2
+    # via seanmacrae-com (pyproject.toml)

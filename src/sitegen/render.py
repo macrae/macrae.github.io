@@ -10,6 +10,9 @@ so regenerating a list can never overwrite an edited sentence. That is the
 whole of the authored/generated escape hatch.
 """
 
+import re
+from html import unescape
+
 from . import _imgsize, activity, chrome, content, markdown, spec, words
 from .chrome import esc
 
@@ -37,7 +40,49 @@ def _body_html(entry, check_internal=None):
         resolve=lambda rel: entry.directory / rel,
         check_internal=check_internal,
     )
-    return html_out
+    return finish_images(html_out, entry.directory)
+
+
+_IMG = re.compile(r"<img\b[^>]*?(/?)>")
+
+
+def finish_images(html_out, directory):
+    """Every <img> in a body loads late, decodes off the main thread and says
+    its size.
+
+    A markdown image already did (markdown.py). A HAND-WRITTEN <img> did not:
+    the three animations in Hyperreality (2 MB between them) loaded with the
+    page, far below the first screen, and with no width or height the text
+    jumped as each arrived. Fourteen of ComicsNet's fifteen pictures loaded
+    eagerly too.
+
+    The first picture of a body is left to load at once: it is likely on the
+    first screen, where `lazy` only delays it. An attribute the author wrote
+    is never changed. The size is read from the file's header.
+    """
+    seen = 0
+
+    def one(match):
+        nonlocal seen
+        tag, close = match.group(0), match.group(1)
+        first, seen = seen == 0, seen + 1
+        add = ""
+        src = re.search(r'\bsrc="([^"]*)"', tag)
+        if src and not re.search(r"\b(?:width|height)=", tag):
+            rel = unescape(src.group(1)).split("?")[0]
+            if rel and not re.match(r"(?:[a-z][a-z0-9+.-]*:|/)", rel, re.I):
+                local = directory / rel
+                wh = local.is_file() and _imgsize.size(local)
+                if wh:
+                    add += f' width="{wh[0]}" height="{wh[1]}"'
+        if not first and not re.search(r"\bloading=", tag):
+            add += ' loading="lazy"'
+        if not re.search(r"\bdecoding=", tag):
+            add += ' decoding="async"'
+        end = len(tag) - 1 - len(close)
+        return tag[:end].rstrip() + add + tag[end:]
+
+    return _IMG.sub(one, html_out)
 
 
 def _fragment_html(corpus, name):
@@ -168,8 +213,8 @@ def render_essay(corpus, entry, check_internal=None):
             + _read_next(corpus, entry))
     return chrome.page(
         title=entry.title, body=body, description=summary,
-        url=entry.url, current="work", kind="article",
-        image=entry.meta.get("hero"), noindex=entry.meta.get("noindex", False),
+        url=entry.url, current="essays", kind="article",
+        image=share_image(entry), noindex=entry.meta.get("noindex", False),
         styles=entry.meta.get("styles", ()), scripts=entry.meta.get("scripts", ()))
 
 
@@ -207,7 +252,7 @@ def render_piece(corpus, entry, check_internal=None):
     return chrome.page(
         title=entry.title, body=body, description=summary,
         url=entry.url, current="work", kind="article",
-        image=entry.meta.get("hero"), noindex=entry.meta.get("noindex", False),
+        image=share_image(entry), noindex=entry.meta.get("noindex", False),
         wide=PIECE_LAYOUTS[layout],
         styles=entry.meta.get("styles", ()), scripts=chrome.viewer_scripts(entry))
 
@@ -283,23 +328,73 @@ def render_piece_page(corpus, piece, page, check_internal=None):
 
 # ------------------------------------------------------------------ indexes
 
-def _entry_row(entry):
+def share_image(entry):
+    """`hero:` as an address: the picture a shared link shows, and the one
+    beside the entry in a list. It names a file beside the entry's index.md,
+    so it resolves against the entry's own URL. It was passed on as written,
+    which made a relative name an address at the top of the site."""
+    hero = entry.meta.get("hero")
+    return entry.url + hero if hero else None
+
+
+def _picture(entry, eager=False):
+    """An entry's `hero:` as a link to it, or "" if it has none. The link is
+    out of the tab order and hidden from a screen reader: the title beside it
+    is the same link, with words."""
+    hero = entry.meta.get("hero")
+    if not hero:
+        return ""
+    size = _imgsize.size(entry.directory / hero)
+    dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
+    return (f'<a class="sm-item-picture" href="{esc(entry.url)}" tabindex="-1" '
+            f'aria-hidden="true"><img src="{esc(share_image(entry))}" alt=""{dims}'
+            + ("" if eager else ' loading="lazy"') + ' decoding="async"></a>')
+
+
+def _brief_row(entry):
+    """A row on the LANDING page: the title and one line, with the picture
+    small beside them if there is one. A piece's line is its subtitle; an
+    essay's is its date and category. The full blurb is on the list's own
+    page, one click on, and no longer printed twice."""
+    if entry.kind == "piece" and entry.meta.get("subtitle"):
+        line = f'<p>{esc(entry.meta["subtitle"])}</p>'
+    else:
+        line = f'<p class="sm-meta">{" &middot; ".join(_row_meta(entry))}</p>'
+    words_ = (f'<div class="sm-item-words"><h3><a href="{esc(entry.url)}">'
+              f'{esc(entry.title)}</a></h3>{line}</div>')
+    picture = _picture(entry)
+    cls = "sm-item sm-item-brief" + (" sm-item-beside" if picture else "")
+    return f'<li class="{cls}">{picture}{words_}</li>'
+
+
+def _row_meta(entry):
     meta = [f'<time datetime="{esc(entry.date)}">{esc(month_year(entry.date))}</time>']
     if entry.category and entry.kind == "essay":
         meta.append(f'<a href="{esc(spec.url_for("category", category=entry.category))}">'
                     f'{esc(spec.CATEGORY_LABELS[entry.category])}</a>')
     if _mark(entry):
         meta.append(_mark(entry))
+    return meta
+
+
+def _entry_row(entry, eager=False):
+    """A row on a list's own page: the picture (if the entry has a `hero:`)
+    across the top, then title, date and blurb."""
     summary = shown_summary(entry)
     return (f'<li class="sm-item">'
-            f'<h2><a href="{esc(entry.url)}">{esc(entry.title)}</a></h2>'
-            f'<p class="sm-meta">{" &middot; ".join(meta)}</p>'
+            + _picture(entry, eager)
+            + f'<h2><a href="{esc(entry.url)}">{esc(entry.title)}</a></h2>'
+            f'<p class="sm-meta">{" &middot; ".join(_row_meta(entry))}</p>'
             + (f"<p>{esc(summary)}</p>" if summary else "")
             + "</li>")
 
 
-def _entry_list(entries):
-    rows = "".join(_entry_row(e) for e in entries)
+def _entry_list(entries, brief=False):
+    if brief:
+        rows = "".join(_brief_row(e) for e in entries)
+    else:
+        # The first row's picture is on the first screen; the rest load late.
+        rows = "".join(_entry_row(e, eager=(n == 0)) for n, e in enumerate(entries))
     if not rows:
         return '<p class="sm-meta">Nothing here yet.</p>'
     return f'<ul class="sm-list">{rows}</ul>'
@@ -403,7 +498,7 @@ def _section(corpus, fragment, heading, entries):
     return (f'<section class="sm-featured">'
             f'<h2 class="sm-section-head"><a href="{esc(spec.url_for(kind))}">'
             f'{heading}</a></h2>'
-            + _intro(corpus, fragment) + _entry_list(entries) + "</section>")
+            + _intro(corpus, fragment) + _entry_list(entries, brief=True) + "</section>")
 
 
 def render_home(corpus, include_unpublished=False):

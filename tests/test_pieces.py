@@ -8,6 +8,8 @@ beside it ships.
 """
 
 import dataclasses
+import pathlib
+import re
 
 import pytest
 
@@ -479,3 +481,133 @@ def test_archived_is_shown_nowhere_not_even_in_the_preview(tmp_path, monkeypatch
     monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "none")
     preview = content.load(include_unpublished=True)
     assert [p.slug for p in preview.pages_of(preview.find("book"))] == ["zeta", "alpha"]
+
+
+def test_a_hand_written_image_loads_late_and_says_its_size(tmp_path, released):
+    """Hand-written <img> tags went out as written: no lazy loading and, in
+    Hyperreality, no width or height, so 2 MB of animation loaded with the
+    page and the text jumped. Prove it by returning html_out unfinished."""
+    from sitegen import render
+    import struct
+    png = (b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + struct.pack(">II", 640, 442) + b"\x00" * 8)
+    (tmp_path / "media").mkdir()
+    (tmp_path / "media" / "a b.png").write_bytes(png)
+    body = ('<img src="media/a b.png" alt="one">'
+            '<p><img alt="two" src="media/a%20b.png"/></p>'
+            '<img src="media/a b.png" alt="three" width="10" height="7" loading="eager">'
+            '<img src="media/missing.png" alt="four">'
+            '<img src="/assets/x.png" alt="five"><svg><image href="x.png"/></svg>')
+    out = render.finish_images(body, tmp_path)
+    assert out == (
+        '<img src="media/a b.png" alt="one" width="640" height="442" decoding="async">'
+        '<p><img alt="two" src="media/a%20b.png" loading="lazy" decoding="async"/></p>'
+        '<img src="media/a b.png" alt="three" width="10" height="7" loading="eager" decoding="async">'
+        '<img src="media/missing.png" alt="four" loading="lazy" decoding="async">'
+        '<img src="/assets/x.png" alt="five" loading="lazy" decoding="async"><svg><image href="x.png"/></svg>')
+
+    # And on the real pages: every picture after a body's first is lazy, and
+    # every picture whose file ships beside the page says its size.
+    checked = 0
+    entries = list(released.essays) + list(released.pieces) + [
+        page for pages in released.subpages.values() for page in pages]
+    for entry in entries:
+        tags = re.findall(r"<img\b[^>]*>", render._body_html(entry))
+        for n, tag in enumerate(tags):
+            assert 'decoding="async"' in tag, f"{entry.slug}: {tag}"
+            assert n == 0 or "loading=" in tag, f"{entry.slug}: {tag}"
+            src = re.search(r'src="([^"]*)"', tag).group(1)
+            if (entry.directory / src).is_file():
+                assert "width=" in tag and "height=" in tag, f"{entry.slug}: {tag}"
+            checked += 1
+    assert checked >= 100
+
+
+# ------------------------------------------------------- a piece's picture
+
+def test_a_hero_is_the_shared_picture_at_its_real_address(released, site):
+    """`hero:` was passed on as written, so `hero: hero.jpg` would have named
+    https://seanmacrae.com/hero.jpg. It resolves against the entry, the file
+    ships, and the page asks for the large card."""
+    checked = 0
+    for entry in released.pieces:
+        hero = entry.meta.get("hero")
+        if not hero:
+            continue
+        html = render.render_piece(released, entry)
+        address = entry.url + hero
+        assert f'<meta property="og:image" content="https://seanmacrae.com{address}">' in html
+        assert '<meta name="twitter:card" content="summary_large_image">' in html
+        assert address.lstrip("/") in {str(p).lstrip("/") for p in site}, f"{address} does not ship"
+        checked += 1
+    assert checked == sum(1 for e in released.pieces if e.meta.get("hero"))
+
+
+def test_a_row_shows_a_picture_only_when_the_entry_has_one(released):
+    """Absent means absent: no placeholder, and no two-column grid with one
+    child (a grid row with a missing child puts the words in the picture's
+    column)."""
+    piece = released.pieces[0]
+    bare = dataclasses.replace(piece, meta={k: v for k, v in piece.meta.items() if k != "hero"})
+    pictured = dataclasses.replace(piece, meta={**bare.meta, "hero": "index.md"})
+    for row in (render._entry_row, render._brief_row):
+        assert "sm-item-picture" not in row(bare) and "sm-item-beside" not in row(bare)
+        assert row(pictured).count('class="sm-item-picture"') == 1
+    brief = render._brief_row(pictured)
+    assert "sm-item-beside" in brief
+    inner = brief.split(">", 1)[1].rsplit("</li>", 1)[0]
+    assert inner.startswith('<a class="sm-item-picture"') and inner.count('<div class="sm-item-words">') == 1
+    # The picture's link is the title's link again, so it is kept out of the
+    # tab order and away from a screen reader.
+    assert 'tabindex="-1" aria-hidden="true"' in brief and 'alt=""' in brief
+
+
+def test_the_landing_page_is_brief_and_the_list_pages_are_whole(released):
+    """The landing page printed /pieces/ and /essays/ word for word. It shows
+    a title and one line; the blurb is on the list's own page."""
+    home = render.render_home(released)
+    work = render.render_work(released)
+    checked = 0
+    for piece in released.pieces:
+        summary = render.esc(render.shown_summary(piece))
+        assert summary and summary in work and summary not in home, piece.slug
+        assert render.esc(piece.meta["subtitle"]) in home, piece.slug
+        checked += 1
+    assert checked == len(released.pieces) >= 1
+
+
+def test_every_hero_is_pixels_only(repo):
+    """A hero is made by tools/hero.py from a screenshot or a photograph, and
+    is shown in link previews everywhere. No EXIF, no GPS, no comment."""
+    Image = pytest.importorskip("PIL.Image")
+    heroes = sorted((repo / "content" / "work").glob("*/hero.jpg"))
+    for path in heroes:
+        with Image.open(path) as im:
+            assert im.size == (1200, 630), path
+            assert not im.getexif(), f"{path} carries EXIF"
+            assert set(im.info) <= {"jfif", "jfif_version", "jfif_unit", "jfif_density",
+                                    "progressive", "progression", "dpi"}, (path, sorted(im.info))
+
+
+def test_the_hero_tool_fits_a_row_and_fills_a_frame(tmp_path):
+    import importlib.util
+    Image = pytest.importorskip("PIL.Image")
+    spec_ = importlib.util.spec_from_file_location(
+        "hero_tool", pathlib.Path(__file__).resolve().parent.parent / "tools" / "hero.py")
+    tool = importlib.util.module_from_spec(spec_)
+    spec_.loader.exec_module(tool)
+    cards = []
+    for n, colour in enumerate(("red", "green", "blue")):
+        path = tmp_path / f"{n}.png"
+        Image.new("RGB", (500, 700), colour).save(path)
+        cards.append(path)
+    assert tool.build(cards, tmp_path / "row.jpg") == tool.SIZE
+    with Image.open(tmp_path / "row.jpg") as im:
+        edge = im.convert("RGB").getpixel((4, 4))
+        assert all(abs(a - b) < 12 for a, b in zip(edge, tool.GROUND)), "a row must not touch the edge"
+        mid = im.convert("RGB").getpixel((600, 315))
+        assert mid[1] > 100 and mid[0] < 60, "the second picture is in the middle"
+    wide = tmp_path / "wide.png"
+    Image.new("RGB", (3000, 900), "white").save(wide)
+    assert tool.build([wide], tmp_path / "one.jpg") == tool.SIZE
+    with Image.open(tmp_path / "one.jpg") as im:
+        assert im.convert("RGB").getpixel((2, 2))[0] > 240, "one picture fills the frame"

@@ -441,3 +441,23 @@ def test_a_signature_key_is_refused(tmp_path):
     path.write_text("---\nsignature: landing/x.png\n---\nwords\n", encoding="utf-8")
     with pytest.raises(Exception, match="signature"):
         content._fragment(path)
+
+
+def _current(html):
+    nav = html.split('<nav class="sm-nav"')[1].split("</nav>")[0]
+    return re.findall(r'href="([^"]+)" aria-current="page"', nav)
+
+
+def test_a_page_lights_the_section_it_belongs_to(released):
+    """Every essay marked Pieces as the current section: render_essay passed
+    `current="work"`, left from when essays were listed there."""
+    checked = 0
+    for entry in released.essays:
+        assert _current(render.render_essay(released, entry)) == [spec.url_for("essays")], entry.slug
+        checked += 1
+    assert checked == len(released.essays) >= 1
+    checked = 0
+    for entry in released.pieces:
+        assert _current(render.render_piece(released, entry)) == [spec.url_for("work")], entry.slug
+        checked += 1
+    assert checked == len(released.pieces) >= 1

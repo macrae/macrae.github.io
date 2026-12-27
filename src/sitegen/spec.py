@@ -37,7 +37,10 @@ COPYRIGHT_TO = 2026
 # comic-book scans are not Sean's to license) are part of the answer.
 LICENSE_URL = "https://github.com/macrae/macrae.github.io/blob/main/LICENSE"
 
-MEASURE = "46rem"
+# The reading column, padding included. It was 46rem, which set body text at
+# about 88 characters a line; 40rem is about 76, inside the 65-75 that reads
+# without the eye losing its place on the way back.
+MEASURE = "40rem"
 
 # ---------------------------------------------------------------- navigation
 
