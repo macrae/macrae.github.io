@@ -57,7 +57,7 @@ Reading machine prose feels like getting mail from an alternate universe. At fir
 
 It’s like Bizarro’s world, Earth-29, compared to Earth-0. For those not familiar with the DC Multiverse, the Earth-29 trope is subversion. If Superman on Earth-0 saves puppies from trees, Bizarro puts puppies in trees. He also burns down houses, lives on the planet Htrae, and is a member of the Unjustice League… _because of course, he is_.
 
-![](media/Screen-Shot-2020-02-07-at-2.01.41-PM.webp)
+![Comic panel headed “Tales of the Bizarro World”: Bizarro Supermen play baseball, and one calls a home run an out.](media/Screen-Shot-2020-02-07-at-2.01.41-PM.webp)
 
 > _“Us do opposite of all Earthly things! Us hate beauty! Us love ugliness! Is big crime to make anything perfect on Bizarro World!”_
 >

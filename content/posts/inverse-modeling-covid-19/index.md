@@ -34,7 +34,7 @@ train models that evaluate well but give no insight anyone can act on.
 On the other hand, I’ve come across compelling visualisations and models that
 show what [social distancing](https://www.theatlantic.com/family/archive/2020/03/coronavirus-what-does-social-distancing-mean/607927/)
 does, like this [simulation by the Washington Post](https://www.washingtonpost.com/graphics/2020/world/corona-simulator/),
-or this [article by Christian Hubbs](https://towardsdatascience.com/social-distancing-to-slow-the-coronavirus-768292f04296)
+or this [article by Christian Hubbs](https://web.archive.org/web/20200319171316/https://towardsdatascience.com/social-distancing-to-slow-the-coronavirus-768292f04296)
 that uses an epidemiological model to show the curve flattening.
 
 I wanted to learn how to make sense of this data properly, so while in

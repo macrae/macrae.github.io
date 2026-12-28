@@ -1,17 +1,11 @@
 # Alt text still to write
 
-Images whose `alt` is still empty. The October 2026 audit listed forty; the
-December 2026 rework of the essays (`notes/essays.md`) replaced or described
-thirty-six of them. Empty `alt=""` is valid for a decorative image; a wrong
-description is worse than none, so nothing here was guessed. Rechecked
-2026-12-12 by reading every `<img>` and `![]()` under `content/`.
-
-| page | file | what it is |
-|---|---|---|
-| comics-classifier/motivation | `Screen-Shot-2020-02-07-at-2.01.41-PM.webp` | under "ML for fun" |
-| comics-classifier/classification | `Screen-Shot-2020-05-15-at-6.29.52-PM.webp` | the Doctor Strange cover beside its metadata record |
-| comics-classifier/classification | `jl_dark_3.webp` | a Justice League Dark cover, "The Multiverse" |
-| comics-classifier/classification | `2945058-www.webp` | the Civil War Files cover, "The Multiverse" |
+No image on a served page has an empty `alt` as of 27 December 2026. The
+October 2026 audit listed forty; the December rework of the essays
+(`notes/essays.md`) replaced or described thirty-six, and the last four (the
+ComicsNet panel and three covers) were described from the pictures on
+27 December, drafted by the assistant for Sean to correct. Empty `alt=""` is
+valid for a decorative image; a wrong description is worse than none.
 
 The check below also prints seven Midjourney pictures in `posts/forecazol`.
 That essay is archived (served nowhere), so they are not on this list.

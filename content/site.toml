@@ -7,7 +7,7 @@
 
 [landing]
 # <meta name="description"> for the front page: what a search result shows.
-description = "Data science, mathematics, and things I have been thinking about."
+description = "Things I made because I wanted to, and essays where I think something through with data."
 pieces_heading = "Pieces"
 essays_heading = "Essays"
 recent_heading = "Recently updated"

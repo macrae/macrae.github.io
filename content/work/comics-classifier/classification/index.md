@@ -68,7 +68,7 @@ The metadata is rich. Everything from the paper stock to the binding, the number
 
 There are 79K issues with a non-empty `cover_characters` field, which says who is drawn on the cover. There is also the artist (`cover_pencils`, `cover_inks` and `cover_colors`), `cover_genre` and `cover_synopsis`. Here’s one record with some of its metadata.
 
-![](media/Screen-Shot-2020-05-15-at-6.29.52-PM.webp)
+![Cover of Doctor Strange, Sorcerer Supreme #64: a giant serpent closes its jaws around a glowing green orb, above a caped figure.](media/Screen-Shot-2020-05-15-at-6.29.52-PM.webp)
 
 ```text
 Pencils: Mark Buckingham
@@ -131,7 +131,7 @@ Which characters, then? There are 31K unique characters in the dataset and the d
 
 It helps to know that in comics, many characters coexist in the same universe. Archie Andrews, Jughead Jones, Betty Cooper and Veronica Lodge all appear in “Archie.” Betty and Veronica also have their own series, aptly named “Betty and Veronica,” which Archie, Jughead and a slew of tertiary characters inhabit. This goes double for Marvel and DC. Both publishers have grown their worlds into all-encompassing universes where Wonder Woman teams up with Detective Chimp, Man-Bat, Swamp Thing and Zatanna to wage war with the mystic arts. Marvel’s Civil War arc is one of the best-known slugfests, with some covers packing dozens of characters into a single frame to let buyers know which book to pick up that week.
 
-<div class="sm-gallery"><figure><img alt="" height="524" src="media/jl_dark_3.webp" width="349"/></figure><figure><img alt="" height="1280" src="media/2945058-www.webp" width="846"/></figure></div>
+<div class="sm-gallery"><figure><img alt="Cover of Justice League Dark #1: Wonder Woman, Swamp Thing, Zatanna, Detective Chimp and Man-Bat." height="524" src="media/jl_dark_3.webp" width="349"/></figure><figure><img alt="Cover of Civil War Files: dozens of Marvel characters packed edge to edge, Spider-Man, Iron Man and the Hulk among them." height="1280" src="media/2945058-www.webp" width="846"/></figure></div>
 
 Characters co-occur because of one-shots, team-ups and cross-over events. None of that is explicit in the metadata I scraped, so once again it was back to the data grind. Fortunately, the good folks who update The Grand Comics Database often include team information in the `cover_characters` label. It took more regex than I typically enjoy (which is none), but I was able to parse out team names.
 
