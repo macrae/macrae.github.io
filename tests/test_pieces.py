@@ -172,19 +172,19 @@ def test_an_essay_still_ships_only_its_asset_directories(tmp_path):
 
 def test_the_files_land_beside_the_page_in_the_built_site(tmp_path, released):
     """Through the real plan, so the path the browser asks for is the one
-    asserted: a script at /pieces/<slug>/map.js."""
+    asserted: a script at /projects/<slug>/map.js."""
     piece = _piece(tmp_path)
     want = _populate(piece.directory)
     corpus = dataclasses.replace(
         released, pieces=released.pieces + (piece,),
         all_entries=released.all_entries + (piece,))
     pages = build.plan(corpus)
-    assert "pieces/a-piece/index.html" in pages
+    assert "projects/a-piece/index.html" in pages
     for rel in want:
-        assert f"pieces/a-piece/{rel}" in pages, f"{rel} did not ship"
-    assert "pieces/a-piece/index.md" not in pages
+        assert f"projects/a-piece/{rel}" in pages, f"{rel} did not ship"
+    assert "projects/a-piece/index.md" not in pages
     assert not any(".DS_Store" in p or ".cache" in p for p in pages)
-    assert b'<a href="/pieces/a-piece/">' in pages["pieces/index.html"]
+    assert b'<a href="/projects/a-piece/">' in pages["projects/index.html"]
 
 
 # ------------------------------------------------- pages of a piece (chapters)
@@ -236,7 +236,7 @@ def test_a_piece_is_released_in_part(shelf):
         == ["zeta", "middle", "alpha"]
     for page in released.pages_of(book):
         assert page.kind == "piece_page" and page.parent == "book"
-        assert page.url == f"/pieces/book/{page.slug}/"
+        assert page.url == f"/projects/book/{page.slug}/"
     # Pages are reached through their piece. They are not on Work beside it.
     assert [e.slug for e in released.all_entries] == ["book"]
 
@@ -246,11 +246,11 @@ def test_a_staged_pages_files_do_not_ship(shelf):
     care it would sweep up an unreleased chapter's pictures and put them on
     the server for anyone who guessed the path."""
     pages = build.plan(content.load())
-    assert "pieces/book/index.html" in pages
-    assert "pieces/book/cover.webp" in pages
-    assert "pieces/book/zeta/index.html" in pages
-    assert "pieces/book/zeta/media/zeta.webp" in pages
-    assert "pieces/book/alpha/media/alpha.webp" in pages
+    assert "projects/book/index.html" in pages
+    assert "projects/book/cover.webp" in pages
+    assert "projects/book/zeta/index.html" in pages
+    assert "projects/book/zeta/media/zeta.webp" in pages
+    assert "projects/book/alpha/media/alpha.webp" in pages
     leaked = sorted(p for p in pages if "middle" in p)
     assert not leaked, f"a staged page reached the built site: {leaked}"
     assert not any(p.endswith("index.md") for p in pages)
@@ -258,8 +258,8 @@ def test_a_staged_pages_files_do_not_ship(shelf):
     # ...and it is all there in the preview, which is what staging is for.
     preview = build.plan(content.load(include_unpublished=True),
                          include_unpublished=True)
-    assert "pieces/book/middle/index.html" in preview
-    assert "pieces/book/middle/media/middle.webp" in preview
+    assert "projects/book/middle/index.html" in preview
+    assert "projects/book/middle/media/middle.webp" in preview
 
 
 def test_a_piece_with_pages_and_no_trail_is_refused(shelf):
@@ -286,10 +286,10 @@ def test_a_piece_with_no_released_pages_shows_no_trail(tmp_path, monkeypatch):
     monkeypatch.setattr(content, "POSTS", tmp_path / "none")
     monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "none")
     pages = build.plan(content.load())
-    book = pages["pieces/book/index.html"].decode("utf-8")
+    book = pages["projects/book/index.html"].decode("utf-8")
     assert "sm-trail" not in book and "sm-page-nav" not in book
-    assert sorted(p for p in pages if p.startswith("pieces/book/")) == [
-        "pieces/book/cover.webp", "pieces/book/index.html"]
+    assert sorted(p for p in pages if p.startswith("projects/book/")) == [
+        "projects/book/cover.webp", "projects/book/index.html"]
 
 
 def test_the_pages_of_a_staged_piece_stay_staged(tmp_path, monkeypatch):
@@ -300,13 +300,13 @@ def test_the_pages_of_a_staged_piece_stay_staged(tmp_path, monkeypatch):
     monkeypatch.setattr(content, "FRAGMENTS", tmp_path / "none")
     released = content.load()
     assert released.pieces == () and released.subpages == {}
-    assert not any(p.startswith("pieces/book") for p in build.plan(released))
+    assert not any(p.startswith("projects/book") for p in build.plan(released))
 
 
 def test_pages_are_in_the_sitemap(shelf):
     from sitegen import sitemap, spec
     xml = sitemap.render_sitemap(content.load())
-    assert spec.absolute("/pieces/book/zeta/") in xml
+    assert spec.absolute("/projects/book/zeta/") in xml
     assert "middle" not in xml
 
 
@@ -364,7 +364,7 @@ def test_a_trail_replaces_the_contents_and_offers_one_way_on(shelf):
                      encoding="utf-8")
     corpus = content.load()
     pages = {k: v.decode("utf-8") for k, v in build.plan(corpus).items() if k.endswith(".html")}
-    book, zeta, last = (pages[f"pieces/book/{p}index.html"] for p in ("", "zeta/", "alpha/"))
+    book, zeta, last = (pages[f"projects/book/{p}index.html"] for p in ("", "zeta/", "alpha/"))
     title = corpus.find("book").pages[0].title if hasattr(corpus.find("book"), "pages") \
         else corpus.pages_of(corpus.find("book"))[0].title
 
@@ -375,19 +375,19 @@ def test_a_trail_replaces_the_contents_and_offers_one_way_on(shelf):
         return html.split("sm-page-nav")[1].split("</p>")[0]
 
     assert '<span aria-current="page">The shelf</span>' in trail(book)
-    assert f'<a href="/pieces/book/zeta/">{title}</a>' in trail(book)
-    assert '<a href="/pieces/book/alpha/">Last</a>' in trail(book)
+    assert f'<a href="/projects/book/zeta/">{title}</a>' in trail(book)
+    assert '<a href="/projects/book/alpha/">Last</a>' in trail(book)
     assert "middle" not in trail(book), "a staged page is on the trail"
-    assert '<a href="/pieces/book/">The shelf</a>' in trail(zeta)
+    assert '<a href="/projects/book/">The shelf</a>' in trail(zeta)
     assert f'<span aria-current="page">{title}</span>' in trail(zeta)
     assert '<span aria-current="page">Last</span>' in trail(last)
     for html in (book, zeta, last):
         assert "sm-contents" not in html
         assert foot(html).count("<a ") == 1
     # The next page by its trail name: alpha's is "Last", not its title.
-    assert f'href="/pieces/book/zeta/">Next: {title} →' in foot(book)
-    assert 'href="/pieces/book/alpha/">Next: Last →' in foot(zeta)
-    assert 'href="/pieces/book/">Back to the shelf' in foot(last)
+    assert f'href="/projects/book/zeta/">Next: {title} →' in foot(book)
+    assert 'href="/projects/book/alpha/">Next: Last →' in foot(zeta)
+    assert 'href="/projects/book/">Back to the shelf' in foot(last)
 
 
 def test_the_way_back_keeps_a_name_capitalised(shelf):
@@ -398,8 +398,8 @@ def test_the_way_back_keeps_a_name_capitalised(shelf):
                      encoding="utf-8")
     pages = {k: v.decode("utf-8") for k, v in build.plan(content.load()).items()
              if k.endswith(".html")}
-    last = pages["pieces/book/alpha/index.html"]
-    assert 'href="/pieces/book/">Back to Mana Map' in last.split("sm-page-nav")[1]
+    last = pages["projects/book/alpha/index.html"]
+    assert 'href="/projects/book/">Back to Mana Map' in last.split("sm-page-nav")[1]
 
 
 @pytest.mark.parametrize("drop, why", [
@@ -445,7 +445,7 @@ def test_a_subtitle_belongs_to_a_piece(kind):
 def test_the_head_is_drawn_in_order(shelf):
     """Title, subtitle, date, trail, abstract, then the body. Driven through
     the production build, not a hand-made entry."""
-    book = build.plan(content.load())["pieces/book/index.html"].decode("utf-8")
+    book = build.plan(content.load())["projects/book/index.html"].decode("utf-8")
     marks = ['<h1 class="sm-title">The Book</h1>',
              '<p class="sm-subtitle">A book in three pages</p>',
              'class="sm-dateline"', 'class="sm-dateline sm-trail"',
@@ -549,20 +549,19 @@ def test_a_row_shows_a_picture_only_when_the_entry_has_one(released):
     piece = released.pieces[0]
     bare = dataclasses.replace(piece, meta={k: v for k, v in piece.meta.items() if k != "hero"})
     pictured = dataclasses.replace(piece, meta={**bare.meta, "hero": "index.md"})
-    for row in (render._entry_row, render._brief_row):
-        assert "sm-item-picture" not in row(bare) and "sm-item-beside" not in row(bare)
+    for row in (render._entry_row, render._card):
+        assert "sm-item-picture" not in row(bare) and "<img" not in row(bare)
         assert row(pictured).count('class="sm-item-picture"') == 1
-    brief = render._brief_row(pictured)
-    assert "sm-item-beside" in brief
+    brief = render._card(pictured)
     inner = brief.split(">", 1)[1].rsplit("</li>", 1)[0]
-    assert inner.startswith('<a class="sm-item-picture"') and inner.count('<div class="sm-item-words">') == 1
+    assert inner.startswith('<a class="sm-item-picture"') and inner.count("<h3>") == 1
     # The picture's link is the title's link again, so it is kept out of the
     # tab order and away from a screen reader.
     assert 'tabindex="-1" aria-hidden="true"' in brief and 'alt=""' in brief
 
 
 def test_the_landing_page_is_brief_and_the_list_pages_are_whole(released):
-    """The landing page printed /pieces/ and /essays/ word for word. It shows
+    """The landing page printed /projects/ and /writing/ word for word. It shows
     a title and one line; the blurb is on the list's own page."""
     home = render.render_home(released)
     work = render.render_work(released)

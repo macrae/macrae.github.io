@@ -351,20 +351,22 @@ def _picture(entry, eager=False):
             + ("" if eager else ' loading="lazy"') + ' decoding="async"></a>')
 
 
-def _brief_row(entry):
-    """A row on the LANDING page: the title and one line, with the picture
-    small beside them if there is one. A piece's line is its subtitle; an
-    essay's is its date and category. The full blurb is on the list's own
-    page, one click on, and no longer printed twice."""
+def _card(entry):
+    """A piece on the LANDING page: its picture, its title and one line (its
+    subtitle; without one, its date). The work is the largest thing in the
+    row. The full blurb is on the list's own page, one click on."""
     if entry.kind == "piece" and entry.meta.get("subtitle"):
         line = f'<p>{esc(entry.meta["subtitle"])}</p>'
     else:
         line = f'<p class="sm-meta">{" &middot; ".join(_row_meta(entry))}</p>'
-    words_ = (f'<div class="sm-item-words"><h3><a href="{esc(entry.url)}">'
-              f'{esc(entry.title)}</a></h3>{line}</div>')
-    picture = _picture(entry)
-    cls = "sm-item sm-item-brief" + (" sm-item-beside" if picture else "")
-    return f'<li class="{cls}">{picture}{words_}</li>'
+    return (f'<li class="sm-card">{_picture(entry)}'
+            f'<h3><a href="{esc(entry.url)}">{esc(entry.title)}</a></h3>{line}</li>')
+
+
+def _title_row(entry):
+    """An essay on the LANDING page: its title, and the year at the far end."""
+    return (f'<li><a href="{esc(entry.url)}">{esc(entry.title)}</a>'
+            f'<time datetime="{esc(entry.date)}">{esc(entry.date[:4])}</time></li>')
 
 
 def _row_meta(entry):
@@ -389,12 +391,9 @@ def _entry_row(entry, eager=False):
             + "</li>")
 
 
-def _entry_list(entries, brief=False):
-    if brief:
-        rows = "".join(_brief_row(e) for e in entries)
-    else:
-        # The first row's picture is on the first screen; the rest load late.
-        rows = "".join(_entry_row(e, eager=(n == 0)) for n, e in enumerate(entries))
+def _entry_list(entries):
+    # The first row's picture is on the first screen; the rest load late.
+    rows = "".join(_entry_row(e, eager=(n == 0)) for n, e in enumerate(entries))
     if not rows:
         return '<p class="sm-meta">Nothing here yet.</p>'
     return f'<ul class="sm-list">{rows}</ul>'
@@ -491,63 +490,58 @@ def _intro(corpus, name):
     return f'<div class="sm-prose sm-section-intro">{_fragment_html(corpus, name)}</div>'
 
 
-def _section(corpus, fragment, heading, entries):
-    """One of the landing page's lists: a heading linking to the full page,
-    the page's opening words, the entries."""
-    kind = {"work": "work", "essays": "essays"}[fragment]
-    return (f'<section class="sm-featured">'
+def _section(kind, heading, rows, narrow=False):
+    """One of the landing page's lists: a small heading linking to the full
+    page, then the entries. NO OPENING WORDS HERE (28 December 2026): a grey
+    paragraph above each list made the page read blurb, blurb, list. They
+    open the list's own page."""
+    cls = "sm-featured" + (" sm-featured-narrow" if narrow else "")
+    return (f'<section class="{cls}">'
             f'<h2 class="sm-section-head"><a href="{esc(spec.url_for(kind))}">'
-            f'{heading}</a></h2>'
-            + _intro(corpus, fragment) + _entry_list(entries, brief=True) + "</section>")
+            f'{heading}</a></h2>{rows}</section>')
 
 
 def render_home(corpus, include_unpublished=False):
-    """TOP TO BOTTOM: the opening (a banner if there is one, his name, the
-    site in his words), what he chose to show first, and what
-    is moving. Then the way to everything else.
+    """A HELLO, THEN THE WORK (28 December 2026). The visitor typed his name
+    into a search box: the first thing on the page is that name, in type,
+    then who he is in his words, then the things he made, large enough to
+    see. It was a dictionary entry for "portfolio" under a hidden heading.
 
     THE OPENING IS DECLARED IN fragments/home.md and drawn from files in
-    content/assets/: `banner`, `emblem`, `intro`, `portrait`. Each is
-    optional and absent means absent, with no placeholder. With a banner the
-    opening is a full-screen stage and the lists begin on scroll; without
-    one the page is a single column, as it was."""
+    content/assets/: `banner`, `emblem`, `portrait`. Each is optional and
+    absent means absent, with no placeholder. A banner is a band across the
+    top that fades into the page, and the hello sits on the fade."""
     home = corpus.fragments.get("home")
     banner = _banner(home)
     emblem = _emblem(home)
-    # With an emblem the name is not printed over the opening a second time
-    # (the header carries it); it is still the heading, for a screen reader,
-    # a search engine and a browser that cannot paint the mask.
-    title = "sm-title sm-home-title" + (" sm-home-title-quiet" if emblem else "")
-    opening = [_portrait(home), emblem,
-               f'<h1 class="{title}">{esc(spec.AUTHOR)}</h1>']
+    said = [_portrait(home), f'<h1 class="sm-title sm-home-title">{esc(spec.AUTHOR)}</h1>']
     if home is not None:
-        entry = " sm-entry" if home.meta.get("intro") == "entry" else ""
-        opening.append(f'<div class="sm-prose sm-intro{entry}">'
-                       f'{_fragment_html(corpus, "home")}</div>')
+        said.append(f'<div class="sm-prose sm-intro">{_fragment_html(corpus, "home")}</div>')
         # ONLY IF THE FRAGMENT DECLARES. A fragment with no front matter has
         # said nothing, and silence must not be promoted into a claim.
         if home.meta.get("mark") and spec.MARKS_SHOWN:
-            opening.append('<p class="sm-meta sm-intro-mark">'
-                           + chrome.mark(home.meta["mark"], home.meta.get("disclosure", ()))
-                           + '</p>')
-    # TWO SECTIONS, PIECES THEN ESSAYS (Sean, 15 December 2026), each with
-    # a line saying what you are looking at: the same fragment as the top of
-    # its own page, so the two never disagree.
+            said.append('<p class="sm-meta sm-intro-mark">'
+                        + chrome.mark(home.meta["mark"], home.meta.get("disclosure", ()))
+                        + '</p>')
+    # Two children, always: the emblem (if any) and the words.
+    hello = (f'<div class="sm-hello{" sm-with-emblem" if emblem else ""}">{emblem}'
+             f'<div class="sm-hello-words">{"".join(said)}</div></div>')
     rest = []
     picks = featured(corpus)
     if picks:
-        rest.append(_section(corpus, "work", words.get("landing.pieces_heading"), picks))
+        rest.append(_section("work", words.get("landing.pieces_heading"),
+                             '<ul class="sm-cards">' + "".join(_card(e) for e in picks) + "</ul>"))
     if corpus.essays:
-        rest.append(_section(corpus, "essays", words.get("landing.essays_heading"),
-                             corpus.essays))
+        rest.append(_section("essays", words.get("landing.essays_heading"),
+                             '<ul class="sm-titles">'
+                             + "".join(_title_row(e) for e in corpus.essays) + "</ul>",
+                             narrow=True))
     rest.append(activity.render(corpus, activity.load(), human_date))
     if banner:
-        marked = " sm-with-emblem" if emblem else ""
-        body = (f'<div class="sm-stage">{banner}'
-                f'<div class="sm-stage-words{marked}">{"".join(opening)}</div></div>'
-                f'<div class="sm-trim sm-stage-rest">{"".join(rest)}</div>')
+        body = (f'<div class="sm-stage">{banner}</div>'
+                f'<div class="sm-landing">{hello}{"".join(rest)}</div>')
     else:
-        body = "".join(opening + rest)
+        body = hello + "".join(rest)
     return chrome.page(title=spec.TITLE, body=body,
                        description=words.raw("landing.description"),
                        url=spec.url_for("home"), stage=bool(banner))

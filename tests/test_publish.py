@@ -25,9 +25,9 @@ write = _load("write")
 
 STATUS = """\
  M content/work/mana-map/index.md
- M docs/pieces/mana-map/index.html
-?? docs/pieces/fambam/
-?? docs/pieces/new-thing/index.html
+ M docs/projects/mana-map/index.html
+?? docs/projects/fambam/
+?? docs/projects/new-thing/index.html
  D docs/old-essay/index.html
  M docs/site.css
 R  content/a.md -> content/b.md
@@ -36,8 +36,8 @@ R  content/a.md -> content/b.md
 
 def test_pages_are_sorted_into_new_changed_and_removed():
     fresh, changed, removed = publish.pages(publish.parse(STATUS))
-    assert fresh == ["/pieces/fambam/  (new folder)", "/pieces/new-thing/"]
-    assert changed == ["/pieces/mana-map/"]
+    assert fresh == ["/projects/fambam/  (new folder)", "/projects/new-thing/"]
+    assert changed == ["/projects/mana-map/"]
     assert removed == ["/old-essay/"]
 
 
@@ -78,7 +78,7 @@ def test_a_clean_content_edit_is_committed_and_pushed_once(monkeypatch, capsys):
     assert git.did("add") == [("add", "--", "content", "docs")]
     assert git.did("commit") == [("commit", "--quiet", "-m", "a fix")]
     assert git.did("push") == [("push", "origin", "main")]
-    assert "/pieces/new-thing/" in capsys.readouterr().out
+    assert "/projects/new-thing/" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("kwargs, run, why", [

@@ -85,18 +85,18 @@ async function serveAsset(request, env, path) {
  *   prefix  the path and everything below it, the remainder carried over
  *   all     the path and everything below it, all to one address
  *
- * /writing/ is `exact` because the category pages still live under it.
+ * /essays/ is `exact`: nothing was ever beneath it.
  */
 const MOVED = [
-  ["/writing/", "/essays/", "exact"],
-  ["/projects/", "/pieces/", "prefix"],
+  ["/pieces/", "/projects/", "prefix"],
+  ["/essays/", "/writing/", "exact"],
   ["/about/", "/", "all"],
-  ["/comicsnet/", "/pieces/comics-classifier/motivation/", "prefix"],
-  ["/web-scraping-by-a-data-scientist/", "/pieces/comics-classifier/scraping/", "prefix"],
-  ["/classification-of-characters-on-comic-book-covers/", "/pieces/comics-classifier/classification/", "prefix"],
-  ["/restoration-of-original-drawings-from-comic-book-covers/", "/pieces/comics-classifier/restoration/", "prefix"],
+  ["/comicsnet/", "/projects/comics-classifier/motivation/", "prefix"],
+  ["/web-scraping-by-a-data-scientist/", "/projects/comics-classifier/scraping/", "prefix"],
+  ["/classification-of-characters-on-comic-book-covers/", "/projects/comics-classifier/classification/", "prefix"],
+  ["/restoration-of-original-drawings-from-comic-book-covers/", "/projects/comics-classifier/restoration/", "prefix"],
   ["/gallery/", "/", "all"],
-  ["/work/", "/pieces/", "prefix"],
+  ["/work/", "/projects/", "prefix"],
 ];
 
 function moved(pathname) {

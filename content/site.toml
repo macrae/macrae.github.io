@@ -7,29 +7,29 @@
 
 [landing]
 # <meta name="description"> for the front page: what a search result shows.
-description = "Things I made because I wanted to, and essays where I think something through with data."
-pieces_heading = "Pieces"
-essays_heading = "Essays"
+description = "Things I made because I wanted to, and writing where I think something through with data."
+pieces_heading = "Side projects"
+essays_heading = "Writing"
 recent_heading = "Recently updated"
 recent_caption = "Days with changes in each of the {weeks} weeks to {date}, and the latest."
 day = "day"
 days = "days"
 
 [work]
-title = "Pieces"
+title = "Side projects"
 description = "Things I made because I wanted to: some finished, some not."
 # The link back to this page from a tag.
-all = "all pieces"
+all = "all side projects"
 
 [essays]
-title = "Essays"
+title = "Writing"
 description = "Where I think something through on paper, usually with data."
 # The link back to this page from a category.
-all = "all essays"
+all = "all writing"
 
 # A piece with `trail:` (Fambam): the link at the foot of each of its pages.
 [pieces]
-trail = "Pages of this piece"
+trail = "Pages of this project"
 next = "Next: {label} →"
 back = "Back to {label} →"
 
@@ -48,7 +48,7 @@ category_description = "Posts about {label}."
 [notfound]
 title = "Not found"
 lede = "There is nothing at this address."
-all_work = "All pieces"
+all_work = "All side projects"
 home = "Home"
 
 # The picture viewer (a page with `viewer: true`): the labels of its buttons,

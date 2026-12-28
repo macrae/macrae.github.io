@@ -22,9 +22,9 @@ HARNESS = r"""
 import worker, { securityHeaders, cacheFor } from %(index)s;
 import { identify } from %(access)s;
 const FILES = {
-  "/index.html": "text/html", "/404.html": "text/html", "/essays/index.html": "text/html",
+  "/index.html": "text/html", "/404.html": "text/html", "/writing/index.html": "text/html",
   "/site.css": "text/css", "/assets/viewer.js": "text/javascript",
-  "/pieces/fambam/cards/001.webp": "image/webp", "/robots.txt": "text/plain",
+  "/projects/fambam/cards/001.webp": "image/webp", "/robots.txt": "text/plain",
 };
 const ASSETS = { fetch: async (req) => {
   const type = FILES[new URL(req.url).pathname];
@@ -44,8 +44,8 @@ const get = async (path, host = "seanmacrae.com") => {
   return { status: res.status, headers: Object.fromEntries(res.headers), body: await res.text() };
 };
 for (const path of %(paths)s) out[path] = await get(path);
-out.www = await get("/essays/", "www.seanmacrae.com");
-out.expected = { site: securityHeaders("/essays/"), admin: securityHeaders("/admin") };
+out.www = await get("/writing/", "www.seanmacrae.com");
+out.expected = { site: securityHeaders("/writing/"), admin: securityHeaders("/admin") };
 out.cacheFor = %(cache)s.map((u) => cacheFor(new URL("https://seanmacrae.com" + u)));
 
 // ---- Access: a real RS256 token, signed here, checked by identify().
@@ -84,8 +84,8 @@ out.adminListed = await admin({ ADMIN_EMAILS: "someone@else, ME@X" });
 console.log(JSON.stringify(out));
 """
 
-PATHS = ["/", "/essays/", "/essays", "/site.css?v=abc12345", "/site.css", "/assets/viewer.js?v=1",
-         "/pieces/fambam/cards/001.webp", "/pieces/fambam/cards/missing.webp", "/robots.txt",
+PATHS = ["/", "/writing/", "/writing", "/site.css?v=abc12345", "/site.css", "/assets/viewer.js?v=1",
+         "/projects/fambam/cards/001.webp", "/projects/fambam/cards/missing.webp", "/robots.txt",
          "/nope/", "/gallery/x", "/admin", "/%E0%A4%A", "/api/datasets"]
 CACHE = ["/site.css?v=1", "/site.css", "/a/b.JS?v=2", "/x.webp", "/x.webp?v=1", "/x.PNG", "/x.svg",
          "/", "/x/index.html", "/data/results.json", "/data/x.csv?v=1"]
@@ -122,10 +122,10 @@ def test_every_response_carries_the_security_headers(out):
 
 
 def test_the_statuses_are_still_what_they_were(out):
-    assert out["/"]["status"] == out["/essays/"]["status"] == out["/essays"]["status"] == 200
+    assert out["/"]["status"] == out["/writing/"]["status"] == out["/writing"]["status"] == 200
     assert out["/nope/"]["status"] == 404
     assert out["/gallery/x"]["status"] == 301 and out["/gallery/x"]["headers"]["location"] == "https://seanmacrae.com/"
-    assert out["www"]["status"] == 301 and out["www"]["headers"]["location"] == "https://seanmacrae.com/essays/"
+    assert out["www"]["status"] == 301 and out["www"]["headers"]["location"] == "https://seanmacrae.com/writing/"
     assert out["/%E0%A4%A"]["status"] == 400, "a malformed address must not crash the Worker"
     assert out["/api/datasets"]["status"] == 404, "/api is gone"
 
@@ -139,11 +139,11 @@ def test_what_may_be_kept_and_for_how_long(out):
     cc = lambda p: out[p]["headers"].get("cache-control")
     assert cc("/site.css?v=abc12345") == cc("/assets/viewer.js?v=1") == year
     assert cc("/site.css") == fresh, "an unversioned stylesheet must not be kept for a year"
-    assert cc("/pieces/fambam/cards/001.webp") == day
-    assert cc("/") == cc("/essays/") == cc("/essays") == cc("/robots.txt") == fresh
+    assert cc("/projects/fambam/cards/001.webp") == day
+    assert cc("/") == cc("/writing/") == cc("/writing") == cc("/robots.txt") == fresh
     # A picture that is not there is the 404 page, and that is never kept.
-    assert out["/pieces/fambam/cards/missing.webp"]["status"] == 404
-    assert cc("/pieces/fambam/cards/missing.webp") == fresh
+    assert out["/projects/fambam/cards/missing.webp"]["status"] == 404
+    assert cc("/projects/fambam/cards/missing.webp") == fresh
 
 
 def test_admin_is_closed_without_a_list_of_who_may_publish(out):

@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from sitegen import content, render, spec
+from sitegen import content, design, render, spec
 
 
 def _entry(slug, date, category=None, tags=(), kind="essay"):
@@ -106,8 +106,8 @@ def test_work_lists_every_released_entry(released, site):
     """S5: Pieces lists every released piece and Essays every released essay;
     the landing page lists both. Completeness against the corpus, not a floor
     -- the count changes every time something is released."""
-    pieces = site["pieces/index.html"].decode("utf-8")
-    essays = site["essays/index.html"].decode("utf-8")
+    pieces = site["projects/index.html"].decode("utf-8")
+    essays = site["writing/index.html"].decode("utf-8")
     home = site["index.html"].decode("utf-8")
     checked = 0
     for entry in released.pieces:
@@ -129,7 +129,7 @@ def test_landing_lists_pieces_before_essays(site):
 
 def test_thin_category_filters_are_hidden(released, site):
     """A filter reading "(1)" looks empty (Sean, 15 December 2026)."""
-    html = site["essays/index.html"].decode("utf-8")
+    html = site["writing/index.html"].decode("utf-8")
     shown = [c for c, v in released.by_category().items()
              if len(v) >= spec.CATEGORY_PILLS_MIN]
     assert ("sm-pills" in html) == (len(shown) >= 2)
@@ -139,7 +139,7 @@ def test_thin_category_filters_are_hidden(released, site):
 
 
 def test_work_never_lists_staged_work(corpus, released, site):
-    html = site["pieces/index.html"].decode("utf-8")
+    html = site["projects/index.html"].decode("utf-8")
     for entry in corpus.all_entries:
         if not entry.published:
             assert f'href="{entry.url}"' not in html, f"{entry.slug} leaked"
@@ -147,7 +147,7 @@ def test_work_never_lists_staged_work(corpus, released, site):
 
 def test_work_says_nothing_about_what_is_finished(site):
     """P6: finished and unfinished pieces sit side by side with no label."""
-    html = site["pieces/index.html"].decode("utf-8").lower()
+    html = site["projects/index.html"].decode("utf-8").lower()
     main = html.split("<main")[1].split("</main>")[0]
     for word in ("in progress", "work in progress", "finished", "draft", "status"):
         assert word not in main, f"Work labels something {word!r}"
@@ -230,22 +230,25 @@ def test_the_landing_page_has_one_h1(corpus):
         assert trace not in html
 
 
-def test_the_nav_is_pieces_and_essays_and_never_a_departure(site):
-    """Home is the first link, then Pieces and Essays (Essays since 15
-    December 2026). No link in the site's navigation leaves the site."""
+def test_the_nav_is_side_projects_and_writing_and_never_a_departure(site):
+    """Home is the first link, then Side projects and Writing (his names for
+    them since 28 December 2026; they were Pieces and Essays). No link in the
+    site's navigation leaves the site."""
     html = render.chrome.nav("work")
     nav = html.split('<nav class="sm-nav"')[1].split("</nav>")[0]
     assert nav.count("<a ") == len(spec.NAV) == 2
     assert f'href="{spec.url_for("work")}" aria-current="page"' in nav
-    assert ">Pieces</a>" in nav and ">Essays</a>" in nav and "Work" not in nav
+    assert ">Side projects</a>" in nav and ">Writing</a>" in nav
+    for old in ("Work", "Pieces", "Essays"):
+        assert old not in nav
     assert "sm-depart" not in nav
     for _, _, kind, target in spec.NAV:
         assert spec.path_for(target) in site, f"the nav links to {target}, unbuilt"
 
 
-def test_the_404_page_offers_the_pieces_and_home(corpus):
+def test_the_404_page_offers_the_side_projects_and_home(corpus):
     html = render.render_404(corpus)
-    assert f'<a href="{spec.url_for("work")}">All pieces</a>' in html
+    assert f'<a href="{spec.url_for("work")}">All side projects</a>' in html
     assert f'<a href="{spec.url_for("home")}">Home</a>' in html
     assert "gallery" not in html.split("<main")[1]
 
@@ -347,30 +350,39 @@ def test_the_landing_page_carries_no_signature(corpus, site):
     assert not list(content.ASSETS.rglob("*ignature*"))
 
 
-def test_the_emblem_is_decoration_and_his_name_is_still_the_heading(corpus):
+def test_the_emblem_is_decoration_and_his_name_is_the_heading_in_sight(corpus):
     """A drawing beside the words, painted from the file's alpha. A screen
-    reader skips it and reads the heading, which is his name as text and is
-    only hidden from sight. Prove it by dropping aria-hidden, or the <h1>."""
+    reader skips it and reads the heading, which is his name as text AND IN
+    SIGHT, with or without the emblem: someone who searched for him has to
+    see it (28 December 2026; it was hidden whenever the emblem showed).
+    Prove it by dropping aria-hidden, or by putting the quiet class back."""
     from sitegen import _imgsize
     html = render.render_home(_home_with(corpus, emblem=STAND_IN))
     w, h = _imgsize.size(content.ASSETS / STAND_IN)
     assert (f'<span class="sm-emblem" aria-hidden="true" '
             f'style="--sm-emblem:url(/assets/{STAND_IN});aspect-ratio:{w}/{h}"></span>') in html
     assert html.count("<h1") == 1
-    assert f'<h1 class="sm-title sm-home-title sm-home-title-quiet">{spec.AUTHOR}</h1>' in html
+    assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in html
+    assert "quiet" not in html and "quiet" not in design.stylesheet()
+    # Two children, always: the emblem and the words (a third lands in the
+    # emblem's column of the next row).
+    hello = html.split('<div class="sm-hello sm-with-emblem">', 1)[1]
+    assert hello.startswith('<span class="sm-emblem"')
+    assert hello.split("</span>", 1)[1].startswith('<div class="sm-hello-words">')
+    assert html.count('class="sm-hello-words"') == 1
     # The header link says where it goes, on every page; it does not print
     # his name (Sean, 12 December 2026).
     head = html.split('<header class="sm-head">', 1)[1].split("</header>", 1)[0]
     assert f'<a class="sm-wordmark" href="{spec.url_for("home")}">Home</a>' in head
     assert spec.AUTHOR not in head
     plain = render.render_home(_without(corpus, "emblem"))
-    assert "sm-emblem" not in plain and "sm-home-title-quiet" not in plain
+    assert "sm-emblem" not in plain and '<div class="sm-hello">' in plain
     assert f'<h1 class="sm-title sm-home-title">{spec.AUTHOR}</h1>' in plain
 
 
 def test_a_banner_makes_the_stage_and_is_the_first_paint(corpus):
-    """Described, sized from the file, never lazy, and outside the reading
-    column; the lists move into a column of their own beneath it."""
+    """Described, sized from the file, never lazy, and a band of its own
+    above the page's column: the hello and the lists are beneath it."""
     html = render.render_home(_home_with(
         _without(corpus, "banner_focus"), banner=STAND_IN, banner_alt="A stand-in"))
     assert '<body class="sm-has-stage">' in html and '<main class="sm-stage-page"' in html
@@ -380,9 +392,10 @@ def test_a_banner_makes_the_stage_and_is_the_first_paint(corpus):
     assert f'src="/assets/{STAND_IN}"' in img and 'alt="A stand-in"' in img
     assert f'width="{w}" height="{h}"' in img
     assert "lazy" not in img and "object-position" not in img
-    stage, rest = html.split('<div class="sm-trim sm-stage-rest">')
-    assert "<h1" in stage and "sm-featured" not in stage
-    assert "sm-featured" in rest and "<h1" not in rest
+    stage, rest = html.split('<div class="sm-landing">')
+    assert stage.endswith('fetchpriority="high"></div>'), "the band holds the picture and nothing else"
+    assert "<h1" not in stage and "sm-featured" not in stage
+    assert rest.startswith('<div class="sm-hello') and "<h1" in rest and "sm-featured" in rest
 
 
 def test_the_banner_offers_every_smaller_file_beside_it(corpus):
@@ -404,13 +417,40 @@ def test_the_banner_offers_every_smaller_file_beside_it(corpus):
         assert f'style="object-position:{home.meta["banner_focus"]}"' in img
 
 
-def test_intro_entry_is_a_class_on_his_markdown_and_nothing_else(corpus):
-    with_entry = render.render_home(_home_with(corpus, intro="entry"))
-    assert '<div class="sm-prose sm-intro sm-entry">' in with_entry
-    without = render.render_home(_without(corpus, "intro"))
-    assert '<div class="sm-prose sm-intro">' in without
-    strip = lambda h: h.replace(" sm-entry", "")
-    assert strip(with_entry) == strip(without)
+def test_the_landing_page_is_a_hello_then_the_work(released):
+    """28 December 2026. His words once, in one block; then every project as
+    a picture with a title and one line; then every essay as a title and a
+    year. No list opens with a paragraph (those open the list's own page),
+    and nothing is set as a dictionary entry. Prove it by putting `_intro`
+    back into `_section`."""
+    html = render.render_home(released)
+    main = html.split("<main", 1)[1].split("</main>", 1)[0]
+    assert main.count('<div class="sm-prose sm-intro">') == 1
+    assert "sm-section-intro" not in main and "sm-entry" not in main
+    cards = main.split('<ul class="sm-cards">', 1)[1].split("</ul>", 1)[0]
+    assert cards.count('<li class="sm-card">') == len(released.pieces) >= 1
+    for piece in released.pieces:
+        assert f'<h3><a href="{piece.url}">' in cards
+        assert f'<p>{render.esc(piece.meta["subtitle"])}</p>' in cards
+        if piece.meta.get("hero"):
+            assert f'src="{piece.url}{piece.meta["hero"]}"' in cards
+    titles = main.split('<ul class="sm-titles">', 1)[1].split("</ul>", 1)[0]
+    assert titles.count("<li>") == len(released.essays) >= 1
+    for essay in released.essays:
+        assert (f'<a href="{essay.url}">{render.esc(essay.title)}</a>'
+                f'<time datetime="{essay.date}">{essay.date[:4]}</time>') in titles
+    assert cards.count("<a ") and "sm-item-picture" in cards
+    # The lists' opening words are still where they belong.
+    assert "sm-section-intro" in render.render_work(released)
+    assert "sm-section-intro" in render.render_essays(released)
+
+
+def test_the_dictionary_entry_is_gone_and_cannot_come_back_by_a_key(tmp_path):
+    path = tmp_path / "home.md"
+    path.write_text("---\nintro: entry\n---\nwords\n", encoding="utf-8")
+    with pytest.raises(Exception, match="intro"):
+        content._fragment(path)
+    assert "sm-entry" not in design.stylesheet()
 
 
 @pytest.mark.parametrize("front, message", [
@@ -420,7 +460,6 @@ def test_intro_entry_is_a_class_on_his_markdown_and_nothing_else(corpus):
     (f"banner: {STAND_IN}\nbanner_alt: x\nbanner_focus: left top\n", "two percentages"),
     (f"banner: {STAND_IN}\nbanner_alt: x\nbanner_focus: 50% 0;color:red\n", "two percentages"),
     ("emblem: nope.png\n", "not a file under"),
-    ("intro: poem\n", "is not one of"),
 ])
 def test_a_wrong_opening_is_refused_at_load(tmp_path, front, message):
     path = tmp_path / "home.md"
@@ -431,7 +470,7 @@ def test_a_wrong_opening_is_refused_at_load(tmp_path, front, message):
 
 def test_the_opening_keys_are_the_landing_pages_alone(tmp_path):
     path = tmp_path / "work.md"
-    path.write_text("---\nintro: entry\n---\nwords\n", encoding="utf-8")
+    path.write_text("---\nfeatured: [mana-map]\n---\nwords\n", encoding="utf-8")
     with pytest.raises(content.ContentError, match="only in home.md"):
         content._fragment(path)
 

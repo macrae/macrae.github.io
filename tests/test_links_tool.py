@@ -12,7 +12,7 @@ _spec.loader.exec_module(tool)
 def test_it_finds_each_outbound_link_once_and_no_internal_ones(tmp_path):
     (tmp_path / "a").mkdir()
     (tmp_path / "index.html").write_text(
-        '<a href="/pieces/">in</a> <a href="https://example.org/x?a=1&amp;b=2#top">out</a>'
+        '<a href="/projects/">in</a> <a href="https://example.org/x?a=1&amp;b=2#top">out</a>'
         '<link rel="canonical" href="https://example.org/x?a=1&amp;b=2">', encoding="utf-8")
     (tmp_path / "a" / "index.html").write_text(
         '<a href="http://example.net/">out</a> <a href="mailto:x@y">no</a>', encoding="utf-8")

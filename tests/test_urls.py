@@ -28,8 +28,8 @@ def test_every_migrated_post_keeps_its_wordpress_permalink(corpus):
 def test_no_ESSAY_claims_a_reserved_path(corpus):
     """Scoped to essays on purpose. RESERVED_SLUGS protects the TOP-LEVEL
     namespace, because essays live at /<slug>/. A piece lives at
-    /pieces/<slug>/ and cannot collide with it -- which is why there is a
-    piece legitimately called mana-map sitting at /pieces/mana-map/ while
+    /projects/<slug>/ and cannot collide with it -- which is why there is a
+    piece legitimately called mana-map sitting at /projects/mana-map/ while
     the top-level /mana-map/ stays reserved.
 
     The first version of this test asserted over every entry and failed on
@@ -41,7 +41,7 @@ def test_no_ESSAY_claims_a_reserved_path(corpus):
     assert checked == len(corpus.essays) >= 1
 
     for entry in corpus.pieces:
-        assert entry.output_path.startswith("pieces/"), f"{entry.slug} escaped /pieces/"
+        assert entry.output_path.startswith("projects/"), f"{entry.slug} escaped /projects/"
 
 
 def test_mana_map_is_never_emitted_by_this_renderer(corpus):
@@ -115,11 +115,15 @@ def test_every_moved_address_lands_on_a_page_that_exists(released, site):
             f"{old} redirects to {new}, which the build does not write")
         checked += 1
     assert checked == len(spec.REDIRECTS) >= 1
-    # A piece that used to be a project: its old address must carry over.
+    # Every address a piece has had carries over, each in ONE hop: a chain
+    # (/work/ -> /pieces/ -> /projects/) costs a visitor two round trips.
     prefixes = [(o, n) for o, n, how in spec.REDIRECTS if how == "prefix"]
-    assert ("/projects/", "/pieces/") in prefixes
+    assert ("/pieces/", "/projects/") in prefixes and ("/work/", "/projects/") in prefixes
+    olds = {o for o, _, _ in spec.REDIRECTS}
+    for old, new, _ in spec.REDIRECTS:
+        assert not any(new.startswith(o) for o in olds), f"{old} goes to {new}, which moves again"
     for piece in released.pieces:
-        assert piece.url == "/pieces/" + piece.slug + "/"
+        assert piece.url == "/projects/" + piece.slug + "/"
 
 
 def test_no_redirect_shadows_another():
@@ -130,13 +134,16 @@ def test_no_redirect_shadows_another():
 
 
 @pytest.mark.parametrize("path, refused", [
-    ("writing/index.html", True),            # exact: the index moved
-    ("writing/mathematics/index.html", False),   # ...the category pages did not
-    ("projects/index.html", True),
-    ("projects/mana-map/index.html", True),
-    ("projects/mana-map/media/a.png", True),
+    ("essays/index.html", True),             # exact: the index moved
+    ("essays/extra/index.html", False),      # ...and nothing was beneath it
+    ("pieces/index.html", True),
+    ("pieces/mana-map/index.html", True),
+    ("pieces/mana-map/media/a.png", True),
+    ("work/mana-map/index.html", True),
     ("about/index.html", True),
-    ("pieces/mana-map/index.html", False),
+    ("projects/mana-map/index.html", False),
+    ("writing/index.html", False),
+    ("writing/mathematics/index.html", False),
     ("about-time/index.html", False),        # a prefix of the NAME, not the path
 ])
 def test_the_build_refuses_a_page_under_a_redirect(path, refused):
@@ -158,8 +165,8 @@ def test_essays_cannot_take_a_redirected_name():
 # ----------------------------------------------- look and leave, and no biography
 
 def test_there_is_no_about_page_and_no_feed(site):
-    for gone in ("about/index.html", "feed.xml", "projects/index.html",
-                 "writing/index.html"):
+    for gone in ("about/index.html", "feed.xml", "pieces/index.html",
+                 "essays/index.html", "work/index.html"):
         assert gone not in site, f"{gone} is still built"
     for kind in ("about", "feed", "writing", "projects", "project"):
         assert kind not in spec.KIND_PATHS, f"page kind {kind!r} still exists"
@@ -180,9 +187,9 @@ def test_no_page_offers_a_way_to_write_in_or_subscribe(site):
 
 
 def test_the_plan_itself_is_checked_against_the_redirects(released, monkeypatch):
-    """`refuse_shadowed` only matters if the build calls it. Move /pieces/ and
+    """`refuse_shadowed` only matters if the build calls it. Move /projects/ and
     the real plan must refuse to be made."""
     from sitegen import build, content
-    monkeypatch.setattr(spec, "REDIRECTS", spec.REDIRECTS + (("/pieces/", "/", "all"),))
-    with pytest.raises(content.ContentError, match="pieces/"):
+    monkeypatch.setattr(spec, "REDIRECTS", spec.REDIRECTS + (("/projects/", "/", "all"),))
+    with pytest.raises(content.ContentError, match="projects/"):
         build.plan(released)

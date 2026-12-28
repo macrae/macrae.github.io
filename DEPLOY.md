@@ -237,8 +237,8 @@ To undo: put Bluehost's nameservers back.
 
    ```bash
    curl -sI https://seanmacrae.com/ | head -1                    # 200
-   curl -sI https://www.seanmacrae.com/pieces/ | grep -i location  # https://seanmacrae.com/pieces/
-   curl -sI https://seanmacrae.com/projects/ | grep -i location  # https://seanmacrae.com/pieces/
+   curl -sI https://www.seanmacrae.com/projects/ | grep -i location  # https://seanmacrae.com/projects/
+   curl -sI https://seanmacrae.com/projects/ | grep -i location  # https://seanmacrae.com/projects/
    curl -sI https://seanmacrae.com/kochs-snowflake/ | head -1    # 200 — a WordPress permalink
    curl -s  https://seanmacrae.com/ | grep -c wp-content          # 0
    ```

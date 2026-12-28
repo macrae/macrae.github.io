@@ -19,19 +19,19 @@ them, unused, until you decide what replaces the scheme. The switch is
 | You want to change | Edit |
 |---|---|
 | The landing page's opening | `content/fragments/home.md` |
-| The words above the pieces (Pieces page and landing page) | `content/fragments/work.md` |
-| The words above the essays (Essays page and landing page) | `content/fragments/essays.md` |
+| The words at the top of the Side projects page | `content/fragments/work.md` |
+| The words at the top of the Writing page | `content/fragments/essays.md` |
 | A piece (Mana Map, ComicsNet, Fambam) | `content/work/<slug>/index.md` |
 | A chapter of a piece | `content/work/<slug>/<chapter>/index.md` |
 | An essay | `content/posts/<slug>/index.md` |
-| Any heading, label or fixed sentence ("Recently updated", "Pieces", the 404 page, page descriptions) | `content/site.toml` |
+| Any heading, label or fixed sentence ("Recently updated", "Side projects", the 404 page, page descriptions) | `content/site.toml` |
 
 What is **not** content: addresses, the navigation, the list of marks and
 categories, the design. Those are code (`src/sitegen/spec.py`, `design.py`).
 
-The landing page, the Pieces page and the Essays page list everything by
+The landing page, the Side projects page and the Writing page list everything by
 themselves. You never add a piece or an essay to a list. A category filter
-shows up on the Essays page once three essays share it, and "Recently updated"
+shows up on the Writing page once three essays share it, and "Recently updated"
 on the landing page once three things have moved.
 
 ## The top of a page (front matter)
@@ -74,7 +74,7 @@ even while every chapter is staged. The foot link's wording is in
 `content/site.toml` under `[pieces]`.
 
 **`hero: hero.jpg`** on a piece is its picture: small beside it on the landing
-page, across its row on the Pieces page, and what a shared link shows. Make
+page, across its row on the Side projects page, and what a shared link shows. Make
 one with `.venv/bin/python tools/hero.py <slug> <picture> [<picture> ...]`
 (one picture fills the frame; several sit side by side), which writes
 `content/work/<slug>/hero.jpg`. Leave the line out and the piece has no
@@ -117,27 +117,31 @@ key is optional; leave one out and that part is simply not there.
 featured: [mana-map]                  # pieces pinned to the top of the list
 banner: landing/banner.jpg            # the picture behind the opening
 banner_alt: A hazy city skyline under a bright sun
-banner_focus: 64% 0                   # which part survives cropping: across, down
+banner_focus: 64% 62%                 # which part survives cropping: across, down
 emblem: landing/emblem.png            # your drawn mark, beside the words
-intro: entry                          # set the words as a dictionary entry
 ---
-portfolio *noun*
+Father, husband, born and raised in the Bay Area.\
+Applied scientist in statistics and machine learning.
 
-1. The things I finished.
-2. *(see: the things I started)*
+These are the things I finished. And some of the things I started.
 ```
 
-- **The words** are ordinary markdown. With `intro: entry`, the first line is
-  the headword and its `*italic*` the part of speech; the numbered list is
-  the senses; an italic sense is a cross-reference. Remove `intro:` and the
-  same words are set as plain paragraphs.
-- **With a banner** the opening fills the first screen and the list of work
-  starts on scroll. Without one the page is a single column.
+- **Your name** is printed large above the words, always. It is not in this
+  file: it is the site's author.
+- **The words** are ordinary markdown, set in one plain style. The last
+  paragraph is printed a shade darker than the ones above it. Keep it short:
+  on a desktop the name, these words and the first row of side projects
+  share the first screen.
+- **With a banner** the picture is a band across the top and your name sits
+  on its lower edge. Without one the page is a single column.
 - **The emblem** is your drawing, cut out of a photo and painted in the
   text colour (light or dark). It sits beside the words on a wide screen and
-  above them on a phone. Your name stays the page's heading for screen
-  readers. The header link says "Home" on every page (`home` under
-  `[chrome]` in `content/site.toml`).
+  above them on a phone. The header link says "Home" on every page (`home`
+  under `[chrome]` in `content/site.toml`).
+- **Below the opening** every side project is a picture with its title and
+  `subtitle:`, and every piece of writing is its title and year. Nothing
+  here is listed by hand. The two headings are `pieces_heading` and
+  `essays_heading` under `[landing]` in `content/site.toml`.
 - **The banner and the emblem** live in `content/assets/landing/`. To change one:
 
   ```

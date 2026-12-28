@@ -2,7 +2,7 @@
 
 **Sean's portfolio: a hand-built static site**, with freeform pieces and essays
 migrated from WordPress (four of them now chapters of the ComicsNet piece;
-four essays published, one staged, four archived). Python 3.12, no framework. `content/` is the
+three essays published, two staged, four archived). Python 3.12, no framework. `content/` is the
 source; `docs/` is the rendered output and is **committed** — pushing to `main`
 is deploying (CI renders, checks and runs `wrangler deploy`; working since
 11 December 2026, `make deploy` is the fallback), to Cloudflare (the domain) and GitHub Pages (`macrae.github.io`,
@@ -187,14 +187,15 @@ Each of these cost something. The full record is in `notes/`.
   of the repository; `/gallery/` and everything under it redirects home
   (`spec.REDIRECTS`). The Midjourney originals are still in `archive/`. Do
   not bring a gallery of generated images back without him.
-- **The page that lists the pieces is called "Pieces"**, not Work (same
-  day), and so is its address: `/pieces/`, with `/work/` and everything under
-  it redirecting. The source folder is still `content/work/`.
-- **Essays have their own page, `/essays/`, and nav link** (15 December
-  2026); `/writing/` redirects there (the category pages stay under it). The
-  landing page is two sections, Pieces then Essays, each opened by the same
-  words as the top of its own page: `content/fragments/work.md` and
-  `essays.md`.
+- **A visitor reads "Side projects" and "Writing"** (Sean, 28 December
+  2026), in the nav, the headings, every link back, AND THE ADDRESSES:
+  `/projects/` and `/writing/`. They were Pieces and Essays at `/pieces/`
+  and `/essays/`, and Pieces was Work at `/work/` before that; all three
+  redirect, each in one hop (a test refuses a chain). The category pages are
+  under `/writing/`, where they always were. The words are in
+  `content/site.toml` and `spec.NAV`. In the code and in this file a project
+  is still a "piece" and a written page an "essay"; the source folders are
+  `content/work/` and `content/posts/`.
 - **Thin lists are hidden** (`spec.CATEGORY_PILLS_MIN`, `RECENT_ROWS_MIN`,
   both 3): a category filter appears once it holds three essays, "Recently
   updated" once three rows have moved. A row of "(1)"s looked empty.
@@ -244,14 +245,20 @@ Each of these cost something. The full record is in `notes/`.
 
 ### The landing page
 
-- **The landing page's rows are brief** (27 December 2026): a title and one
-  line (a piece's subtitle; an essay's date and category), with the piece's
-  picture small beside it. The blurb is on `/pieces/` and `/essays/`, where a
-  piece's picture runs across its row.
+- **The landing page is a hello, then the work** (Sean, 28 December 2026).
+  Whoever opens it typed his name into a search box, so the first thing in
+  sight is that name, as the `<h1>`, with his words under it in one voice.
+  Then every piece as a card (picture, title, subtitle) and every essay as a
+  title and a year. Before that it opened on a dictionary entry for
+  "portfolio" with the name hidden; he found it cold. Do not hide the name
+  again, and do not bring the entry back: `intro:` is refused.
+- **No list on the landing page opens with a paragraph.** `fragments/work.md`
+  and `essays.md` open `/projects/` and `/writing/` only. Headline, blurb,
+  blurb, list read as filler.
 - **A piece's picture is `hero:` in its front matter**, a 1200x630 JPEG beside
   its `index.md`, made by `tools/hero.py`. It is the list picture AND the
   link-preview image. Absent means absent. A test reads each for metadata.
-- **Every piece in the build is on the landing page and the Pieces page without
+- **Every piece in the build is on the landing page and the Side projects page without
   being listed anywhere.** Adding `content/work/<slug>/` is the whole act.
   `featured:` in `fragments/home.md` only pins an order at the top; the other
   pieces follow, newest first. Do not add a hand-kept list of work.
@@ -268,15 +275,18 @@ Each of these cost something. The full record is in `notes/`.
 - **Only released work is listed.** The tool sees the whole working tree;
   `activity.rows` drops anything the corpus does not hold as published.
 - **The opening is declared in `fragments/home.md`, never in the renderer.**
-  `banner` (+ `banner_alt`, `banner_focus`), `emblem`, `intro: entry`. Each
-  is optional and absent means absent. A banner makes the first screen a
-  stage (`chrome.page(stage=True)`: `<main>` takes the window, the header
-  floats over the picture) that fades into `--sm-paper`, so it is right in
-  light and dark. Its tuning is three tokens at the top of `design.py`.
+  `banner` (+ `banner_alt`, `banner_focus`), `emblem`, `portrait`. Each is
+  optional and absent means absent. A banner is a band across the top
+  (`chrome.page(stage=True)`: `<main>` takes the window, the header floats
+  over the picture) that fades into `--sm-paper`, so it is right in light
+  and dark, and the hello rides up onto the fade. Its tuning is two tokens
+  at the top of `design.py`. It was the whole first screen, and the words
+  began two thirds of the way down it.
 - **The emblem is his drawn mark** (a graffiti S, a crown, a tag), an alpha
-  mask painted in `--sm-ink`, beside the opening words. It is decoration
-  (`aria-hidden`); the `<h1>` is still his name as text, hidden from sight
-  only. He chose it as the thing to use INSTEAD of a signature.
+  mask painted in `--sm-ink`, beside the hello. It is decoration
+  (`aria-hidden`). `.sm-hello` is a two-column grid with exactly two
+  children, the emblem and the words. He chose it as the thing to use
+  INSTEAD of a signature.
 - **The header link says "Home" on every page**, not his name (his word,
   12 December 2026; `chrome.home` in `site.toml`).
 - **NO SIGNATURE, EVER.** One was on the landing page for a few hours on

@@ -27,9 +27,9 @@ const WORKFLOW = ".github/workflows/site.yml";
 // simply not editable.
 const SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const EDITABLE = [
-  [new RegExp(`^content/work/(${SLUG})/index\\.md$`), "Pieces", (m) => `/pieces/${m[1]}/`],
-  [new RegExp(`^content/work/(${SLUG})/(${SLUG})/index\\.md$`), "Pieces", (m) => `/pieces/${m[1]}/${m[2]}/`],
-  [new RegExp(`^content/posts/(${SLUG})/index\\.md$`), "Essays", (m) => `/${m[1]}/`],
+  [new RegExp(`^content/work/(${SLUG})/index\\.md$`), "Side projects", (m) => `/projects/${m[1]}/`],
+  [new RegExp(`^content/work/(${SLUG})/(${SLUG})/index\\.md$`), "Side projects", (m) => `/projects/${m[1]}/${m[2]}/`],
+  [new RegExp(`^content/posts/(${SLUG})/index\\.md$`), "Writing", (m) => `/${m[1]}/`],
   [/^content\/fragments\/home\.md$/, "Site words", () => "/"],
   [new RegExp(`^content/fragments/(${SLUG})\\.md$`), "Site words", () => "/"],
   [/^content\/site\.toml$/, "Site words", () => "/"],
@@ -309,5 +309,5 @@ async function respond(request, env, email) {
   return page("Admin", `<h1>Edit</h1>
     <p class="sub">${files.length} files &middot; signed in as ${esc(email || "unknown")}</p>
     ${token ? `<p class="${token.soon ? "err" : "sub"}">${esc(token.text)}</p>` : ""}
-    ${section("Pieces")}${section("Essays")}${section("Site words")}`);
+    ${section("Side projects")}${section("Writing")}${section("Site words")}`);
 }

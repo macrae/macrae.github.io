@@ -12,7 +12,7 @@ site        built, validated, tests green; a push to main deploys
 shape       a portfolio since December 2026: Home and Pieces in the nav.
             See "The portfolio turn" in notes/decisions.md.
 
-pieces      3 under /pieces/ (source content/work/): mana-map (with the
+pieces      3 under /projects/ (source content/work/): mana-map (with the
             CardBERT chapter), comics-classifier (4 chapters), fambam
 essays      4 published (Koch's Snowflake, Inverse Modeling COVID-19,
             Hyperreality, Sphere Packing), 4 archived; permalinks intact.

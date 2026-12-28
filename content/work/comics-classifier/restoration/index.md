@@ -21,7 +21,7 @@ I trained a network to remove the barcode from a comic book cover and fill in th
 
 ## Why the detour
 
-In [the last chapter](/pieces/comics-classifier/classification/), I discovered that the classifier’s precision was spurious. It wasn’t using the drawing to classify characters, things like Superman’s “S” or Aquaman’s trident. It was keying off the series title, the publisher logo, and the price and on-sale-date inset.
+In [the last chapter](/projects/comics-classifier/classification/), I discovered that the classifier’s precision was spurious. It wasn’t using the drawing to classify characters, things like Superman’s “S” or Aquaman’s trident. It was keying off the series title, the publisher logo, and the price and on-sale-date inset.
 
 <figure class="sm-figure-narrow"><img alt="Grad-CAM heat map over Detective Comics #1000: the whole cover glows except the drawing of the Joker, Batman and Robin." src="media/gradcam-detective-1000.webp" width="536" height="790"/></figure>
 

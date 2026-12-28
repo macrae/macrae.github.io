@@ -2,7 +2,7 @@
 title: "Hyperreality: A Primer"
 slug: hyperreality-a-primer
 date: 2025-03-05
-status: published
+status: staged
 wp_id: 3362
 wp_link: "https://seanmacrae.com/hyperreality-a-primer/"
 wp_excerpt: "I encountered the concept of “Hyperreality” through a social media post referencing Jean Baudrillard’s influential work “Simulacra and Simulation.” The poster claimed that today’s internet—saturated with stable diffusion-generated images and large language model-created text—was perfectly prophesied by this French philosopher decades ago. Intrigued, I started reading reviews of the book, which consistently described it as […]"

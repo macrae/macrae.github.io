@@ -197,7 +197,7 @@ def _load_dir(base, kind, include_unpublished, parent="", only=None):
                 f"{index}: slug is {meta['slug']!r} but the directory is "
                 f"{directory.name!r}. The directory name is the URL; they must agree.")
         # Essays only: they live at the top level. A piece lives under
-        # /pieces/, where nothing generated competes for its name.
+        # /projects/, where nothing generated competes for its name.
         if kind == "essay" and meta["slug"] in spec.RESERVED_SLUGS:
             raise ContentError(
                 f"{index}: slug {meta['slug']!r} is reserved. "
@@ -287,11 +287,8 @@ def load(include_unpublished=False):
 # content/assets/ or a choice from a closed list: the page is restyled by
 # editing home.md and swapping files, never by editing the renderer.
 HOME_KEYS = ("featured", "portrait", "portrait_alt",
-             "banner", "banner_alt", "banner_focus", "emblem", "intro")
+             "banner", "banner_alt", "banner_focus", "emblem")
 FRAGMENT_KEYS = frozenset({"disclosure", "mark", *HOME_KEYS})
-# How the landing page's words may be set. "entry" is a dictionary entry: a
-# headword, its part of speech, a rule, numbered senses (design.py, .sm-entry).
-INTROS = ("entry",)
 # `banner_focus`: the point of the picture that survives cropping, as CSS
 # object-position in percentages ("64% 0"). Nothing else is accepted, because
 # the value is written into a style attribute.
@@ -349,9 +346,6 @@ def _fragment(path):
         raise ContentError(
             f"{path}: banner_focus {meta['banner_focus']!r} is not two "
             "percentages, across then down (for example `64% 0`).")
-    if "intro" in meta and meta["intro"] not in INTROS:
-        raise ContentError(
-            f"{path}: intro {meta['intro']!r} is not one of {', '.join(INTROS)}")
     return Fragment(meta=meta, body=body)
 
 

@@ -5,7 +5,7 @@ HAND-RUN. Never part of `make site`: it needs Pillow.
     .venv/bin/python tools/hero.py <slug> <picture> [<picture> ...]
 
 `hero:` in a piece's front matter names the file. It is the picture beside the
-piece on the landing page, across its row on /pieces/, and the one a shared
+piece on the landing page, across its row on /projects/, and the one a shared
 link shows, which is why it is this shape (the size link previews are cut to)
 and a JPEG (the one format every one of them reads).
 

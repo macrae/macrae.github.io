@@ -76,11 +76,11 @@ MANAMAP_URL = SITE_URL.rstrip("/") + MANAMAP_PATH
 # JOINS THIS ROW WHEN ITS FIRST POST EXISTS, and not before -- a nav link to
 # "Nothing here yet" is a page published to fill space.
 NAV = (
-    ("work", "Pieces", "internal", "work"),
+    ("work", "Side projects", "internal", "work"),
     # Essays got their own page and nav link (Sean, 15 December 2026): the
     # writing is some of the strongest evidence of the work and sat buried
     # under the pieces.
-    ("essays", "Essays", "internal", "essays"),
+    ("essays", "Writing", "internal", "essays"),
 )
 
 # ADDRESSES THAT MOVED, and where each went. The Worker answers these with a
@@ -89,31 +89,34 @@ NAV = (
 # shadow it.
 #
 #   (old path, new path, match)
-#     "exact"  -- that path and nothing below it. /writing/ moved; the category
-#                 pages under it did not.
+#     "exact"  -- that path and nothing below it.
 #     "prefix" -- the path and everything below it, the remainder carried over.
 #     "all"    -- the path and everything below it, all to one address.
 #
 # ORDER MATTERS ONLY IN THAT NO ROW MAY SHADOW ANOTHER; a test checks that.
 REDIRECTS = (
-    ("/writing/",  "/essays/", "exact"),
-    ("/projects/", "/pieces/", "prefix"),
+    # SIDE PROJECTS AND WRITING, in the address too (28 December 2026): the
+    # pages were called Pieces and Essays and lived at /pieces/ and /essays/.
+    # /essays/ is `exact`: nothing was ever beneath it.
+    ("/pieces/", "/projects/", "prefix"),
+    ("/essays/", "/writing/",  "exact"),
     # There is no About page. The work speaks for itself, and the page that
     # used to be here said where its author lives.
     ("/about/",    "/",      "all"),
     # The four ComicsNet essays became chapters of one piece (December 2026).
     # Each was a WordPress permalink with inbound links; `prefix` carries a
     # picture's path over with its page.
-    ("/comicsnet/", "/pieces/comics-classifier/motivation/", "prefix"),
-    ("/web-scraping-by-a-data-scientist/", "/pieces/comics-classifier/scraping/", "prefix"),
-    ("/classification-of-characters-on-comic-book-covers/", "/pieces/comics-classifier/classification/", "prefix"),
-    ("/restoration-of-original-drawings-from-comic-book-covers/", "/pieces/comics-classifier/restoration/", "prefix"),
+    ("/comicsnet/", "/projects/comics-classifier/motivation/", "prefix"),
+    ("/web-scraping-by-a-data-scientist/", "/projects/comics-classifier/scraping/", "prefix"),
+    ("/classification-of-characters-on-comic-book-covers/", "/projects/comics-classifier/classification/", "prefix"),
+    ("/restoration-of-original-drawings-from-comic-book-covers/", "/projects/comics-classifier/restoration/", "prefix"),
     # THE GALLERY IS GONE (12 December 2026, Sean's word): a wall of generated
     # pictures, even one at a time, read as slop. Its addresses go home.
     ("/gallery/", "/", "all"),
-    # WORK BECAME PIECES, in the address too (12 December 2026). Every piece
-    # and chapter had a /work/ address that people hold.
-    ("/work/", "/pieces/", "prefix"),
+    # Work became Pieces on 12 December 2026, and Pieces became Side projects
+    # (above). Every piece and chapter had a /work/ address that people hold;
+    # it goes straight to where the page is now, in one hop.
+    ("/work/", "/projects/", "prefix"),
 )
 
 # ---------------------------------------------------------------- page kinds
@@ -124,18 +127,19 @@ REDIRECTS = (
 PAGE_KINDS = (
     ("home",       "index.html",                       "generated"),
     ("essay",      "{slug}/index.html",                "authored"),
-    # EVERY RELEASED PIECE, on one page. It replaced /writing/ and /projects/.
-    ("work",       "pieces/index.html",                 "generated"),
-    # EVERY RELEASED ESSAY (15 December 2026). /writing/ redirects here.
-    ("essays",     "essays/index.html",                 "generated"),
+    # EVERY RELEASED PIECE, on one page: "Side projects" to a visitor.
+    ("work",       "projects/index.html",               "generated"),
+    # EVERY RELEASED ESSAY: "Writing" to a visitor. The category pages are
+    # beneath it, where they always were.
+    ("essays",     "writing/index.html",                "generated"),
     # A PIECE IS FREEFORM: a directory under content/work/ whose index.md is
     # markdown, hand-written HTML or both, with its own files beside it. The
     # site adds the header, the type and the provenance mark, and nothing else.
-    ("piece",      "pieces/{slug}/index.html",         "authored"),
+    ("piece",      "projects/{slug}/index.html",       "authored"),
     # A PAGE OF A PIECE: a chapter, a section of a report. A directory with
     # its own index.md inside the piece's, and ITS OWN STATUS -- which is how a
     # piece is released in part while the rest stays staged.
-    ("piece_page", "pieces/{slug}/{page}/index.html",  "authored"),
+    ("piece_page", "projects/{slug}/{page}/index.html", "authored"),
     ("category",   "writing/{category}/index.html",    "generated"),
     ("tag",        "tags/{tag}/index.html",            "generated"),
     # /tags/ had no page: the Worker answered 404 one level above fifteen
@@ -295,8 +299,9 @@ RESERVED_SLUGS = frozenset({
     "work", "pieces", "essays", "tags", "gallery", "assets", "index", "404",
     "index.html", "404.html",
     "sitemap.xml", "robots.txt", "site.css", "CNAME", ".nojekyll",
-    # Redirected by the Worker (REDIRECTS above), so an essay at any of these
-    # would be unreachable. `writing` also still holds the category pages.
+    # `projects` and `writing` hold the two lists and what is beneath them.
+    # `pieces`, `essays`, `work` and the rest are redirected by the Worker
+    # (REDIRECTS above), so an essay at any of these would be unreachable.
     "writing", "projects", "about",
     "comicsnet", "web-scraping-by-a-data-scientist",
     "classification-of-characters-on-comic-book-covers",
@@ -336,7 +341,7 @@ def path_for(kind, **kw):
 def url_for(kind, **kw):
     """The site-absolute URL for a page. THE ONLY URL CONSTRUCTOR.
 
-    Directory-index pages return a trailing-slash URL ('/pieces/'), which is
+    Directory-index pages return a trailing-slash URL ('/projects/'), which is
     what WordPress served and therefore what every existing inbound link and
     search result expects. Root files return their own name ('/sitemap.xml').
     """
