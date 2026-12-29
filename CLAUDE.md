@@ -92,6 +92,8 @@ worker/               the Cloudflare Worker in front of docs/ (JavaScript)
                       security headers and cache lifetimes on every response
   src/admin.js, access.js   /admin: browser edits to a CLOSED LIST of text files
                             -> GitHub API, behind Access; reports what CI did
+  src/words.js        a file cut into its words (title, paragraphs, headings,
+                      captions, site.toml phrases) and the fixed text between
 wrangler.toml         Cloudflare config: custom domains, assets = docs/
 migrate/              One-shot WordPress capture. NETWORKED; never in CI.
   fetch_wp.py         touches the network (so do tools/nfl_data.py and
@@ -388,6 +390,15 @@ the site uses AI; set it to that piece's slug and every mark links there.
 - **`/admin` may write only the closed list in `admin.js` `editable()`.** It
   holds a token that can write to the repository; widening that list is a
   security decision, not a convenience.
+- **`/admin` shows a page as its words, each in its own box** (28 December
+  2026; Sean found the one-box-per-file editor hard to search and full of
+  markup). `worker/src/words.js` cuts a file into parts whose `raw` strings
+  join back to the file byte for byte, and a save rewrites only the parts
+  that changed, against the version they were cut from. Charts, generated
+  card grids, code and equations are never offered. `?q=` finds words across
+  every page, `?page=<address>` opens a page's editor, `&raw=1` is the whole
+  file. When a new kind of block appears in content, check what the editor
+  offers for it: `tests/test_admin_words.py` round-trips every file.
 
 ### Pieces
 

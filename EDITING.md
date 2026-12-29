@@ -254,10 +254,41 @@ To take something back: `git revert <commit>` and publish that.
 
 ## From a browser
 
-`https://seanmacrae.com/admin` lists the same files and edits them in a text
-box. Saving makes a commit; the page then shows what CI did with it (live, or
-refused and why). It cannot upload pictures, create or delete pages, or
-preview an unsaved edit: do those locally. If a file changed since you opened
-it, your version is not written over it; both are shown.
+`https://seanmacrae.com/admin` is the quickest way to change words. Nothing
+to install, and it works on a phone.
+
+- **Find.** Type any words from the site into the box at the top. Every place
+  they appear is listed, with the page it is on; click one and the editor
+  opens with that sentence highlighted.
+- **Or pick the page** from the list, by its title.
+- **Or go straight from a page you are reading.** Make a browser bookmark
+  whose address is the line below. Clicking it on any page of the site opens
+  the editor for that page.
+
+  ```
+  javascript:location.href='https://seanmacrae.com/admin?page='+encodeURIComponent(location.pathname)
+  ```
+
+A page opens as its words and nothing else: the title, subtitle and summary,
+then each paragraph, heading and caption in a box of its own, in the order
+they appear. Charts, pictures, equations and card grids are not shown; a grey
+line marks where each one sits. `content/site.toml` opens as one labelled box
+per phrase. Change what you like and press **Save and publish**: only the
+boxes you changed are written, and the page then shows what CI did with the
+save (live, or refused and why).
+
+- To add a paragraph, leave an empty line inside a box and keep typing. To
+  remove one, empty its box.
+- Links and emphasis are markdown, as in the files: `[words](address)`,
+  `*emphasis*`.
+- **Status** releases a page (`published`) or takes it down (`staged`).
+- **the whole file**, at the top of the editor, shows everything in one box,
+  as before, for the rare change the boxes do not offer (a picture's
+  description, a table inside a figure, a setting).
+
+It cannot upload pictures, create or delete pages, or preview an unsaved
+edit: do those locally. If a page changed since you opened it, nothing is
+written over it; what you typed is shown back to you above the current
+version.
 
 It is off until it has been set up once (`DEPLOY.md`, "/admin").
